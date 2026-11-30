@@ -17,7 +17,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
 /**
- * Entry point for Better PvP (both sides).
+ * Entry point for Project Weaponry (both sides).
  * See docs/DESIGN.md for the full feature design.
  */
 @Mod(BetterPvP.MODID)
@@ -44,6 +44,6 @@ public class BetterPvP {
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
-        LOGGER.info("Better PvP loaded");
+        LOGGER.info("Project Weaponry loaded");
     }
 }

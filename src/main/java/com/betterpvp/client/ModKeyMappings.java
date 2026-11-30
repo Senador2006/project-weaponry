@@ -14,7 +14,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 /**
- * Keys owned by the mod (Options → Controls → Better PvP).
+ * Keys owned by the mod (Options → Controls → Project Weaponry).
  * Double jump and slide reuse the vanilla jump and sneak keys, as in the design.
  */
 @EventBusSubscriber(modid = BetterPvP.MODID, value = Dist.CLIENT)

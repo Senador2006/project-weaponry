@@ -1,4 +1,4 @@
-# Better PvP — Documento de Design
+# Project Weaponry — Documento de Design
 
 > Mod para Minecraft (NeoForge 26.2) que deixa o PvP e o PvE mais dinâmicos com novas mecânicas de armas, movimentação, encantamentos, combos e finishers — **simples de entender, divertido de dominar**.
 
@@ -532,7 +532,7 @@ Arquivo de **config do cliente**:
 - **Visual do Slide (estilo carrinho, pés na frente):** a renderização de nadar/rastejar é desligada durante o slide; o corpo inteiro inclina 60° para trás em volta do quadril e desce 0,32 bloco (`SlideRenderer`), e o Player Animation Core posa cabeça, braços e pernas (`assets/betterpvp/player_animations/slide.json`, placeholder para refinar no Blockbench).
 - **Double Jump:** conta cada aperto da tecla de pulo (não só o estado "segurando"), para não perder um segundo toque rápido entre dois ticks.
 - **Limitação conhecida:** um cliente modificado ainda pode se mover como quiser (vale para qualquer mod de movimento); o servidor só impede os efeitos colaterais fora do cooldown.
-- Valores na seção `movement` do arquivo `run/saves/<mundo>/serverconfig/betterpvp-server.toml` (um por mundo), ou pela tela **Mods → Better PvP → Config**.
+- Valores na seção `movement` do arquivo `run/saves/<mundo>/serverconfig/betterpvp-server.toml` (um por mundo), ou pela tela **Mods → Project Weaponry → Config**.
 
 ### 10.3 Como as armas foram implementadas
 

@@ -1,8 +1,10 @@
-# Better PvP
+# Project Weaponry
 
 Mod para Minecraft (NeoForge) que deixa o PvP e o PvE mais dinâmicos: novas ações para cada arma, Dash, Double Jump e Slide, encantamentos, combos, finishers em cutscene, parry, duplas de armas e armas especiais feitas em altares raros. É **simples de entender e divertido de dominar**.
 
-**Versão atual:** 1.0.0 · [Changelog](CHANGELOG.md) · [Documento de design](docs/DESIGN.md)
+**Versão atual:** 1.0.1 · [Changelog](CHANGELOG.md) · [Documento de design](docs/DESIGN.md)
+
+> Antes se chamava **Better PvP**. O ID do mod continua `betterpvp` (itens, blocos, encantamentos e configs), então mundos e configs antigos continuam funcionando.
 
 ## Requisitos
 

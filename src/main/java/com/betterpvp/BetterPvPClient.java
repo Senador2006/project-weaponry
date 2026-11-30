@@ -19,7 +19,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 @EventBusSubscriber(modid = BetterPvP.MODID, value = Dist.CLIENT)
 public class BetterPvPClient {
     public BetterPvPClient(ModContainer container) {
-        // Mods screen > Better PvP > Config
+        // Mods screen > Project Weaponry > Config
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         // Client config: visual preferences of this player (BackSlot).
         container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, com.betterpvp.config.ClientConfig.SPEC);
@@ -29,7 +29,7 @@ public class BetterPvPClient {
     static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ModAnimations.registerLayer());
         event.enqueueWork(com.betterpvp.client.AbyssBladeClient::registerLayer);
-        BetterPvP.LOGGER.info("Better PvP client setup");
+        BetterPvP.LOGGER.info("Project Weaponry client setup");
     }
 
     /** The Besta Sônica is held like a crossbow in third person (vanilla only checks its own crossbow). */

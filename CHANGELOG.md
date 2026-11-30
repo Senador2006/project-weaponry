@@ -1,4 +1,4 @@
-# Changelog — Better PvP
+# Changelog — Project Weaponry
 
 Todas as mudanças do mod, da mais nova para a mais antiga.
 
@@ -26,6 +26,14 @@ Regras:
 3. Rode os testes: `./gradlew runGameTestServer` (todos precisam passar).
 4. Gere o jar: `./gradlew build` (fica em `~/.gradle-builds/better-pvp/libs/`).
 5. Faça o commit, a tag `vX.Y.Z` e o push (`git push --follow-tags`).
+
+---
+
+## [1.0.1] — 2026-11-30
+
+### Alterado
+- O mod agora se chama **Project Weaponry** (antes Better PvP): nome na lista de mods, categoria de teclas, telas de config, descrição e documentação. O repositório é `Senador2006/project-weaponry`.
+- O **ID do mod continua `betterpvp`**. Itens, blocos, encantamentos, altares e os arquivos de config (`betterpvp-server.toml`, `betterpvp-client.toml`) não mudam, então mundos e configs da 1.0.0 seguem funcionando. A rede é a mesma (`PROTOCOL_VERSION` 8): cliente 1.0.0 conecta em servidor 1.0.1.
 
 ---
 

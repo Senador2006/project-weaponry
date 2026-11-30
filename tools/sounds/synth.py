@@ -1,5 +1,5 @@
 """
-Procedural sound effects for Better PvP.
+Procedural sound effects for Project Weaponry.
 
 Every sound is synthesized from scratch (sines, filtered noise, inharmonic metal partials and a
 simple reverb), written as 16-bit mono WAV and encoded to Ogg Vorbis with ffmpeg into
