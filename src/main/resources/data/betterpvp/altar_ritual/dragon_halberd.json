@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:dragon_altar",
+  "catalyst": "minecraft:netherite_spear",
+  "offerings": [
+    {
+      "item": "minecraft:dragon_egg",
+      "count": 1
+    },
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:dragon_breath",
+      "count": 4
+    },
+    {
+      "item": "minecraft:end_crystal",
+      "count": 4
+    },
+    {
+      "item": "minecraft:purpur_block",
+      "count": 16
+    }
+  ],
+  "result": "betterpvp:dragon_halberd",
+  "health_cost": 10.0,
+  "night_only": true
+}

@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#minecraft:is_fire",
+    "#minecraft:is_explosion",
+    "#minecraft:is_lightning",
+    "minecraft:cactus",
+    "minecraft:dragon_breath",
+    "minecraft:wither"
+  ]
+}

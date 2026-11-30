@@ -1,0 +1,785 @@
+package com.betterpvp.config;
+
+import net.neoforged.neoforge.common.ModConfigSpec;
+
+/**
+ * Server-side config (one file per world, synced to clients on join).
+ * Feature toggles and balance values from docs/DESIGN.md. Clients read the synced
+ * values to predict movement, so every value here must be safe to read on both sides.
+ */
+public final class ServerConfig {
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+
+    // ---------------------------------------------------------------- features
+    static {
+        BUILDER.push("features");
+    }
+
+    public static final ModConfigSpec.BooleanValue WEAPONS_ENABLED = BUILDER
+            .comment("Enable new weapon actions (sword stab, dual wielding, mace chain, axe heavy attack)")
+            .define("weapons", true);
+
+    public static final ModConfigSpec.BooleanValue MOVEMENT_ENABLED = BUILDER
+            .comment("Enable movement abilities (dash, double jump, slide)")
+            .define("movement", true);
+
+    public static final ModConfigSpec.BooleanValue COMBOS_ENABLED = BUILDER
+            .comment("Enable the combo system")
+            .define("combos", true);
+
+    public static final ModConfigSpec.BooleanValue FINISHERS_ENABLED = BUILDER
+            .comment("Enable finishers")
+            .define("finishers", true);
+
+    // ---------------------------------------------------------------- movement
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Movement abilities. Times are in ticks (20 ticks = 1 second).").push("movement");
+        BUILDER.push("dash");
+    }
+
+    public static final ModConfigSpec.DoubleValue DASH_DISTANCE = BUILDER
+            .comment("Distance covered by a dash, in blocks")
+            .defineInRange("distance", 4.0, 1.0, 16.0);
+
+    public static final ModConfigSpec.IntValue DASH_DURATION = BUILDER
+            .comment("How many ticks the dash lasts (shorter = snappier)")
+            .defineInRange("durationTicks", 4, 1, 20);
+
+    public static final ModConfigSpec.IntValue DASH_COOLDOWN = BUILDER
+            .comment("Cooldown between dashes")
+            .defineInRange("cooldownTicks", 60, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue DASH_EXHAUSTION = BUILDER
+            .comment("Food exhaustion per dash (sprint jump = 0.2)")
+            .defineInRange("exhaustion", 0.5, 0.0, 10.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("doubleJump");
+    }
+
+    public static final ModConfigSpec.DoubleValue DOUBLE_JUMP_STRENGTH = BUILDER
+            .comment("Double jump strength, as a multiplier of the player's normal jump")
+            .defineInRange("strength", 1.0, 0.1, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("slide");
+    }
+
+    public static final ModConfigSpec.IntValue SLIDE_DURATION = BUILDER
+            .comment("How many ticks a slide lasts")
+            .defineInRange("durationTicks", 15, 1, 100);
+
+    public static final ModConfigSpec.IntValue SLIDE_COOLDOWN = BUILDER
+            .comment("Cooldown after a slide ends")
+            .defineInRange("cooldownTicks", 30, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue SLIDE_START_SPEED = BUILDER
+            .comment("Horizontal speed at the start of the slide, in blocks per tick (sprinting is ~0.28)")
+            .defineInRange("startSpeed", 0.55, 0.05, 2.0);
+
+    public static final ModConfigSpec.DoubleValue SLIDE_END_SPEED = BUILDER
+            .comment("Horizontal speed at the end of the slide, in blocks per tick")
+            .defineInRange("endSpeed", 0.25, 0.0, 2.0);
+
+    // ---------------------------------------------------------------- weapons
+    static {
+        BUILDER.pop(2);
+        BUILDER.comment("Weapon actions. Times are in ticks (20 ticks = 1 second).").push("weapons");
+        BUILDER.push("stab");
+    }
+
+    public static final ModConfigSpec.DoubleValue STAB_DAMAGE = BUILDER
+            .comment("Stab damage as a fraction of the sword's attack damage (1.0 = a full-strength hit; ignores the attack cooldown)")
+            .defineInRange("damageMultiplier", 1.0, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue STAB_REACH_BONUS = BUILDER
+            .comment("Extra reach of the stab over a normal attack, in blocks")
+            .defineInRange("reachBonus", 1.0, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue STAB_COOLDOWN = BUILDER
+            .comment("Cooldown between stabs")
+            .defineInRange("cooldownTicks", 20, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue STAB_KNOCKBACK = BUILDER
+            .comment("Extra knockback of the stab, on top of the normal hit knockback (a sprint hit adds 0.5)")
+            .defineInRange("knockback", 0.5, 0.0, 3.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("dualWield");
+    }
+
+    public static final ModConfigSpec.DoubleValue DUAL_WIELD_ATTACK_SPEED = BUILDER
+            .comment("Attack speed bonus while holding a sword in each hand (0.25 = +25%)")
+            .defineInRange("attackSpeedBonus", 0.25, 0.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("heavyAttack");
+    }
+
+    public static final ModConfigSpec.IntValue HEAVY_CHARGE_TICKS = BUILDER
+            .comment("Ticks to fully charge the axe heavy attack")
+            .defineInRange("chargeTicks", 30, 1, 200);
+
+    public static final ModConfigSpec.DoubleValue HEAVY_MIN_CHARGE = BUILDER
+            .comment("Minimum charge (0-1) for the attack to fire; releasing earlier cancels it")
+            .defineInRange("minimumCharge", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue HEAVY_MIN_MULTIPLIER = BUILDER
+            .comment("Damage multiplier at the minimum charge (a vanilla critical hit is 1.5). Heavy attacks never crit on top of this.")
+            .defineInRange("minDamageMultiplier", 1.6, 1.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue HEAVY_MAX_MULTIPLIER = BUILDER
+            .comment("Damage multiplier at full charge (scales linearly from minDamageMultiplier)")
+            .defineInRange("maxDamageMultiplier", 2.0, 1.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue HEAVY_KNOCKBACK = BUILDER
+            .comment("Extra knockback at full charge")
+            .defineInRange("extraKnockback", 0.6, 0.0, 3.0);
+
+    public static final ModConfigSpec.DoubleValue HEAVY_MOVE_SLOWDOWN = BUILDER
+            .comment("Movement speed reduction while charging (0.65 = 65% slower)")
+            .defineInRange("moveSlowdown", 0.65, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("maceChain");
+    }
+
+    public static final ModConfigSpec.DoubleValue MACE_CHAIN_LENGTH = BUILDER
+            .comment("How far the mace flies on its chain, in blocks")
+            .defineInRange("length", 8.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue MACE_CHAIN_SPEED = BUILDER
+            .comment("Flight speed of the thrown mace, in blocks per tick (it returns 40% faster)")
+            .defineInRange("speed", 1.6, 0.2, 5.0);
+
+    public static final ModConfigSpec.DoubleValue MACE_IMPACT_RADIUS = BUILDER
+            .comment("Radius of the impact shockwave, in blocks")
+            .defineInRange("impactRadius", 3.0, 0.5, 16.0);
+
+    public static final ModConfigSpec.DoubleValue MACE_IMPACT_STRENGTH = BUILDER
+            .comment("Push strength of the shockwave at its center (fades to half at the edge)")
+            .defineInRange("impactStrength", 1.2, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue MACE_WIND_BURST_BONUS = BUILDER
+            .comment("Extra push per level of Wind Burst on the mace (0.5 = +50% per level)")
+            .defineInRange("windBurstBonusPerLevel", 0.5, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue MACE_COOLDOWN = BUILDER
+            .comment("Cooldown after the mace returns to the hand")
+            .defineInRange("cooldownTicks", 40, 0, 1200);
+
+    // ---------------------------------------------------------------- duplas (two weapons held together)
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Duplas: a weapon in each hand. Their combos are in combos.guardian / combos.bulwark.").push("guardian");
+    }
+
+    public static final ModConfigSpec.IntValue GUARDIAN_COUNTER_WINDOW = BUILDER
+            .comment("Guardião (sword + shield): ticks after blocking a melee hit in which a stab is a counter-attack (crit, no cooldown)")
+            .defineInRange("counterWindowTicks", 10, 1, 100);
+
+    public static final ModConfigSpec.DoubleValue GUARDIAN_COUNTER_MULTIPLIER = BUILDER
+            .comment("Damage multiplier of the counter-attack (a crit is 1.5)")
+            .defineInRange("counterMultiplier", 1.5, 1.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue GUARDIAN_REFLECT = BUILDER
+            .comment("Guardião perk: fraction of a blocked melee hit's damage dealt back to the attacker")
+            .defineInRange("reflect", 0.3, 0.0, 2.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.push("bulwark");
+    }
+
+    public static final ModConfigSpec.DoubleValue BULWARK_CHARGE_SPEED = BUILDER
+            .comment("Muralha perk: speed of the shield charge, in blocks per tick (about 3 blocks at 1.1)")
+            .defineInRange("chargeSpeed", 1.1, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue BULWARK_CHARGE_REACH = BUILDER
+            .comment("Muralha perk: how far ahead the shield charge pushes and disables shields, in blocks")
+            .defineInRange("chargeReach", 3.5, 0.5, 10.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Main-gauche (sword + dagger in the off hand). Its combo is in combos.mainGauche.").push("mainGauche");
+    }
+
+    public static final ModConfigSpec.IntValue MAIN_GAUCHE_FEINT_WINDOW = BUILDER
+            .comment("Finta: ticks after a full-strength sword hit in which a stab on that target is a Finta (counts as in the back)")
+            .defineInRange("feintWindowTicks", 30, 1, 200);
+
+    public static final ModConfigSpec.IntValue MAIN_GAUCHE_VANISH_TICKS = BUILDER
+            .comment("Perk (Passo das Sombras): how long a Finta keeps the player invisible, with no need to crouch")
+            .defineInRange("vanishTicks", 40, 1, 400);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Gêmeas (a dagger in each hand). Its combo is in combos.twins.").push("twins");
+    }
+
+    public static final ModConfigSpec.IntValue TWINS_STEALTH_CHARGE_TICKS = BUILDER
+            .comment("Stealth charge with Gêmeas set up (dagger.stealthChargeTicks without it)")
+            .defineInRange("stealthChargeTicks", 40, 1, 1200);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Sangramento (bleeding effect): damage over time that ignores armor; re-applying only renews it.").push("bleeding");
+    }
+
+    public static final ModConfigSpec.IntValue BLEEDING_INTERVAL = BUILDER
+            .comment("Ticks between two bleeding damage ticks")
+            .defineInRange("intervalTicks", 30, 1, 200);
+
+    public static final ModConfigSpec.DoubleValue BLEEDING_DAMAGE = BUILDER
+            .comment("Damage per bleeding tick (ignores armor)")
+            .defineInRange("damagePerTick", 1.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.IntValue BLEEDING_DURATION = BUILDER
+            .comment("How long the bleeding lasts")
+            .defineInRange("durationTicks", 200, 1, 6000);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Bandagem (v0.3.0): stops the bleeding and heals.").push("bandage");
+    }
+
+    public static final ModConfigSpec.IntValue BANDAGE_USE_TICKS = BUILDER
+            .comment("Ticks of standing still to wrap a bandage (moving cancels it)")
+            .defineInRange("useTicks", 16, 1, 400);
+
+    public static final ModConfigSpec.DoubleValue BANDAGE_HEAL = BUILDER
+            .comment("Health a bandage restores (2 hearts = 4)")
+            .defineInRange("heal", 4.0, 0.0, 40.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Adaga (v0.3.0). Damage is at the iron tier; the other tiers add their material bonus like the sword.").push("dagger");
+    }
+
+    public static final ModConfigSpec.DoubleValue DAGGER_DAMAGE = BUILDER
+            .comment("Attack damage of the iron dagger (sword: 6)")
+            .defineInRange("damage", 4.0, 1.0, 50.0);
+
+    public static final ModConfigSpec.DoubleValue DAGGER_ATTACK_SPEED = BUILDER
+            .comment("Attacks per second (sword: 1.6)")
+            .defineInRange("attackSpeed", 2.4, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue DAGGER_REACH = BUILDER
+            .comment("Attack reach in blocks (sword: 3)")
+            .defineInRange("attackReach", 2.5, 1.0, 6.0);
+
+    public static final ModConfigSpec.IntValue DAGGER_IFRAME_TICKS = BUILDER
+            .comment("Ticks a dagger hit leaves the target immune to more melee damage (vanilla: 10). Shorter so the fast swing keeps its damage")
+            .defineInRange("iframeTicks", 6, 0, 10);
+
+    public static final ModConfigSpec.IntValue STEALTH_CHARGE_TICKS = BUILDER
+            .comment("Stealth: ticks crouching (not sprinting) with a dagger before the player turns invisible")
+            .defineInRange("stealthChargeTicks", 60, 1, 1200);
+
+    public static final ModConfigSpec.IntValue STEALTH_MAX_TICKS = BUILDER
+            .comment("Stealth: longest time invisible")
+            .defineInRange("stealthMaxTicks", 300, 1, 12000);
+
+    public static final ModConfigSpec.IntValue STEALTH_RELOAD_TICKS = BUILDER
+            .comment("Stealth: Reload Time after it ends, before charging again")
+            .defineInRange("stealthReloadTicks", 200, 0, 12000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
+        BUILDER.comment("Foice (v0.3.0). Damage is at the iron tier; the other tiers add their material bonus like the sword.").push("scythe");
+    }
+
+    public static final ModConfigSpec.DoubleValue SCYTHE_DAMAGE = BUILDER
+            .comment("Attack damage of the iron scythe (sword: 6, axe: 9)")
+            .defineInRange("damage", 7.5, 1.0, 50.0);
+
+    public static final ModConfigSpec.DoubleValue SCYTHE_ATTACK_SPEED = BUILDER
+            .comment("Attacks per second (sword: 1.6, axe: 0.9)")
+            .defineInRange("attackSpeed", 1.2, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue SCYTHE_REACH = BUILDER
+            .comment("Attack reach in blocks (sword: 3); the sweep also reaches this far")
+            .defineInRange("attackReach", 3.5, 1.0, 6.0);
+
+    public static final ModConfigSpec.DoubleValue SCYTHE_UPPERCUT_DAMAGE = BUILDER
+            .comment("Uppercut damage as a fraction of a full-strength hit")
+            .defineInRange("uppercutDamage", 1.10, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue SCYTHE_UPPERCUT_LAUNCH = BUILDER
+            .comment("How high the uppercut throws the target, in blocks (+0.3 per level of the Uppercut enchantment)")
+            .defineInRange("uppercutLaunch", 2.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue SCYTHE_UPPERCUT_COOLDOWN = BUILDER
+            .comment("Cooldown between uppercuts")
+            .defineInRange("uppercutCooldownTicks", 60, 0, 1200);
+
+    public static final ModConfigSpec.IntValue SCYTHE_UPPERCUT_SHIELD_TICKS = BUILDER
+            .comment("How long an uppercut into a raised shield keeps the shield down")
+            .defineInRange("uppercutShieldTicks", 20, 0, 200);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
+        BUILDER.comment("Luva (v0.3.0). Damage is at the iron tier; the other tiers add their material bonus like the sword.").push("glove");
+    }
+
+    public static final ModConfigSpec.DoubleValue GLOVE_DAMAGE = BUILDER
+            .comment("Attack damage of the iron glove (sword: 6)")
+            .defineInRange("damage", 3.0, 1.0, 50.0);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_ATTACK_SPEED = BUILDER
+            .comment("Punches per second (sword: 1.6)")
+            .defineInRange("attackSpeed", 3.0, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_REACH = BUILDER
+            .comment("Attack reach in blocks (sword: 3)")
+            .defineInRange("attackReach", 2.5, 1.0, 6.0);
+
+    public static final ModConfigSpec.IntValue GLOVE_IFRAME_TICKS = BUILDER
+            .comment("Ticks a punch leaves the target immune to more melee damage (vanilla: 10)")
+            .defineInRange("iframeTicks", 5, 0, 10);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_HEAVY_DAMAGE = BUILDER
+            .comment("Soco Pesado (right click): damage as a fraction of a full-strength punch")
+            .defineInRange("heavyDamage", 2.5, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue GLOVE_HEAVY_COOLDOWN = BUILDER
+            .comment("Soco Pesado: cooldown")
+            .defineInRange("heavyCooldownTicks", 40, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_HEAVY_KNOCKBACK = BUILDER
+            .comment("Soco Pesado: knockback strength (a sprint hit adds 0.5)")
+            .defineInRange("heavyKnockback", 1.6, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue GLOVE_BARRAGE_HITS = BUILDER
+            .comment("Barragem perk: punches in the barrage (over one second)")
+            .defineInRange("barrageHits", 8, 1, 40);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_BARRAGE_DAMAGE = BUILDER
+            .comment("Barragem perk: damage of each barrage punch as a fraction of a full punch (they ignore i-frames)")
+            .defineInRange("barrageDamage", 0.30, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_BARRAGE_KNOCKBACK = BUILDER
+            .comment("Barragem perk: knockback of each barrage punch, as a fraction of a normal hit's (low keeps the target in reach)")
+            .defineInRange("barrageKnockback", 0.1, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue GLOVE_PERK_HEAVY_KNOCKBACK = BUILDER
+            .comment("Barragem perk: the Soco Pesado's knockback while the perk is on, as a fraction of heavyKnockback",
+                    "(so the barrage it starts doesn't send the target away)")
+            .defineInRange("perkHeavyKnockback", 0.25, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
+        BUILDER.comment("Dupla Brigão (gloves + shield, v0.3.0). Its combo is in combos.brawler.").push("brawler");
+    }
+
+    public static final ModConfigSpec.IntValue BRAWLER_COUNTER_WINDOW = BUILDER
+            .comment("Ticks after blocking a melee hit in which a Soco Pesado counts for the Brigão combo (blocking also clears its cooldown)")
+            .defineInRange("counterWindowTicks", 40, 1, 200);
+
+    public static final ModConfigSpec.IntValue BRAWLER_SHIELD_DISABLE = BUILDER
+            .comment("Brigão perk: how long the Soco Pesado keeps the target's shield down")
+            .defineInRange("shieldDisableTicks", 60, 0, 600);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
+        BUILDER.comment("Dupla Gladiador (sword + trident in the off hand, 0.3.0; was the Arpão swap). Its combo is in combos.gladiator.")
+                .push("gladiator");
+    }
+
+    public static final ModConfigSpec.IntValue GLADIATOR_HARPOON_WINDOW = BUILDER
+            .comment("Arpão: ticks after the off-hand trident's Pull in which a sword hit on the pulled target is an Arpão",
+                    "(the pull itself takes about 10 ticks)")
+            .defineInRange("harpoonWindowTicks", 30, 1, 200);
+
+    public static final ModConfigSpec.IntValue GLADIATOR_HARPOON_STUN = BUILDER
+            .comment("Arpão: how long the sword hit stuns the pulled target (it is also a crit)")
+            .defineInRange("harpoonStunTicks", 15, 0, 200);
+
+    public static final ModConfigSpec.IntValue GLADIATOR_HARPOON_RELOAD = BUILDER
+            .comment("Arpão: ticks before the next one (the Maré perk skips it)")
+            .defineInRange("harpoonReloadTicks", 100, 0, 1200);
+
+    static {
+        BUILDER.pop();
+    }
+
+    static {
+        BUILDER.comment("Tridente de Sangue (v0.4.0). Its combo is in combos.bloodTrident; melee damage is 10 (trident 9).")
+                .push("bloodTrident");
+    }
+
+    public static final ModConfigSpec.DoubleValue BLOOD_TRIDENT_THROWN_BONUS = BUILDER
+            .comment("Extra damage of the thrown Tridente de Sangue over the vanilla trident's 8")
+            .defineInRange("thrownDamageBonus", 2.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue BLOOD_TRIDENT_STOLEN_HEARTS = BUILDER
+            .comment("Perk: max hearts the next hit steals from the target (the attacker gains them)")
+            .defineInRange("stolenHearts", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue BLOOD_TRIDENT_STEAL_TICKS = BUILDER
+            .comment("Perk: how long the stolen hearts stay stolen")
+            .defineInRange("stealTicks", 600, 20, 72000);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Lâmina do Abismo (v0.4.0), two-handed greatsword: 13 damage, 0.7 attacks/s, 3.5 reach, -10% speed while held,",
+                "guard blocks 60% from the front (projectiles 100%). Its combo (Massacre) is in combos.abyssBlade; the Fúria lasts its perkTicks.")
+                .push("abyssBlade");
+    }
+
+    public static final ModConfigSpec.DoubleValue ABYSS_BLADE_SWEEP_ANGLE = BUILDER
+            .comment("Width of the arc every swing hits, in degrees, centred on where the player looks (360 = all around)")
+            .defineInRange("sweepAngle", 180.0, 0.0, 360.0);
+
+    public static final ModConfigSpec.DoubleValue ABYSS_BLADE_LOW_HP_BONUS = BUILDER
+            .comment("Sem Dor: extra damage at 10% health or less (0.5 = +50%), growing from 0 at full health")
+            .defineInRange("maxLowHpBonus", 0.5, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue ABYSS_BLADE_SHIELD_DISABLE_TICKS = BUILDER
+            .comment("A full-strength swing into a raised shield disables it this long (0 = never)")
+            .defineInRange("fullSwingShieldTicks", 100, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue ABYSS_BLADE_SPIN_RADIUS = BUILDER
+            .comment("Giro (heavy attack on G): radius of the 360° cut, in blocks")
+            .defineInRange("spinRadius", 4.0, 1.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue ABYSS_BLADE_FURY_DAMAGE = BUILDER
+            .comment("Fúria: extra damage (0.3 = +30%)")
+            .defineInRange("furyDamage", 0.3, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue ABYSS_BLADE_FURY_LIFESTEAL = BUILDER
+            .comment("Fúria: share of the damage dealt that heals the player (0.15 = 15%)")
+            .defineInRange("furyLifesteal", 0.15, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue ABYSS_BLADE_EXHAUSTION_TICKS = BUILDER
+            .comment("Exaustão after the Fúria: Weakness I and Slowness I for this long")
+            .defineInRange("exhaustionTicks", 160, 0, 1200);
+
+    public static final ModConfigSpec.IntValue ABYSS_BLADE_EXHAUSTION_FOOD = BUILDER
+            .comment("Exaustão: hunger points lost when the Fúria ends (6 = 3 drumsticks)")
+            .defineInRange("exhaustionFood", 6, 0, 20);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Ceifadora (v0.4.0), an improved scythe: 10 damage, 1.2 attacks/s, 3.5 reach. Its combo (Juízo) is in combos.reaper;",
+                "the perk throws the Corte Ceifador with the next uppercut. Which buff turns into which debuff is in",
+                "data/<namespace>/reaper_inversion/*.json (datapacks can add effects from other mods).")
+                .push("reaper");
+    }
+
+    public static final ModConfigSpec.IntValue REAPER_UPPERCUT_COOLDOWN = BUILDER
+            .comment("Cooldown of the Ceifadora's uppercut (it makes the target bleed; the scythe's is scythe.uppercutCooldownTicks)")
+            .defineInRange("uppercutCooldownTicks", 120, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue REAPER_SLASH_RANGE = BUILDER
+            .comment("Corte Ceifador: how far it flies, in blocks (it stops at a block)")
+            .defineInRange("slashRange", 12.0, 1.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue REAPER_SLASH_WIDTH = BUILDER
+            .comment("Corte Ceifador: width, in blocks")
+            .defineInRange("slashWidth", 3.0, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue REAPER_SLASH_DAMAGE = BUILDER
+            .comment("Corte Ceifador: damage to everything it crosses")
+            .defineInRange("slashDamage", 4.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue REAPER_STEAL_MAX_TICKS = BUILDER
+            .comment("Longest a stolen buff lasts on the Ceifadora's holder (an 8 min potion stolen becomes this);",
+                    "also the length of the inverted debuff when the buff never ended (beacons, /effect infinite)")
+            .defineInRange("stealMaxTicks", 600, 20, 72000);
+
+    public static final ModConfigSpec.IntValue REAPER_DEBUFF_EXTEND_TICKS = BUILDER
+            .comment("Corte Ceifador: extra time for the debuffs the target already had (the inverted ones add up instead)")
+            .defineInRange("debuffExtendTicks", 200, 0, 72000);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Coroa (v0.4.0), a special head item: the bonuses come from the item, so milk doesn't take them",
+                "and they end when it leaves the head.").push("crown");
+    }
+
+    public static final ModConfigSpec.IntValue CROWN_MAX_HEARTS = BUILDER
+            .comment("Hearts in all while the crown is on the head (vanilla has 10)")
+            .defineInRange("maxHearts", 20, 10, 100);
+
+    public static final ModConfigSpec.IntValue CROWN_SPEED_LEVEL = BUILDER
+            .comment("Permanent Speed level while worn (1 = Speed I, +20%; 0 = none)")
+            .defineInRange("speedLevel", 1, 0, 5);
+
+    public static final ModConfigSpec.IntValue CROWN_REFILL_COOLDOWN = BUILDER
+            .comment("Putting the crown on fills the new hearts, but not again within this long after taking it off",
+                    "(then it only gives back the health it took): swapping it can't be used to heal")
+            .defineInRange("refillCooldownTicks", 600, 0, 72000);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Rompe-Terra (v0.4.0), two-handed great axe: 12 damage, 0.8 attacks/s, disables shields like an axe.",
+                "Its heavy attack (G) is the Terremoto; its combo (Tremor) is in combos.earthbreaker, the perk (Abalo) is the next Terremoto.")
+                .push("earthbreaker");
+    }
+
+    public static final ModConfigSpec.DoubleValue EARTHBREAKER_ARMOR_IGNORE = BUILDER
+            .comment("Share of the target's armor its hits ignore (0.25 = 25%)")
+            .defineInRange("armorIgnore", 0.25, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue EARTHBREAKER_SPEED_PENALTY = BUILDER
+            .comment("Movement speed lost while it's in the main hand (0.15 = -15%)")
+            .defineInRange("speedPenalty", 0.15, 0.0, 0.9);
+
+    public static final ModConfigSpec.DoubleValue EARTHBREAKER_DASH_COOLDOWN_MULTIPLIER = BUILDER
+            .comment("The Dash's cooldown is multiplied by this while it's in the main hand")
+            .defineInRange("dashCooldownMultiplier", 2.0, 1.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue EARTHBREAKER_QUAKE_RADIUS = BUILDER
+            .comment("Terremoto (heavy attack on G): radius around the player, in blocks")
+            .defineInRange("quakeRadius", 3.0, 1.0, 16.0);
+
+    public static final ModConfigSpec.DoubleValue EARTHBREAKER_QUAKE_LAUNCH = BUILDER
+            .comment("Terremoto: upward speed given to everyone it hits (0.8 ~ 3 blocks high)")
+            .defineInRange("quakeLaunch", 0.8, 0.0, 3.0);
+
+    public static final ModConfigSpec.IntValue EARTHBREAKER_QUAKE_SHIELD_TICKS = BUILDER
+            .comment("Terremoto at full charge: the shields of everyone in the area are disabled this long (0 = never)")
+            .defineInRange("quakeShieldTicks", 100, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue EARTHBREAKER_ABALO_RADIUS = BUILDER
+            .comment("Abalo (the perk): the Terremoto's radius is multiplied by this")
+            .defineInRange("abaloRadiusMultiplier", 2.0, 1.0, 5.0);
+
+    public static final ModConfigSpec.IntValue EARTHBREAKER_ABALO_STUN_TICKS = BUILDER
+            .comment("Abalo: everyone the Terremoto hits is stunned this long")
+            .defineInRange("abaloStunTicks", 30, 0, 400);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Martelo do Trovão (v0.4.0), a mace: 8 damage, 0.6 attacks/s, the mace's smash attack and enchantments.",
+                "Its right click is the Raio (instead of the chain); its combo (Tempestade) is in combos.thunderHammer,",
+                "the perk (Ira do Trovão) turns the next Raio into a barrage that follows the target.")
+                .push("thunderHammer");
+    }
+
+    public static final ModConfigSpec.DoubleValue THUNDER_STRIKE_RANGE = BUILDER
+            .comment("Raio: how far the target can be, in blocks (it needs a line of sight)")
+            .defineInRange("strikeRange", 24.0, 2.0, 128.0);
+
+    public static final ModConfigSpec.DoubleValue THUNDER_AIM_ANGLE = BUILDER
+            .comment("Raio: aim help, in degrees: the target closest to the crosshair inside this cone is struck")
+            .defineInRange("aimAngle", 5.0, 0.5, 45.0);
+
+    public static final ModConfigSpec.DoubleValue THUNDER_STRIKE_DAMAGE = BUILDER
+            .comment("Raio: damage (it goes through armor; Protection still reduces it; no fire, no mob conversion, no debuff)")
+            .defineInRange("strikeDamage", 8.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue THUNDER_STRIKE_COOLDOWN = BUILDER
+            .comment("Raio: cooldown after a strike (with no target in the crosshair it doesn't strike and doesn't start)")
+            .defineInRange("strikeCooldownTicks", 80, 0, 12000);
+
+    public static final ModConfigSpec.IntValue THUNDER_CHARGE_TICKS = BUILDER
+            .comment("Ira do Trovão (the perk): how long the hammer charges before the barrage")
+            .defineInRange("barrageChargeTicks", 20, 0, 200);
+
+    public static final ModConfigSpec.IntValue THUNDER_BARRAGE_BOLTS = BUILDER
+            .comment("Ira do Trovão: bolts in the barrage")
+            .defineInRange("barrageBolts", 8, 1, 50);
+
+    public static final ModConfigSpec.IntValue THUNDER_BARRAGE_INTERVAL = BUILDER
+            .comment("Ira do Trovão: ticks between two bolts")
+            .defineInRange("barrageIntervalTicks", 4, 1, 100);
+
+    public static final ModConfigSpec.DoubleValue THUNDER_BARRAGE_DAMAGE = BUILDER
+            .comment("Ira do Trovão: damage of each bolt (through armor and the target's hurt cooldown)")
+            .defineInRange("barrageDamage", 5.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue THUNDER_BARRAGE_SPLASH = BUILDER
+            .comment("Ira do Trovão: other enemies this close to where a bolt falls are struck too (0 = only the target)")
+            .defineInRange("barrageSplashRadius", 2.0, 0.0, 8.0);
+
+    public static final ModConfigSpec.DoubleValue THUNDER_BARRAGE_RANGE = BUILDER
+            .comment("Ira do Trovão: the barrage ends if the target gets farther than this, in blocks")
+            .defineInRange("barrageRange", 32.0, 2.0, 128.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Besta Sônica (v0.4.0), a crossbow: every so often its shot is a sonic wave that goes through blocks",
+                "and deals true damage. Its combo is in combos.sonicCrossbow; the perk fires three waves in a fan.")
+                .push("sonicCrossbow");
+    }
+
+    public static final ModConfigSpec.DoubleValue SONIC_WAVE_RANGE = BUILDER
+            .comment("Onda sônica: length, in blocks (it goes through blocks and enemies)")
+            .defineInRange("waveRange", 20.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue SONIC_WAVE_DAMAGE = BUILDER
+            .comment("Onda sônica: damage to everything it crosses (ignores armor, Protection and shields)")
+            .defineInRange("waveDamage", 8.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.IntValue SONIC_WAVE_COOLDOWN = BUILDER
+            .comment("Onda sônica: ticks until the next shot is a wave again (shots in between are normal arrows)")
+            .defineInRange("waveCooldownTicks", 400, 0, 12000);
+
+    public static final ModConfigSpec.DoubleValue SONIC_WAVE_KNOCKBACK = BUILDER
+            .comment("Onda sônica: how hard it pushes (the Warden's is 2.5)")
+            .defineInRange("waveKnockback", 2.5, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue SONIC_FAN_ANGLE = BUILDER
+            .comment("Perk: angle between the three waves of the fan, in degrees")
+            .defineInRange("fanAngle", 15.0, 1.0, 60.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Alabarda do Dragão (v0.4.0), a spear made with the Dragon Egg: holding right click (the spear's charge)",
+                "is the Carga do Dragão, much faster, in dragon fire, with a stronger Dash and Slide. Its combo is in combos.dragonHalberd;",
+                "the perk (Asas do Dragão) gives elytra wings over the armor for its whole time.")
+                .push("dragonHalberd");
+    }
+
+    public static final ModConfigSpec.IntValue DRAGON_CHARGE_MAX_TICKS = BUILDER
+            .comment("Carga do Dragão: longest it lasts (it ends when the right click is let go, or in water)")
+            .defineInRange("chargeMaxTicks", 200, 1, 1200);
+
+    public static final ModConfigSpec.IntValue DRAGON_CHARGE_COOLDOWN = BUILDER
+            .comment("Carga do Dragão: cooldown after it ends (the spear's normal charge still works meanwhile)")
+            .defineInRange("chargeCooldownTicks", 100, 0, 12000);
+
+    public static final ModConfigSpec.DoubleValue DRAGON_CHARGE_SPEED = BUILDER
+            .comment("Carga do Dragão: extra movement speed (1.0 = +100%)")
+            .defineInRange("chargeSpeedBonus", 1.0, 0.0, 3.0);
+
+    public static final ModConfigSpec.DoubleValue DRAGON_CHARGE_MOVES = BUILDER
+            .comment("Carga do Dragão: the Dash's distance and the Slide's speed are multiplied by this during it")
+            .defineInRange("chargeMovesMultiplier", 1.6, 1.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue DRAGON_CHARGE_MOVES_COOLDOWN = BUILDER
+            .comment("Carga do Dragão: the Dash's and the Slide's cooldowns are multiplied by this during it")
+            .defineInRange("chargeMovesCooldownMultiplier", 0.5, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue DRAGON_FIRE_TICKS = BUILDER
+            .comment("Carga do Dragão: enemies that touch the holder or the trail burn this long")
+            .defineInRange("fireTicks", 100, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue DRAGON_WINGS_CRUISE = BUILDER
+            .comment("Asas do Dragão (the perk): gliding is pushed forward up to this speed, in blocks per tick",
+                    "(an elytra glide without fireworks is about 0.6-1.0)")
+            .defineInRange("wingsCruiseSpeed", 1.2, 0.0, 4.0);
+
+    public static final ModConfigSpec.DoubleValue DRAGON_WINGS_DASH = BUILDER
+            .comment("Asas do Dragão: a Dash while gliding shoots the player forward at this speed, in blocks per tick (a firework is ~1.7)")
+            .defineInRange("wingsDashSpeed", 3.2, 0.5, 8.0);
+
+    public static final ModConfigSpec.IntValue DRAGON_WINGS_FALL_TICKS = BUILDER
+            .comment("Asas do Dragão: Slow Falling given when the wings vanish in mid-air")
+            .defineInRange("wingsSlowFallTicks", 120, 0, 1200);
+
+    public static final ModConfigSpec.BooleanValue DRAGON_GLOWING = BUILDER
+            .comment("The holder glows (seen through walls) while it's in the main hand: the strongest weapon is always visible")
+            .define("glowing", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Rules shared by every special item (v0.4.0): the seven weapons and the Coroa.").push("specialItems");
+    }
+
+    public static final ModConfigSpec.BooleanValue SPECIAL_ALWAYS_DROP = BUILDER
+            .comment("Special items drop on death even with keepInventory (the rest of the inventory stays)")
+            .define("alwaysDrop", true);
+
+    public static final ModConfigSpec.BooleanValue SPECIAL_ANNOUNCE = BUILDER
+            .comment("Tell the whole server when someone makes one at its altar and when someone kills a player carrying one")
+            .define("announce", true);
+
+    static {
+        BUILDER.pop();
+    }
+
+    public static final ModConfigSpec.BooleanValue MOB_SPAWN_WEAPONS = BUILDER
+            .comment("The dagger, the scythe and the glove join the mobs' spawn weapon lists (zombies, husks, zombie villagers,",
+                    "piglins, zombified piglins, piglin brutes, wither skeletons, vindicators) as extra entries: vanilla weapons stay in the list")
+            .define("mobSpawnWeapons", true);
+
+    public static final ModConfigSpec.IntValue BACKSTAB_ANGLE = BUILDER
+            .comment("Width of the cone behind a target that counts as \"in the back\", in degrees (uses the target's body, not its head)")
+            .defineInRange("backstabAngle", 120, 10, 360);
+
+    // ---------------------------------------------------------------- enchantments
+    static {
+        BUILDER.pop();
+        BUILDER.push("enchantments");
+    }
+
+    public static final ModConfigSpec.DoubleValue STRUCTURE_BOOK_CHANCE = BUILDER
+            .comment("Chance (0-1) that a structure chest has a book with one of its exclusive enchantments",
+                    "(crossbow: pillager outposts, trident: ocean ruins, mace: trial chambers)")
+            .defineInRange("structureBookChance", 0.15, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+        ComboConfig.build(BUILDER);
+        SwapConfig.build(BUILDER);
+        BUILDER.push("finishers");
+    }
+
+    public static final ModConfigSpec.DoubleValue FINISHER_HEALTH_THRESHOLD = BUILDER
+            .comment("A target can be finished below this fraction of its max health (0.2 = 20%)")
+            .defineInRange("healthThreshold", 0.2, 0.01, 1.0);
+
+    public static final ModConfigSpec.IntValue FINISHER_TOTEM_IMMUNITY = BUILDER
+            .comment("A finisher on a target holding a Totem of Undying uses the totem up instead (no finisher, no hit).",
+                    "Then the target can't be finished for this many ticks, even below the health threshold (damage still hurts it)")
+            .defineInRange("totemImmunityTicks", 60, 0, 1200);
+
+    // ---------------------------------------------------------------- parry
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Parry (any weapon). Times are in ticks (20 ticks = 1 second).").push("parry");
+    }
+
+    public static final ModConfigSpec.BooleanValue PARRY_ENABLED = BUILDER
+            .comment("Enable the parry key")
+            .define("enabled", true);
+
+    public static final ModConfigSpec.IntValue PARRY_WINDOW = BUILDER
+            .comment("How long the parry window stays open after the key is pressed")
+            .defineInRange("windowTicks", 6, 1, 40);
+
+    public static final ModConfigSpec.IntValue PARRY_FREEZE = BUILDER
+            .comment("How long a parried attacker stays frozen in the air")
+            .defineInRange("freezeTicks", 50, 0, 200);
+
+    public static final ModConfigSpec.IntValue PARRY_RELOAD_SUCCESS = BUILDER
+            .comment("Reload Time after a successful parry")
+            .defineInRange("reloadSuccessTicks", 2400, 0, 12000);
+
+    public static final ModConfigSpec.BooleanValue PARRY_RIPOSTE = BUILDER
+            .comment("Riposte: after a successful parry, the first hit (normal attack or stab) on the frozen attacker is a guaranteed crit")
+            .define("riposte", true);
+
+    public static final ModConfigSpec.IntValue PARRY_RELOAD_MISS = BUILDER
+            .comment("Reload Time after a parry that caught nothing")
+            .defineInRange("reloadMissTicks", 1200, 0, 12000);
+
+    static {
+        BUILDER.pop();
+    }
+
+    public static final ModConfigSpec SPEC = BUILDER.build();
+
+    private ServerConfig() {}
+}

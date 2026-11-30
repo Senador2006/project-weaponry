@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:thunder_altar",
+  "catalyst": "minecraft:mace",
+  "offerings": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:trident",
+      "count": 1
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 8
+    },
+    {
+      "item": "minecraft:breeze_rod",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 16
+    }
+  ],
+  "result": "betterpvp:thunder_hammer",
+  "health_cost": 10.0,
+  "thunder_only": true
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:paper",
+    "#minecraft:wool"
+  ],
+  "result": {
+    "id": "betterpvp:bandage",
+    "count": 2
+  }
+}

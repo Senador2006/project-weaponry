@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:echo_altar",
+  "catalyst": "minecraft:crossbow",
+  "offerings": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:sculk_shrieker",
+      "count": 1
+    },
+    {
+      "item": "minecraft:sculk_catalyst",
+      "count": 2
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:sculk",
+      "count": 16
+    }
+  ],
+  "result": "betterpvp:sonic_crossbow",
+  "health_cost": 10.0,
+  "night_only": true
+}

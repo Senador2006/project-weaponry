@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "betterpvp:dual_blade",
+    "betterpvp:reach",
+    "betterpvp:stab",
+    "betterpvp:heavy_slash",
+    "betterpvp:fast_pull",
+    "betterpvp:wall",
+    "betterpvp:disable",
+    "betterpvp:double_jump",
+    "betterpvp:dash",
+    "betterpvp:slide",
+    "betterpvp:uppercut",
+    "betterpvp:boxing"
+  ]
+}

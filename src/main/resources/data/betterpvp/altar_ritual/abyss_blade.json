@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:abyss_altar",
+  "catalyst": "minecraft:netherite_sword",
+  "offerings": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:wither_skeleton_skull",
+      "count": 3
+    },
+    {
+      "item": "minecraft:netherite_ingot",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:crying_obsidian",
+      "count": 16
+    }
+  ],
+  "result": "betterpvp:abyss_blade",
+  "health_cost": 10.0,
+  "night_only": true
+}

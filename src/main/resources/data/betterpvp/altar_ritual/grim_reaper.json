@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:reaper_altar",
+  "catalyst": "betterpvp:netherite_scythe",
+  "offerings": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 3
+    },
+    {
+      "item": "minecraft:bone",
+      "count": 8
+    },
+    {
+      "item": "minecraft:bone_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:sculk",
+      "count": 8
+    }
+  ],
+  "result": "betterpvp:grim_reaper",
+  "health_cost": 10.0,
+  "night_only": true
+}

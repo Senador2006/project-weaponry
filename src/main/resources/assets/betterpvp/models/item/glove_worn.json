@@ -1,0 +1,301 @@
+{
+  "textures": {
+    "particle": "#glove"
+  },
+  "elements": [
+    {
+      "name": "fist",
+      "from": [
+        5.5,
+        5.5,
+        5.0
+      ],
+      "to": [
+        10.5,
+        10.5,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            0,
+            10,
+            5
+          ],
+          "texture": "#glove"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#glove"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#glove"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#glove"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#glove"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#glove"
+        }
+      }
+    },
+    {
+      "name": "cuff",
+      "from": [
+        5.8,
+        5.8,
+        10.5
+      ],
+      "to": [
+        10.2,
+        10.2,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            4.5,
+            8.5
+          ],
+          "texture": "#glove"
+        },
+        "south": {
+          "uv": [
+            5,
+            6,
+            9.5,
+            10.5
+          ],
+          "texture": "#glove"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            4.5,
+            8.5
+          ],
+          "texture": "#glove"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            4.5,
+            8.5
+          ],
+          "texture": "#glove"
+        },
+        "up": {
+          "uv": [
+            0,
+            6,
+            4.5,
+            8.5
+          ],
+          "texture": "#glove"
+        },
+        "down": {
+          "uv": [
+            0,
+            6,
+            4.5,
+            8.5
+          ],
+          "texture": "#glove"
+        }
+      }
+    },
+    {
+      "name": "thumb",
+      "from": [
+        7.0,
+        10.5,
+        6.5
+      ],
+      "to": [
+        9.0,
+        11.5,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "texture": "#glove"
+        },
+        "south": {
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "texture": "#glove"
+        },
+        "east": {
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "texture": "#glove"
+        },
+        "west": {
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "texture": "#glove"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "texture": "#glove"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            12,
+            2
+          ],
+          "texture": "#glove"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        -2,
+        1
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.5,
+        1.6,
+        -1.5
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0.5,
+        1.6,
+        -1.5
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

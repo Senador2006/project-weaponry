@@ -1,0 +1,913 @@
+# Better PvP — Documento de Design
+
+> Mod para Minecraft (NeoForge 26.2) que deixa o PvP e o PvE mais dinâmicos com novas mecânicas de armas, movimentação, encantamentos, combos e finishers — **simples de entender, divertido de dominar**.
+
+**Status:** rascunho v0.7 (mod 1.0.0: primeira versão estável; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
+
+Convenções deste documento:
+- **Definido** = veio da ideia original ou foi decidido na revisão.
+- *Proposta* = número ou regra que eu preenchi para o design ficar completo. Todo número marcado como proposta deve ir para o arquivo de config, para ser ajustado nos testes.
+- `20 ticks = 1 segundo`.
+
+---
+
+## Índice
+
+1. [Pilares do design](#1-pilares-do-design)
+2. [Controles](#2-controles)
+3. [Armas](#3-armas)
+4. [Movimentação](#4-movimentação)
+5. [Encantamentos](#5-encantamentos)
+6. [Sistema de Combos](#6-sistema-de-combos)
+7. [Finishers](#7-finishers)
+8. [Interface (HUD)](#8-interface-hud)
+9. [Configuração](#9-configuração)
+10. [Notas técnicas](#10-notas-técnicas)
+11. [Decisões e pontos em aberto](#11-decisões-e-pontos-em-aberto)
+
+---
+
+## 1. Pilares do design
+
+1. **Simples:** cada arma ganha **uma** ação nova e **um** combo. Nada de árvore de habilidades ou menus.
+2. **Divertido:** as mecânicas criam jogadas (puxar inimigo com o tridente, se lançar com o mace, deslizar por baixo de um golpe, finalizar com estilo).
+3. **Justo no PvP:** tudo tem cooldown ou custo, e todo efeito forte é validado no servidor.
+4. **Funciona no PvE também:** combos e finishers valem em mobs, não só em jogadores.
+
+---
+
+## 2. Controles
+
+| Ação | Tecla padrão | Contexto | Status |
+|---|---|---|---|
+| Estocada (Stab) | Botão direito | Espada na mão principal, **sem** escudo na secundária | Definido |
+| Estocada (Stab) com escudo | `Shift` + botão direito | Espada na principal + escudo na secundária | Definido |
+| Lançar Mace | Botão direito | Mace na mão principal | Definido |
+| Heavy Attack | **Segurar** `G` e soltar | Machado na mão principal | Definido (tecla dedicada; `G` é *proposta*) |
+| Dash | `R` | Qualquer momento | *Proposta* |
+| Double Jump | `Espaço` no ar | No ar | *Proposta* |
+| Slide | `Shift` enquanto corre | No chão, correndo | *Proposta* |
+| Mergulho do Mace (perk) | `Shift` no ar | Perk do combo de Mace ativo | Definido |
+| Finisher | Botão esquerdo (ataque) | Alvo marcado para finisher (§7) | Definido |
+
+Todas as teclas próprias do mod (Heavy Attack, Dash, Slide) aparecem em **Opções → Controles** e podem ser trocadas.
+
+---
+
+## 3. Armas
+
+### 3.1 Espada — Estocada (Stab)
+
+**Definido:** ao apertar o botão direito com uma espada, o jogador dá uma estocada simples para frente.
+
+**Definido — escudo:** com escudo na mão secundária, o botão direito continua **bloqueando** (vanilla) e a estocada passa a ser `Shift` + botão direito.
+
+*Proposta de funcionamento:*
+- Golpe reto e estreito: acerta **só o primeiro alvo** na linha da mira (sem dano em área, sem Sweeping Edge).
+- Alcance: **+1 bloco** em relação ao ataque normal.
+- Dano: **100% do dano da espada** (igual a um golpe com a barra cheia) e a mesma repulsão de um ataque correndo, sem depender da barra de recarga do ataque. *(ajustado na revisão de 18/11)*
+- Cooldown próprio: **1 s** (20 ticks).
+- Encantamentos da espada (Afiação, Aspecto Flamejante etc.) se aplicam normalmente.
+
+### 3.2 Espada — Dual Wielding
+
+**Definido:** dá para segurar uma espada na mão principal e outra na mão secundária. Isso aumenta a velocidade de ataque.
+
+*Proposta de funcionamento:*
+- Ativa automaticamente quando **as duas mãos têm espada**.
+- O botão esquerdo **alterna as mãos** a cada golpe (direita, esquerda, direita…), com animação de cada braço.
+- Velocidade de ataque: **+25%**.
+- Cada golpe usa o dano, os encantamentos e a durabilidade **da espada daquela mão**.
+- O botão direito continua sendo a Estocada da mão principal.
+- Ao segurar duas espadas, o combo usado é o de **Dual Wielding**, não o de Espada (ver §6).
+
+### 3.3 Mace — Corrente
+
+**Definido:** ao apertar o botão direito, o mace é lançado preso por uma corrente. Quando atinge uma superfície ou um mob, causa um impacto que empurra **qualquer entidade por perto, incluindo o próprio jogador**. Depois o mace volta para a mão.
+
+*Proposta de funcionamento:*
+- Alcance base da corrente: **8 blocos** (aumenta com o encantamento Chain).
+- O mace viaja em linha reta e rápida; se chegar ao fim da corrente sem acertar nada, volta **sem** impacto.
+- **Acerto direto em entidade:** dano igual ao dano base do mace (sem bônus de queda).
+- **Onda de impacto:** raio de **3 blocos**, empurra todas as entidades para longe do ponto de impacto. Sem dano (só empurrão).
+- O empurrão no próprio jogador permite usar o mace como **ferramenta de mobilidade** (lançar contra o chão para se impulsionar).
+- O item fica "travado" na mão enquanto está lançado: some da mão, não ataca e não é lançado de novo. *Implementado:* trocar de slot recolhe a corrente na hora (o mace volta e a recarga começa).
+- Cooldown após o retorno: **2 s**.
+- Sinergia: *Wind Burst* aumenta a força do empurrão da onda de impacto.
+
+### 3.4 Machado — Heavy Attack
+
+**Definido:** segurando uma **tecla dedicada** (padrão `G`), o machado carrega um ataque pesado que causa mais dano se acertar.
+
+*Proposta de funcionamento:*
+- Segurar a tecla carrega; **soltar** desfere o golpe. O botão direito continua com a função vanilla (descascar troncos etc.).
+- Tempo de carga completa: **1,5 s** (30 ticks). Enquanto carrega, o jogador anda devagar (igual a puxar o arco).
+- Dano: **×1,6** com metade da carga até **×2,0** com carga completa, sempre acima de um crítico (×1,5); o heavy attack nunca soma com crítico. Empurrão extra na carga completa. *(ajustado na revisão de 18/11)*
+- Soltar antes de 50% da carga cancela o golpe sem dano.
+- Errar o golpe gasta a carga (precisa carregar de novo).
+- Continua desativando escudos como no vanilla.
+
+### 3.5 Adaga *(v0.3.0)*
+
+Item próprio do mod, em 7 tiers (madeira a diamante na bancada: **1 material em cima de 1 graveto**; netherite na mesa de ferraria). Tag `betterpvp:daggers`. Segurada em **pegada invertida** (reversed grip): a lâmina sai pelo lado do dedo mínimo.
+
+| | Ferro | Outros tiers |
+|---|---|---|
+| Dano | **4** | madeira/ouro 2 · pedra/cobre 3 · diamante 5 · netherite 6 |
+| Velocidade | **2,4** golpes/s (9,6 de dano/s, igual à espada) | igual |
+| Alcance | **2,5** blocos | igual |
+| i-frames | o alvo fica imune só **6 ticks** depois de um golpe (vanilla: 10), senão a velocidade perderia o dano | igual |
+
+- **Furtividade** (ação): agachado, sem correr e com a adaga por **3 s** → invisível de verdade para os outros jogadores (corpo, armadura, itens, nome, sombra) e para os mobs (perdem o alvo e não miram de novo). Acaba ao atacar, soltar o `Shift`, levar dano, trocar de item ou correr, e depois de **15 s**; aí **RT de 10 s**. Contra-jogo: partículas leves e o som dos passos ao andar, o Brilho revela, a hitbox continua no lugar. Agachar correndo continua sendo o Slide.
+- **Emboscada:** o ataque (ou estocada, uppercut, Soco Pesado) que tira da invisibilidade é sempre crítico (×1,5).
+- **Teste "nas costas":** cone de **120°** atrás do alvo, pela rotação do **corpo** (virar só a câmera não protege).
+- Encantamentos: Backstabbing e Silencioso (§5).
+
+### 3.6 Foice *(v0.3.0)*
+
+7 tiers (**3 materiais em cima, graveto no meio e outro na diagonal de baixo**; netherite na ferraria). Tag `betterpvp:scythes`. Segurada como o mace (pela base do cabo).
+
+| | Ferro | Outros tiers |
+|---|---|---|
+| Dano | **7,5** | madeira/ouro 5,5 · pedra/cobre 6,5 · diamante 8,5 · netherite 9,5 |
+| Velocidade | **1,2** golpes/s (9,0 de dano/s) | igual |
+| Alcance | **3,5** blocos | igual |
+
+- **Varredura** como a da espada (Varredura funciona nela), num arco maior: pega até **2 blocos** para cada lado do alvo (espada: 1), sempre dentro do alcance.
+- **Uppercut** (botão direito): **110%** de um golpe cheio e joga o alvo **~2 blocos** para cima. Cooldown **3 s**. Contra um escudo erguido: o escudo segura o dano, mas a foice o puxa para baixo e ele não sobe por **1 s**. Com escudo na secundária, o botão direito bloqueia e `Shift` + botão direito dá o uppercut.
+- Encantamento Uppercut (§5).
+
+### 3.7 Luva *(v0.3.0)*
+
+7 tiers (**2 couros + 1 material**, sem forma; netherite na ferraria). Tag `betterpvp:gloves`. **Um item para o par:** com a luva na principal e a secundária vazia, ela aparece nos **dois punhos** (um modelo 3D em volta do punho) e o botão esquerdo **alterna os braços**; todo soco usa os números da luva.
+
+| | Ferro | Outros tiers |
+|---|---|---|
+| Dano | **3** | madeira/ouro 1 · pedra/cobre 2 · diamante 4 · netherite 5 |
+| Velocidade | **3,0** golpes/s (9,0 de dano/s) | igual |
+| Alcance | **2,5** blocos | igual |
+| i-frames | **5 ticks** (vanilla: 10) | igual |
+
+- **Soco Pesado** (botão direito): **250%** de um soco cheio com repulsão forte. Cooldown **2 s**. Com escudo, botão direito bloqueia e `Shift` + botão direito soca. Durante o perk da Barragem a repulsão cai para **25%**, para o alvo não sair de perto da barragem.
+- Com escudo na secundária, só a mão direita soca (dupla Brigão, §3.9).
+- Encantamento Boxing (§5).
+
+### 3.8 Sangramento e Bandagem *(v0.3.0)*
+
+- **Sangramento** (`betterpvp:bleeding`): **1 de dano a cada 30 ticks por 10 s** (~6,5 no total). Ignora armadura, Proteção, escudo e os i-frames do alvo (sem mexer neles); a Resistência ainda reduz. Não acumula: aplicar de novo só renova o tempo. O leite e a Bandagem curam. Quem causou leva o crédito da morte. Vem do perk da Foice e das Gêmeas.
+- **Bandagem:** papel + lã → 2. Segurar o botão direito **0,8 s parado** (uso rápido; andar cancela) tira o Sangramento e cura **2 corações**.
+- Opção do cliente **`showBlood`**: desliga as partículas de sangue (Sangramento e finishers).
+
+### 3.9 Duplas e troca da v0.3.0
+
+As regras gerais das duplas e das trocas estão no documento da [v0.2.0](atualizacoes/v0.2.0_Duplas_e_Trocas_Rapidas.md). Detalhes de cada uma na [v0.3.0](atualizacoes/v0.3.0_Armas_Novas.md).
+
+| Dupla | Montagem | Sinergia | Combo | Perk | Duração | RT |
+|---|---|---|---|---|---|---|
+| **Main-gauche** | Espada + adaga | A adaga na secundária carrega a furtividade e dá o Backstabbing aos golpes nas costas. **Finta:** espada com carga ≥ 90% expõe o alvo por 1,5 s; a estocada nele conta como nas costas e passa pelo escudo | 4 Fintas, não interrompível | **Passo das Sombras:** cada Finta deixa invisível por 2 s | 10 s | 45 s |
+| **Gêmeas** | Adaga + adaga | Alterna as mãos; a furtividade carrega em 2 s | 5 golpes nas costas, interrompível | Golpes nas costas aplicam Sangramento | 10 s | 45 s |
+| **Brigão** | Luva + escudo | Bloquear um golpe zera a recarga do Soco Pesado | 5 Socos Pesados até 2 s depois de um bloqueio, interrompível | O Soco Pesado afasta o escudo erguido (o golpe passa) e o deixa abaixado por 3 s | 10 s | 40 s |
+| **Gladiador** *(era a troca Arpão)* | Espada + tridente na secundária | O botão direito arremessa o tridente (`Shift` + botão direito = estocada), que volta para a mão secundária. **Arpão:** quando o Pull dele puxa um alvo, o golpe de espada nele em até 1,5 s **atordoa 0,75 s** e é crítico; recarga de 5 s | 3 Arpões, não interrompível (janela 15 s) | **Maré:** o tridente volta para a mão na hora do puxão e o Arpão não recarrega | 10 s | 40 s |
+
+| Troca | Abertura | Janela | Efeito | RT |
+|---|---|---|---|---|
+| **Ceifa** (foice → adaga) | Um uppercut que acerta | 12 ticks | O escudo do alvo cai e o golpe de adaga conta como **nas costas** (Backstabbing, Golpe Mortal, Gêmeas) | 10 s |
+
+**Mobs:** a adaga, a foice e a luva entram nas listas de armas corpo a corpo dos mobs (zumbis, piglins, esqueletos wither, vindicadores), do mesmo material e com o mesmo peso de cada arma vanilla, sem tirar nenhuma (`weapons.mobSpawnWeapons`).
+
+Main-gauche, Gladiador e Gêmeas usam o finisher da arma da mão principal (espada / espada / adaga); o Brigão, o da luva.
+
+**Ajustes nas trocas da v0.2.0** (feitos na 0.3.0):
+
+- **Âncora** (mace → lança) **removida**: o cooldown do vanilla não deixava firmar a lança a tempo.
+- **Meteoro** (lança → mace) ganhou a variante da **investida**: uma investida da lança que acerta também abre a janela e vale **3 blocos** de queda (o lunge continua valendo 1,5 + 1,25 × nível, máx. 4). O golpe do mace ignora os i-frames da investida.
+- **Ruptura** (espada → mace) só fecha com um mace com **Ruptura (Breach)**; os 30% de armadura ignorada somam aos do encantamento.
+- **Arpão** (tridente → espada) virou a dupla **Gladiador** (acima).
+
+### 3.10 Armas especiais e Coroa *(v0.4.0)*
+
+Detalhes, decisões e testes no documento da [v0.4.0](atualizacoes/v0.4.0_Armas_Especiais.md).
+
+Cada item especial é feito num **ritual** no **seu altar**: segurando o catalisador (os encantamentos que o resultado aceita passam), com as oferendas jogadas em cima do altar, **à noite** (o do Martelo do Trovão: **numa tempestade de raios**), pagando **5 corações**. Os altares não se fabricam nem quebram no survival; só existem na sua estrutura, rara e em biomas específicos. Com a mão vazia, o altar lista os seus rituais.
+
+| Item | Altar (onde) | Catalisador | Números | Combo → Perk |
+|---|---|---|---|---|
+| **Tridente de Sangue** | Sangue (fundo dos oceanos profundos) | Tridente | 10 corpo a corpo, 10 arremessado, 500 de durabilidade | **Sangria** (3, interrompível) → o próximo acerto rouba 3 corações máximos por 30 s e faz sangrar |
+| **Ceifadora** | Ceifador (Escuridão Profunda, y −45 a −25) | Foice de netherite | 10, 1,2/s, alcance 3,5, 2200; uppercut com Sangramento, recarga 6 s | **Juízo** (3, interrompível) → o próximo uppercut lança o **Corte Ceifador** (12 blocos, atravessa, rouba os buffs e inverte em debuffs) |
+| **Lâmina do Abismo** | Abismo (Deltas de Basalto, y 34) | Espada de netherite | 13, 0,7/s, alcance 3,5, 2500, −10% de velocidade; duas mãos; varredura de 180° com dano cheio; guarda (60% de frente, 100% de flechas); +50% de dano com pouca vida; `G` = **Giro** (360°, 4 blocos) | **Massacre** (4, não interrompível) → **Fúria** 10 s (+30% de dano, sem repulsão, 15% de roubo de vida), depois a Exaustão |
+| **Rompe-Terra** | Terra (montanhas) | Machado de netherite | 12, 0,8/s, 2500, −15% de velocidade, Dash com o dobro do cooldown; duas mãos; ignora 25% da armadura; desativa escudos como machado; `G` = **Terremoto** (3 blocos, joga todos para cima; carga cheia desativa os escudos da área) | **Tremor** (3, o Terremoto conta 2, não interrompível) → **Abalo**: o próximo Terremoto vai a 6 blocos e atordoa |
+| **Martelo do Trovão** | Trovão (Colinas Ventosas), **só na tempestade** | Mace | 8, 0,6/s, 2200; golpe de queda do mace; botão direito = **Raio** (24 blocos, 8 de dano através da armadura, sem nenhum debuff, recarga 4 s) | **Tempestade** (5, não interrompível) → **Ira do Trovão**: o próximo Raio carrega 1 s e solta 8 raios que seguem o alvo (5 cada, através da armadura e dos i-frames, e em quem estiver a 2 blocos) |
+| **Besta Sônica** | Eco (Cavernas de Gotejamento, subsolo) | Besta | 1200; a cada 20 s o disparo é uma **onda sônica** (20 blocos, atravessa blocos, 8 de dano verdadeiro, empurra) | **Eco** (5, interrompível) → **Leque Sônico**: o próximo disparo solta 3 ondas em leque |
+| **Alabarda do Dragão** | Dragão (Terras Altas do End), **leva o Ovo do Dragão** | Lança de netherite | 10, 1/s, 3000; firmar = **Carga do Dragão** (+100% de velocidade, Dash e Slide mais fortes, rastro de fogo, até 10 s, água apaga, recarga 5 s); o portador brilha; no chão nunca some e volta do vazio | **Revoada** (5 ataques, não interrompível) → **Asas do Dragão** 40 s: elytra por cima da armadura, voo que não perde velocidade, Dash voando dispara para frente; RT 60 s |
+| **Coroa** | Real (Badlands) | Capacete de ouro | Na cabeça: 20 corações no total e Velocidade I permanente; tirar e pôr logo não cura | — |
+
+**Regras comuns:** nenhuma arma especial tem **finisher** nem entra em **trocas**; os itens especiais **sempre caem ao morrer**, mesmo com `keepInventory`; o servidor é **avisado** quando alguém faz um no altar e quando alguém mata quem carrega um ("Fulano tomou a Ceifadora de Ciclano"). Não são únicos no mundo, exceto na prática a Alabarda do Dragão (só existe 1 Ovo do Dragão por mundo).
+
+---
+
+## 4. Movimentação
+
+Todas as habilidades de movimento funcionam sem encantamento; os encantamentos de armadura só as melhoram.
+
+### 4.1 Dash
+
+**Definido:** um pequeno dash para frente.
+
+*Proposta:*
+- Impulso na direção em que o jogador está andando (ou para frente se estiver parado).
+- Distância: **~4 blocos**.
+- Funciona no chão e no ar (uma vez por pulo no ar).
+- Cooldown: **3 s**. Gasta um pouco de fome (exaustão `0.5`).
+
+### 4.2 Double Jump
+
+**Definido:** um segundo pulo que também **anula o momentum**.
+
+*Proposta:*
+- Apertar pulo no ar dá um segundo pulo, uma vez antes de tocar o chão.
+- Zera a velocidade vertical (e a distância de queda acumulada) antes de aplicar o pulo — ou seja, salva de quedas se usado a tempo.
+- Altura: igual a um pulo normal (~1,25 bloco).
+- Recarrega ao tocar o chão.
+- Efeito colateral intencional: zerar a queda também **zera o bônus de dano do mace**, então não é um exploit.
+
+### 4.3 Slide
+
+**Definido:** um deslize que ajuda a passar por lugares estreitos.
+
+*Proposta:*
+- Agachar enquanto corre no chão inicia o slide.
+- A hitbox abaixa para **0,6 bloco** de altura (igual a nadar/rastejar), permitindo passar por buracos de 1 bloco.
+- Duração: **0,75 s**, com velocidade um pouco maior que a corrida, desacelerando no fim.
+- Se terminar embaixo de um teto de 1 bloco, o jogador continua rastejando até sair.
+- Cooldown: **1,5 s**.
+
+---
+
+## 5. Encantamentos
+
+### 5.1 Resumo
+
+| Encantamento | Item | Nível máx. | Efeito (resumo) | Onde obter |
+|---|---|---|---|---|
+| Dual Blade | Espada | III | + velocidade de ataque (só em Dual Wielding) | Mesa, aldeões |
+| Reach | Espada | II | + alcance de ataque | Mesa, aldeões |
+| Stab | Espada | III | + dano da estocada (pouco) | Mesa, aldeões |
+| Heavy Slash | Machado | III | + dano do Heavy Attack | Mesa, aldeões |
+| Chain | Mace | III | + tamanho da corrente | **Trial Chambers** |
+| Pull | Tridente | I | Puxa o inimigo atingido (só com Lealdade) | **Ruínas oceânicas** |
+| Fast Pull | Arco | III | Puxa o arco mais rápido | Mesa, aldeões |
+| Grappling Hook | Besta | I | Leva o jogador até onde a flecha acertou | **Postos de saqueadores** |
+| Double Arrow | Besta | I | Atira duas flechas seguidas | **Postos de saqueadores** |
+| Wall | Escudo | III | Empurra quem bater no escudo | Aldeões (o escudo não vai na mesa no vanilla) |
+| Disable | Escudo | III | Escudo volta mais rápido depois de desativado | Aldeões (o escudo não vai na mesa no vanilla) |
+| Double Jump | Botas | II | + altura do double jump | Mesa, aldeões |
+| Dash | Botas | II | + distância do dash | Mesa, aldeões |
+| Slide | Calças | III | + duração do slide e lança mobs para cima | Mesa, aldeões |
+| Backstabbing *(v0.3.0)* | Adaga | III | +15% de dano por nível em golpes nas costas | **Cidades Antigas** |
+| Silencioso *(v0.3.0)* | Botas | I | Os passos não fazem som (andando, correndo e na furtividade) | **Cidades Antigas** |
+| Uppercut *(v0.3.0)* | Foice | III | +15% de dano e +0,3 bloco de altura por nível no uppercut | Mesa, aldeões |
+| Boxing *(v0.3.0)* | Luva | III | +0,5 de dano por nível em todo soco | Mesa, aldeões |
+
+### 5.2 Obtenção
+
+**Definido:**
+- **Encantamentos de estrutura** (exclusivos, *não* aparecem na mesa nem com aldeões):
+  - Besta (Grappling Hook, Double Arrow) → baús de **Postos de saqueadores** (Pillager Outposts).
+  - Tridente (Pull) → baús de **Ruínas oceânicas** (Ocean Ruins).
+  - Mace (Chain) → recompensas das **Trial Chambers** (baús e cofres).
+  - Adaga (Backstabbing) e botas (Silencioso) → baús das **Cidades Antigas** *(v0.3.0)*.
+- **Os demais** aparecem na **mesa de encantamento** e no comércio com **bibliotecários (aldeões)**.
+
+*Proposta:* chance de ~15% por baú para um livro de estrutura (configurável), com o nível sorteado entre os possíveis.
+
+### 5.3 Detalhes
+
+#### Espada
+
+**Dual Blade (I–III)** — aumenta a velocidade de ataque. **Só funciona em Dual Wielding** (definido).
+- *Proposta:* **+10% por nível**.
+
+**Reach (I–II)** — aumenta a distância de ataque.
+- *Proposta:* **+0,5 bloco por nível** contra entidades (não afeta alcance de blocos).
+
+**Stab (I–III)** — aumenta um pouco o dano da estocada.
+- *Proposta:* **+0,5 de dano por nível** (máx. +1,5 = menos de 1 coração).
+
+#### Machado
+
+**Heavy Slash (I–III)** — aumenta o dano do Heavy Attack.
+- *Proposta:* multiplicador da carga completa sobe **+0,15 por nível** (×2,15 / ×2,30 / ×2,45).
+
+#### Mace
+
+**Chain (I–III)** — aumenta o tamanho da corrente.
+- *Proposta:* **+3 blocos por nível** (11 / 14 / 17 blocos).
+
+#### Tridente
+
+**Pull (I)** — ao acertar um inimigo, puxa ele. **Só funciona com Lealdade.**
+- *Proposta:* quando o tridente volta (Lealdade), arrasta o alvo atingido junto em direção ao jogador, com força suficiente para trazê-lo ~70% do caminho.
+- Incompatível com Correnteza (Riptide) — já é incompatível com Lealdade no vanilla.
+
+#### Arco
+
+**Fast Pull (I–III)** — puxa o arco mais rápido (diminui o *tempo* de puxada).
+- *Proposta:* tempo para carga total cai **15% por nível** (vanilla 1 s → 0,85 / 0,70 / 0,55 s).
+
+#### Besta
+
+**Grappling Hook (I)** — ao atirar, o jogador é levado até onde a flecha acertou. Se houver blocos no caminho, ele para.
+- **Definido:** só puxa quando a flecha acerta **um bloco**. Acertar uma entidade funciona como flecha normal.
+- *Proposta:*
+  - O jogador é puxado em linha reta; ao bater em um bloco no caminho, para ali.
+  - A flecha volta para o inventário (não é perdida).
+  - A distância de queda é zerada ao chegar.
+- Incompatível com **Double Arrow**, **Multishot** e **Piercing**.
+
+**Double Arrow (I)** — atira duas flechas, uma seguida da outra.
+- **Definido:** consome **duas flechas** (uma por projétil).
+- *Proposta:* a segunda flecha sai **4 ticks** (0,2 s) depois da primeira.
+- Incompatível com **Grappling Hook** e **Multishot**.
+
+#### Escudo
+
+**Wall (I–III)** — quando o escudo é atingido, empurra o inimigo.
+- *Proposta:* só contra ataques **corpo a corpo** bloqueados. Empurrão de força 0,5 / 0,8 / 1,1.
+
+**Disable (I–III)** — o escudo volta mais rápido depois de ser desativado (por um machado, por exemplo).
+- *Proposta:* **−25% por nível** no tempo de desativação (vanilla 5 s → 3,75 / 2,5 / 1,25 s).
+
+#### Armadura
+
+**Double Jump (Botas, I–II)** — aumenta a altura do double jump.
+- *Proposta:* **+25% por nível**.
+
+**Dash (Botas, I–II)** — aumenta a distância do dash.
+- *Proposta:* **+1,5 bloco por nível** (5,5 / 7 blocos).
+
+**Slide (Calças, I–III)** — aumenta o tempo de slide; se acertar um mob na frente, ele é lançado para cima.
+- *Proposta:* **+0,25 s por nível**. Mob atingido é lançado com força 0,4 / 0,6 / 0,8 para cima. Acontece uma vez por mob por slide.
+
+---
+
+## 6. Sistema de Combos
+
+### 6.1 Regras gerais
+
+- Cada arma tem um **contador de combo** (ex.: `3/5`). Cada acerto válido soma 1.
+- Ao completar o contador, o **Perk** (bônus) é ativado por um tempo.
+- Quando o perk **termina**, o combo entra em **Reload Time (RT)**: o contador fica bloqueado até o tempo acabar (definido). Ex.: Espada = 10 s de perk + 30 s de RT.
+- Os combos contam acertos tanto em **jogadores quanto em mobs**.
+- Cada arma tem seu contador separado. Trocar de arma **não** zera o contador das outras.
+
+**Tipos de combo:**
+
+| Tipo | O que zera o contador |
+|---|---|
+| **Interrompível** | Levar dano, errar um golpe/flecha, ou ficar mais de **3 s** sem acertar *(proposta)* |
+| **Não interrompível** | Só ficar tempo demais sem acertar (janela maior — ver tabela) |
+
+### 6.2 Tabela de combos
+
+| Arma | Acertos | Tipo | Perk | Duração | RT (após o perk) |
+|---|---|---|---|---|---|
+| Espada | 5 | Interrompível | Todo golpe é crítico | 10 s | 30 s |
+| Dual Wielding | 7 | Interrompível | Velocidade de ataque "estilo 1.8" | 5 s | 60 s |
+| Mace | 3 | Não interrompível (janela 6 s*) | Mergulho com `Shift` no ar | 20 s | 40 s |
+| Machado | 3 Heavy Attacks | Não interrompível (janela 8 s*) | Carga do Heavy Attack pela metade | 10 s | 30 s |
+| Arco — CartPvP | 3 flechas em carrinho de TNT | Não interrompível (janela 15 s*) | Próxima explosão: ×2 no inimigo, ×0,5 em você | Até a próxima explosão (máx. 30 s*) | 40 s |
+| Arco — Normal | 7 flechas em inimigos | Interrompível | Flechas com dano ×2 | 15 s | 40 s |
+| Besta | 10 | Interrompível | Flechas teleguiadas (acerto garantido) | 3 disparos | 45 s |
+| Tridente | 5 Pulls | Não interrompível (janela 10 s*) | Próximo Pull trava o inimigo no ar | 2 s de trava | 45 s |
+| Adaga — Golpe Mortal *(v0.3.0)* | 3 golpes nas costas | Não interrompível (janela 10 s) | O próximo golpe de adaga tira 50% da vida **atual** (33% pela frente) | 15 s (o golpe é um só) | 45 s |
+| Foice — Colheita *(v0.3.0)* | 5 (uppercuts contam) | Interrompível | O próximo golpe aplica Sangramento | Até o golpe (máx. 10 s) | 30 s |
+| Luva — Barragem *(v0.3.0)* | 7 (Soco Pesado conta) | Interrompível | O próximo soco solta 8 socos em 1 s | Até o soco (máx. 10 s) | 40 s |
+| Tridente de Sangue — Sangria *(v0.4.0)* | 3 (golpes e arremessos) | Interrompível (errar o arremesso também zera) | O próximo acerto rouba 3 corações máximos por 30 s e faz sangrar | Até o acerto (máx. 15 s) | 45 s |
+| Ceifadora — Juízo *(v0.4.0)* | 3 (uppercuts contam) | Interrompível | O próximo uppercut lança o Corte Ceifador | Até o uppercut (máx. 15 s) | 45 s |
+| Lâmina do Abismo — Massacre *(v0.4.0)* | 4 golpes (o Giro conta 2) | Não interrompível (janela 8 s) | Fúria: +30% de dano, sem repulsão, 15% de roubo de vida | 10 s | 60 s |
+| Rompe-Terra — Tremor *(v0.4.0)* | 3 (o Terremoto conta 2) | Não interrompível (janela 10 s) | Abalo: o próximo Terremoto vai duas vezes mais longe e atordoa | Até o Terremoto (máx. 15 s) | 45 s |
+| Martelo do Trovão — Tempestade *(v0.4.0)* | 5 (golpes e Raios) | Não interrompível (janela 10 s) | Ira do Trovão: o próximo Raio vira uma barragem de 8 raios que segue o alvo e atravessa armadura | Até o Raio (máx. 15 s) | 45 s |
+| Besta Sônica — Eco *(v0.4.0)* | 5 (flechas e ondas) | Interrompível (errar a flecha também zera) | Leque Sônico: o próximo disparo solta 3 ondas | Até o disparo (máx. 15 s) | 45 s |
+| Alabarda do Dragão — Revoada *(v0.4.0)* | 5 ataques (estocadas e firmar) | Não interrompível (janela 15 s) | Asas do Dragão: elytra por cima da armadura, voo que segura a velocidade, Dash voando | 40 s | 60 s |
+
+\* = *proposta*.
+
+### 6.3 Detalhes dos perks
+
+**Espada — Auto Crit:** todo golpe conta como crítico (×1,5) sem precisar pular. *Proposta:* só vale com a barra de ataque cheia, para não virar spam.
+
+**Dual Wielding — Estilo 1.8:** a barra de recarga do ataque some, dá para clicar sem penalidade. Os frames de invencibilidade do alvo (0,5 s) continuam valendo, então o dano por segundo tem limite natural.
+
+**Mace — Mergulho:** com o perk ativo, apertar `Shift` no ar joga o jogador para baixo em alta velocidade. A velocidade do mergulho **conta** para o bônus de queda do mace, mas o jogador **não toma dano de queda** durante o perk. **Definido:** o dano por acerto tem um **teto configurável** (*proposta:* 20 de dano = 10 corações). Acertos com a corrente também contam para o combo *(proposta)*.
+
+**Machado — Carga rápida:** Heavy Attack carrega na metade do tempo (1,5 s → 0,75 s).
+
+**Arco CartPvP — Explosão amplificada:** a próxima explosão de carrinho de TNT causada pelo jogador dá dano ×2 nos inimigos e ×0,5 no próprio jogador.
+
+**Arco Normal — Dano dobrado:** todas as flechas atiradas durante 15 s dão dano ×2.
+
+**Besta — Acerto garantido:** os **próximos 3 disparos** fazem uma curva leve até o inimigo mais próximo da mira, desde que ele esteja dentro de um cone pequeno (~10°) e sem bloco no caminho.
+
+**Adaga — Golpe Mortal:** o primeiro golpe de adaga no perk tira **50% da vida atual** do alvo nas costas (**33%** pela frente), ignorando armadura, Proteção e i-frames; por ser da vida atual, nunca mata sozinho. Mobs com mais de 100 de vida: teto de **20** de dano. O perk continua até o fim para o finisher poder sair.
+
+**Foice — Colheita:** o primeiro golpe de foice que acerta depois do perk começar aplica o Sangramento (§3.8) e encerra o perk.
+
+**Luva — Barragem:** o primeiro soco que acerta depois do perk começar solta **8 socos em 1 s**, cada um com **30%** do dano de um soco, passando pelos i-frames e com só **10%** da repulsão normal; o alvo fica com Lentidão IV durante a barragem. Com o perk ativo, o Soco Pesado empurra só **25%** do normal.
+
+**Tridente — Trava no ar:** o próximo Pull levanta o inimigo e o deixa parado no ar por 2 s (sem gravidade, sem conseguir se mover). Exige o encantamento Pull.
+
+### 6.4 Prioridade de combos
+
+- Duas espadas nas mãos → combo de **Dual Wielding**. Uma espada → combo de **Espada**.
+- Flechas que acertam carrinho de TNT contam para **CartPvP**; flechas que acertam entidades vivas contam para **Arco Normal**.
+- *(v0.3.0)* Espada + adaga → **Main-gauche** (no lugar do combo da espada). Duas adagas → **Gêmeas** (no lugar do Golpe Mortal). Luva + escudo → **Brigão** (no lugar da Barragem). Espada + tridente na secundária → **Gladiador** (no lugar dos combos da espada e do tridente; os Pulls dele não contam para o tridente). Só os golpes de adaga **nas costas** contam para o Golpe Mortal e as Gêmeas.
+
+---
+
+## 7. Finishers
+
+**Definido:** um finisher é um golpe especial **com animação** que fica disponível quando:
+1. o **combo daquela arma está completo** (perk ativo), **e**
+2. o alvo está com **menos de 20% da vida máxima** (configurável).
+
+**Definido:**
+- Quando as duas condições batem, o alvo ganha um **marcador** visual. O **próximo ataque normal** nele dispara o finisher automaticamente (sem tecla extra).
+- O finisher **mata direto**, em mobs e em jogadores: causa dano igual à **vida restante do alvo**.
+- **Totem da Imortalidade anula a finalização** (0.3.0): se o alvo segura um totem em qualquer mão quando a finalização ia começar, ela não acontece. O totem é gasto (efeitos e animação do vanilla, a vida fica como está) e o golpe que ia começar a cena é cancelado. Depois disso o alvo fica **3 s imune a finalizações** (`finisher.totemImmunityTicks`), mesmo abaixo de 20% da vida. A imunidade não protege contra dano. O comando `/betterpvp finisher` ignora o totem, porque serve só para ver a cena.
+
+*Proposta de funcionamento:*
+- Marcador: ícone acima da cabeça + brilho leve.
+- Durante a animação (máx. **1,5 s**), atacante e alvo ficam presos no lugar; o atacante é **imune a dano** durante a animação, o alvo não pode agir.
+- Usar o finisher **encerra o perk** do combo na hora (o RT começa).
+- Chefes (Wither, Ender Dragon, Warden) não podem ser finalizados — *proposta*.
+
+*Proposta de finisher por arma (curto e legível):*
+
+| Arma | Animação do atacante | Reação do alvo |
+|---|---|---|
+| Espada | Estocada giratória + golpe de cima | Recua e cai |
+| Dual Wielding | Sequência rápida de cortes em X | Gira e cai |
+| Mace | Salto curto + pancada no chão | Esmagado (onda de impacto) |
+| Machado | Golpe lateral pesado | Arremessado para trás |
+| Arco | Tiro carregado à queima-roupa | Empurrado para longe |
+| Besta | Disparo duplo no peito | Cai de joelhos |
+| Tridente | Puxa o alvo e crava o tridente | Fica preso no chão |
+
+---
+
+## 8. Interface (HUD)
+
+*Proposta (mínima, para não poluir a tela):*
+- **Contador de combo** perto da mira, só aparece quando o contador é maior que 0 (ex.: `● ● ● ○ ○`).
+- Durante o perk: o contador vira uma **barra de tempo** colorida.
+- Durante o RT: ícone cinza com o tempo restante.
+- **Cooldowns de movimento** (Dash, Slide): ícones pequenos acima da hotbar, só enquanto em recarga.
+- **Carga do Heavy Attack:** barra que enche abaixo da mira.
+- **Marcador de finisher:** ícone acima do alvo finalizável.
+
+---
+
+## 9. Configuração
+
+Arquivo de **config do servidor** (o servidor decide o balanceamento; o cliente segue):
+- Liga/desliga cada sistema: armas, movimentação, combos, finishers, cada encantamento.
+- Todos os números marcados como *proposta* neste documento (incluindo o teto de dano do mergulho do Mace e a vida mínima do finisher).
+- Opção "combos só contam em PvP" / "só em PvE" / "ambos".
+- Chance de livros de encantamento nas estruturas.
+- Itens especiais *(v0.4.0)*: seções `bloodTrident`, `reaper`, `abyssBlade`, `earthbreaker`, `crown` (números e perks) e `specialItems` (cair ao morrer com `keepInventory`, avisos no chat). Os rituais ficam em JSON (`data/<namespace>/altar_ritual/`), a tabela de inversão da Ceifadora também (`reaper_inversion/`).
+
+Arquivo de **config do cliente**:
+- Posição e escala do HUD; esconder HUD de combo.
+- Pular/encurtar a animação de finisher na própria tela (só visual).
+
+---
+
+## 10. Notas técnicas
+
+- **Plataforma:** NeoForge `26.2.0.93` para Minecraft 26.2, Java 25, ModDevGradle (MDK oficial 26.2).
+- **Encantamentos:** no Minecraft moderno, encantamentos são **data-driven** (arquivos JSON em `data/betterpvp/enchantment/`). Efeitos simples (atributos como alcance e velocidade de ataque) vão no JSON; efeitos com lógica (Pull, Grappling Hook, Double Arrow…) leem o nível do encantamento no código.
+- **Obtenção:** tags de encantamento controlam onde cada um aparece (`in_enchanting_table`, `tradeable` etc.). Os de estrutura ficam fora dessas tags e entram nos loot tables das estruturas via **Global Loot Modifiers** do NeoForge.
+- **Entrada do jogador:** teclas novas registradas no cliente; cada ação (Dash, Slide, Double Jump, Stab, Heavy Attack, lançar Mace) é enviada ao servidor por um **pacote de rede**. O servidor valida cooldowns e condições antes de aplicar — evita trapaça.
+- **Estado por jogador:** contadores de combo, perks, RT e cooldowns guardados em **data attachments** do jogador, sincronizados com o cliente para o HUD.
+- **Entidades novas:** projétil do Mace com corrente (com renderização da corrente) e o gancho do Grappling Hook.
+- **Atributos vanilla úteis:** `entity_interaction_range` (Reach, Stab), `attack_speed` (Dual Blade, perk 1.8), `jump_strength`.
+- **Compatibilidade:** o Minecraft vanilla recente já tem a **lança** com ataques de estocada. A estocada da espada deve ter identidade própria (mais curta e rápida) para não ficar redundante.
+
+### 10.1 Biblioteca de animação
+
+**Definido:** o mod usa o **[Player Animation Core](https://www.curseforge.com/minecraft/mc-mods/player-animation-core)** (PAC), da Stalking Dragons, e por isso o alvo é o **Minecraft 26.2** (o PAC só tem versões para 26.1.2 e 26.2).
+
+| Item | Valor |
+|---|---|
+| Versão usada | `1.1.0` (`player_animation_core-26.2-neoforge-26.2.0.57-1.1.0.jar`) |
+| Como entra no build | CurseMaven: `curse.maven:player-animation-core-1602505:8689981` |
+| Licença | A página do CurseForge diz MIT, mas o `neoforge.mods.toml` do jar diz "All Rights Reserved". Confirmar com o autor antes de redistribuir o jar junto com o mod (ex.: em modpack) |
+| Dependência do mod | Obrigatória no cliente (`modId` `player_animation_core`, `side="CLIENT"`); servidor dedicado não precisa |
+| Pacote da API | `com.skd.playeranimationcore.api` |
+
+**O que ele oferece:**
+- Animações em **camadas com prioridade**: vários mods animam o jogador sem conflitar, cada osso é controlado pela camada mais alta.
+- Keyframes no estilo GeckoLib (com easing) e **Molang**.
+- **Primeira pessoa:** quatro modos (`THIRD_PERSON_MODEL`, `HANDS_ONLY`, `HANDS_ONLY_ARM`, `VANILLA`), configuráveis por animação — útil para estocada e heavy attack.
+- `MirrorIfLeftHandModifier` espelha a animação para canhotos / mão secundária (útil no Dual Wielding).
+- API: registrar a camada com `PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(...)` e tocar animações via `PlayerAnimationAccess.getPlayerAnimationLayer(...)`.
+
+**Riscos:**
+- O repositório público no GitHub está **vazio** (só um espelho), então a referência da API é o próprio jar e o arquivo `docs/DEVELOPER.md` citado pelo autor.
+- Projeto pequeno (~1,5 mil downloads). Se for abandonado, a alternativa é a **Player Animation Library** (ZigyTheBird), que tem API parecida (mesma origem) e versões até 26.3.
+
+**Limitação importante — mobs vanilla:** nenhuma das bibliotecas anima mobs vanilla (zumbi, esqueleto…) sem substituir o modelo deles, o que quebra compatibilidade com outros mods. *Proposta* para a reação do alvo no finisher:
+- **Alvo jogador:** usa o Player Animation Core também nele.
+- **Alvo mob:** o servidor congela a IA do mob durante o finisher, e o cliente aplica transformações simples no modelo (inclinar, girar, afundar) num evento de renderização, mais partículas, som e tremida de câmera. Isso dá uma reação convincente sem trocar o modelo do mob.
+
+**Quem faz as animações (definido):** eu (Claude) escrevo **animações placeholder** simples direto em JSON para testar o código; você refina ou refaz no Blockbench depois, mantendo os mesmos nomes de arquivo.
+
+**Fluxo de criação das animações:** modelar no Blockbench (plugin de animação de jogador) → exportar JSON → `assets/betterpvp/player_animations/` → disparar pelo código no cliente, sincronizado pelo servidor para todos que estão vendo.
+
+### 10.2 Como a movimentação foi implementada
+
+- **Cliente prevê, servidor valida.** O movimento do jogador no Minecraft é calculado no cliente, então o Dash, o Double Jump e o Slide movem o jogador na hora (sem esperar o ping) e mandam um pacote `movement_action` ao servidor.
+- O servidor confere o cooldown (com 2 ticks de tolerância) e aplica o que é dele: zera a distância de queda no Double Jump, gasta a fome do Dash, encolhe a hitbox no Slide e toca partículas e sons para todos.
+- O Slide usa o `setForcedPose(SWIMMING)` do NeoForge (sem mixin) só para a hitbox de 0,6 bloco. Os outros jogadores sabem do slide por um attachment sincronizado (`betterpvp:sliding`).
+- **Visual do Slide (estilo carrinho, pés na frente):** a renderização de nadar/rastejar é desligada durante o slide; o corpo inteiro inclina 60° para trás em volta do quadril e desce 0,32 bloco (`SlideRenderer`), e o Player Animation Core posa cabeça, braços e pernas (`assets/betterpvp/player_animations/slide.json`, placeholder para refinar no Blockbench).
+- **Double Jump:** conta cada aperto da tecla de pulo (não só o estado "segurando"), para não perder um segundo toque rápido entre dois ticks.
+- **Limitação conhecida:** um cliente modificado ainda pode se mover como quiser (vale para qualquer mod de movimento); o servidor só impede os efeitos colaterais fora do cooldown.
+- Valores na seção `movement` do arquivo `run/saves/<mundo>/serverconfig/betterpvp-server.toml` (um por mundo), ou pela tela **Mods → Better PvP → Config**.
+
+### 10.3 Como as armas foram implementadas
+
+- **Servidor decide o dano.** O cliente só manda o que foi apertado (`combat_action`, `offhand_attack`); o servidor escolhe o alvo (raio da mira, parando em blocos), confere cooldown e aplica dano, encantamentos e durabilidade.
+- **Estocada:** dano = `attack_damage` × 1,0 + repulsão extra de 0,5 (como um ataque correndo), alcance +1 bloco, só o primeiro alvo, cooldown de 1 s mostrado na hotbar (cooldown de item). Não estoca quando a mira está numa porta, baú, botão, alavanca, cama ou alçapão.
+- **Dual Wielding:** cliques alternam as mãos. O golpe da mão secundária é um ataque vanilla com as espadas e os modificadores de ataque trocados de mão só durante o golpe (dano, críticos, encantamentos e durabilidade vêm da espada da mão secundária). +25% de velocidade de ataque por modificador de atributo.
+- **Heavy Attack:** tecla `G`, pode carregar com o escudo levantado (o escudo abaixa só no golpe e volta se o botão direito continuar apertado); o servidor mede o tempo de carga sozinho. O multiplicador (1,6 em 50% → 2,0 em 100%) é aplicado no `LivingIncomingDamageEvent` do golpe, e o `CriticalHitEvent` impede crítico em cima dele. Barra de carga sob a mira; −65% de velocidade enquanto carrega.
+- **Mace com corrente:** entidade `betterpvp:mace_chain` (não salva no mundo), controlada pelo servidor: vai reto a 1,6 bloco/tick até 8 blocos, volta 40% mais rápido. Acerto direto = dano base do mace (sem bônus de queda) + encantamentos. A onda de impacto empurra mobs, jogadores e itens num raio de 3 blocos (força cheia no centro, metade na borda, com um pouco para cima); o próprio jogador não toma dano de queda do impulso (como a wind charge). Rajada de Vento soma +50% de força por nível. Recarga de 2 s depois que volta. O cliente desenha um **núcleo pesado** (heavy core) girando na ponta da corrente, com elos de `iron_chain` saindo da mão (mesma lógica da linha de pesca). O impacto solta um **anel de partículas** (nuvem + fragmentos do bloco atingido) que se expande até o raio do empurrão.
+- **Animações:** `stab`, `parry`, `heavy_charge` e `heavy_swing` em `player_animations/`, geradas (com as dos finishers) pelos scripts de `tools/animations/` (ver o README de lá). A estocada também aparece em primeira pessoa (modo `THIRD_PERSON_MODEL` do PAC: os braços animados substituem as mãos vanilla enquanto ela toca); as outras usam as mãos vanilla em primeira pessoa. Quem age anima na hora; os outros jogadores recebem `play_animation` do servidor.
+
+### 10.4 Como os encantamentos foram implementados
+
+- **Data-driven:** cada um é um JSON em `data/betterpvp/enchantment/`. O Reach é só um efeito de atributo (`entity_interaction_range` +0,5/nível) no JSON; os outros leem o nível no código (`ModEnchantments.level`).
+- **Onde conseguir:** os 10 "normais" estão nas tags `non_treasure` (mesa), `tradeable` (bibliotecários) e `on_random_loot`. Chain, Pull, Grappling Hook e Double Arrow estão só na tag `treasure` e entram nos baús das estruturas por Global Loot Modifiers (`data/betterpvp/loot_modifiers/`), com 15% de chance por baú (`structureBookChance` na config). Trial Chambers: baús/cofres de recompensa (normais e ominosos).
+- **Escudo:** o escudo não aparece na mesa de encantamento no vanilla, então Wall e Disable só vêm por livros (aldeões) + bigorna.
+- **Incompatibilidades:** Grappling Hook × Double Arrow × Multishot × Piercing (Double Arrow aceita Piercing); Pull × Riptide.
+- **Efeitos:** Dual Blade (+10% vel. de ataque/nível, maior nível das duas espadas); Stab (+0,5 dano/nível); Heavy Slash (+0,15 no multiplicador/nível na carga cheia); Chain (+3 blocos/nível); Pull (o alvo é arrastado ~70% do caminho até você um tick depois do acerto); Fast Pull (a carga do arco conta 15%/nível mais rápido); Grappling Hook (flecha cravada num bloco → o servidor avisa o cliente, que puxa o jogador a 1,2 bloco/tick e para ao chegar, bater em algo ou após 3 s, sem dano de queda); Double Arrow (segunda flecha 4 ticks depois, da mira atual, gastando 1 flecha do inventário; sem flecha, não sai); Wall (empurra quem acerta o escudo corpo a corpo: 0,5/0,8/1,1); Disable (desativação do escudo −25%/nível sobre os 5 s do machado); Double Jump (+25%/nível); Dash (+1,5 bloco/nível); Slide (+0,25 s/nível e lança para cima os mobs à frente: 0,4/0,6/0,8, uma vez por mob).
+
+### 10.5 Como os combos foram implementados
+
+- **Servidor decide tudo.** Contador, perk e Reload Time ficam no attachment `betterpvp:combos`, sincronizado só com o dono (para o HUD e para os perks que o cliente prevê). Todos os números estão em `combos.<arma>` na config, mais `countHitsOn` (ambos / só jogadores / só mobs).
+- **O que conta como acerto:** dano real na vida do alvo. Espada, duas espadas e mace contam golpes corpo a corpo (a estocada e a corrente do mace também). O machado conta só Heavy Attacks que acertam. Arco e besta contam flechas que acertam. O tridente conta Pulls bem-sucedidos. CartPvP conta flechas de arco que acertam um carrinho de TNT.
+- **Interrupção:** combos interrompíveis zeram ao levar qualquer dano, quando uma flecha erra (crava num bloco; o Grappling Hook não conta) ou após 3 s sem acertar. Golpe corpo a corpo no ar **não** zera (decisão de implementação: seria punitivo demais com spam de clique).
+- **Perks:** Espada = todo golpe com a barra cheia é crítico. Duas espadas = +100 de velocidade de ataque (sem recarga; os frames de invencibilidade do alvo continuam). Mace = `Shift` no ar mergulha a 2,5 blocos/tick, sem dano de queda, com o golpe do mace limitado a 20 de dano. Machado = carga do Heavy Attack pela metade. Arco = flechas ×2. CartPvP = a próxima explosão de carrinho de TNT que você acender (ex.: flecha flamejante) dá ×2 nos outros e ×0,5 em você. Besta = as próximas 3 flechas fazem curva até o alvo mais próximo num cone de 20° (com linha de visão). Tridente = o próximo Pull levanta o alvo e o congela no ar por 2 s (sem gravidade + lentidão).
+- **HUD:** embaixo da mira, só para a arma na mão: quadrados para os acertos, barra colorida para o perk (ou quadrados para usos restantes) e barra cinza com segundos para o Reload Time. Com arco, o CartPvP aparece numa segunda linha.
+
+### 10.6 Finisher da espada (cutscene estilo Call of Duty)
+
+**Definido (18/11):** finishers viram mini cutscenes. Gatilho: perk do combo da espada ativo + alvo abaixo de 20% de vida (`finishers.healthThreshold`) + golpe normal nele. Um marcador (partícula vermelha) aparece sobre os alvos finalizáveis.
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–18 | Plano aberto lateral, aproximando devagar | Jogador e inimigo se encaram; o inimigo avança |
+| 2 | 18–32 | Baixa, ao lado do jogador, olhando para cima | O inimigo salta com a espada erguida |
+| 3 | 32–46 | Olhos do inimigo | A espada acerta o chão vazio (som + faíscas) |
+| 4 | 46–68 | Close no rosto do inimigo | "?" sobre a cabeça; o torso do jogador aparece atrás, espada erguida; o inimigo começa a virar |
+| 5 | 68–78 | Tela preta | Só o som do corte; o alvo morre no tick 70 |
+| — | 78+ | Volta ao jogo | Fade do preto e animação normal de morte |
+
+- **Como funciona:** o servidor manda `finisher` para quem está perto. Todos os clientes posicionam os dois personagens pelo mesmo roteiro (`SwordFinisherTimeline`), e o servidor faz o mesmo com mobs (IA pausada, sem gravidade). Os clientes do atacante e da vítima trocam a câmera por uma entidade invisível (Marker) movida cena a cena, com cortes secos. O HUD some, entram faixas de cinema e a tela fica preta no fim.
+- **Regras:** os dois ficam invulneráveis durante a cena. O golpe final é dano enorme de ataque do jogador (armadura não salva, Totem salva). O perk da espada acaba no golpe. Chefes não podem ser finalizados. Enquanto a câmera não é o jogador, o próprio Minecraft ignora o teclado.
+- **Limitação:** mobs não têm animação de braços personalizada (só o balanço normal do ataque). Jogadores-vítima usam animações do PAC (`finisher_leap`).
+
+### 10.7 Finisher de duas espadas (cutscene)
+
+**Definido (18/11):** mesmo estilo da espada, mas o jogador avança e solta uma barragem rápida de golpes; no fim a câmera dá um close na frente do jogador e corta seco de volta ao jogo. Gatilho: perk do combo de Dual Wielding ativo + alvo abaixo de 20% + golpe com as duas espadas.
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–14 | Plano aberto lateral acompanhando | O jogador avança rápido até o inimigo |
+| 2 | 14–30 | Por cima do ombro do jogador, com tremida | Barragem: um golpe a cada 3 ticks, alternando as mãos (som, faíscas, inimigo pisca vermelho e recua) |
+| 3 | 30–46 | Gira 140° em volta dos dois | A barragem continua |
+| 4 | 46–52 | Baixa, de lado | Corte em X: o jogador atravessa o inimigo (morte no tick 50) |
+| 5 | 52–64 | Close na frente do rosto do jogador | O inimigo cai atrás dele; corte seco de volta ao jogo (sem fade) |
+
+- O sistema agora aceita vários finishers (`FinisherType` + `FinisherTimeline`); cada arma escolhe o seu pelo perk ativo.
+
+### 10.8 Finisher do machado (cutscene)
+
+**Definido (18/11):** o jogador sobe no ar em câmera lenta e afunda a cabeça do inimigo no chão com uma machadada. Gatilho: perk do combo do machado ativo + alvo abaixo de 20% + golpe com machado (ataque normal ou Heavy Attack).
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–12 | Plano aberto lateral | O jogador se agacha e prepara o salto |
+| 2 | 12–40 | Baixa, ao lado do inimigo, girando e fechando o zoom | Salto em câmera lenta: sobe rápido, fica "pendurado" no alto (batimento cardíaco), machado erguido |
+| 3 | 40–46 | Lateral próxima, com tremida | Descida acelerada e machadada: cabeça no chão (morte no tick 44), anel de poeira e fragmentos do chão |
+| 4 | 46–62 | Recuando, de cima | O inimigo de cara no chão, o jogador em pé sobre ele; corte seco de volta |
+
+- **Cabeça no chão (visual, qualquer mob):** na renderização, o modelo do inimigo é inclinado 75° para a frente e afundado 0,35 bloco; durante a morte ele não tomba de lado (a rotação de morte é desligada enquanto está enterrado).
+
+### 10.9 Finisher do mace (cutscene)
+
+**Definido (18/11):** o inimigo fica desnorteado, procura o jogador em primeira pessoa e o jogador cai do céu em cima dele, com um impact frame no impacto. Gatilho: perk do combo do mace ativo + alvo abaixo de 20% + golpe com o mace.
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–24 | Close no rosto do inimigo, balançando (roll) | O golpe atordoa: flash branco, zumbido no ouvido, "estrelas" girando na cabeça, cabeça cambaleando, visão escurecendo em ondas. No tick 10 o jogador é lançado para o alto (rajada de vento, fora do quadro) |
+| 2 | 24–44 | POV do inimigo | Olha para a esquerda, para a direita, para a frente: ninguém. A câmera balança. No fim, ouve um assobio (fantasma) e olha para cima |
+| 3 | 44–56 | Close lateral no jogador caindo, a câmera cai junto | Mace erguido com os dois braços, linhas de velocidade (nuvens subindo), FOV abrindo até 92 |
+| 4 | 56–76 | Baixa e lateral, parada no impacto, depois tremida e recuo | **Impact frame:** 1 tick branco, cores invertidas, piscada branca, invertido de novo (~5 ticks). Morte no tick 56, explosão de poeira e fragmentos, corte seco de volta |
+
+- **Impact frame:** usa o post effect vanilla `minecraft:invert` (o mesmo de espectar um Enderman), ligado e desligado por frame; o branco é um overlay de tela cheia.
+- **Hooks novos no `FinisherTimeline`:** `hideTarget(t)` (cenas em POV, agora usado também pela espada), `flash(t)` (nenhum/branco/invertido), `tint(t)` (cor sobre a tela) e `roll` no `CameraShot`.
+- O jogador sobe até 12 blocos; em lugar fechado a câmera da cena 3 pode atravessar o teto. Ao fim, a distância de queda do atacante é zerada.
+
+### 10.10 Finishers do arco: normal e CartPvP (cutscenes)
+
+**Definido (18/11):** duas variantes. Diferente dos outros, o gatilho é uma **flecha de arco** acertando um alvo abaixo de 20% de vida (a flecha some e a cena começa). Com o perk do CartPvP ativo sai a variante do carrinho; senão, com o perk do arco, sai a normal. Os dois personagens **ficam onde estão** (podem estar longe); o payload agora leva a posição do alvo.
+
+**Arco (kill cam):**
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–16 | Por cima do ombro, zoom fechando no alvo | O jogador puxa o arco (rangido da corda, batimentos) |
+| 2 | 16–24 | Close de perfil no rosto do jogador mirando | Solta a flecha no tick 24 |
+| 3 | 24–48 | Câmera da flecha, girando em volta dela | Flecha em câmera lenta (rápida ao sair, lenta no meio, rápida no fim), rastro de faíscas |
+| 4 | 48–54 | Lateral próxima do alvo, tremida curta | A flecha crava no peito (morte no tick 48), o corpo é empurrado para trás |
+| 5 | 54–70 | Contraplano ao lado do alvo, teleobjetiva | O jogador lá longe baixa o arco; corte seco de volta |
+
+**CartPvP:**
+
+Gatilho (atualizado em 18/11): com o perk do CartPvP ativo, **acertar uma flecha num carrinho de TNT** que tenha um inimigo finalizável num raio de **5 blocos** (o mais perto é escolhido). O carrinho real some e o da cena toma o lugar dele, então não há explosão de verdade. Na cena 1 a câmera fica perto do carrinho acertado: o pavio acende e ele treme cada vez mais antes de pular. Acertar o inimigo direto com a flecha continua valendo; nesse caso o carrinho vem correndo por trás do jogador, como na tabela abaixo.
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–12 | Rente ao chão ao lado do jogador | Um carrinho de TNT vem correndo por trás (faíscas nas rodas) e é lançado no tick 12 |
+| 2 | 12–30 | Acompanhando o carrinho no ar, de lado | O carrinho voa girando e balançando, câmera lenta no topo, pavio aceso (fumaça) |
+| 3 | 30–36 | Por cima do ombro olhando para cima | O jogador puxa o arco e atira uma flecha em chamas (tick 34) |
+| 4 | 36–44 | Baixa ao lado do inimigo, olhando para cima | O inimigo olha o carrinho em cima dele; a flecha chega |
+| 5 | 44–68 | Aberta por trás do jogador, tremendo | Explosão em cima do inimigo: flash branco, explosão grande, fogo e fumaça; morte no tick 44 e o corpo é arremessado longe |
+
+- **Props:** a flecha e o carrinho são entidades **só do cliente** (ids negativos, adicionadas ao `ClientLevel` e removidas no fim), posicionadas pelo roteiro (`FinisherTimeline.props`). Nada de entidade real no servidor: a explosão é só visual e não quebra blocos.
+- **Arremesso do corpo:** `FinisherTimeline.deathLaunch()` dá uma velocidade ao alvo logo depois da morte (servidor).
+- **Quem recebe a cena:** os dois e todo jogador a até 128 blocos de qualquer um deles (antes era só quem via o atacante).
+- O carrinho não dá cambalhota completa porque o Minecraft limita a inclinação do carrinho a ±90°; ele gira no próprio eixo e balança.
+
+### 10.11 Finisher do tridente (cutscene)
+
+**Definido (18/11, ideia do usuário):** o inimigo desnorteado é atingido pelo tridente e puxado muito rápido; o jogador estende a mão como se puxasse o tridente, mas em vez de pegar deixa o inimigo (com o tridente) passar por ele; o inimigo some atrás do jogador e o tridente volta para a mão dele, ainda de costas. Gatilho: perk do combo do tridente ativo + alvo abaixo de 20% + **tridente arremessado** acertando o alvo (golpe corpo a corpo não dispara). Os dois ficam onde estão no começo.
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–20 | Close no rosto do inimigo, balançando | Desnorteado: zumbido, estrelas na cabeça, cabeça cambaleando, visão escurecendo em ondas |
+| 2 | 20–32 | Lateral, perto do inimigo | O tridente chega e crava no peito (24); um instante depois (26) o inimigo é arrancado na direção do jogador, muito rápido, e sai do quadro |
+| 3 | 32–42 | Ao lado do jogador | Mão estendida puxando; o inimigo vem voando, o jogador dá um passo para o lado (37–40) e o deixa passar |
+| 4 | 42–66 | De frente para o jogador, aproximando devagar | O inimigo some atrás dele e cai longe (morte no tick 48, só o barulho e a poeira lá atrás); o tridente volta voando por trás e entra na mão do jogador (58), que não se vira |
+
+- **O tridente de verdade:** some quando a cena começa (a cena mostra o dela). O item volta para a mão principal no tick 58 (se ela estiver ocupada, vai para o inventário; sem espaço, cai no chão). Se a cena for interrompida, o item volta na hora. Tridente que não podia ser recolhido (criativo) não é devolvido, porque o jogador ainda o tem.
+- O inimigo voa até o mesmo tanto atrás do jogador quanto veio na frente (8 a 24 blocos), para não mudar de velocidade ao passar.
+- `FinisherTimeline.itemReturnTick()` é o gancho genérico para devolver a arma no meio da cena.
+
+### 10.12 Finisher da besta (cutscene)
+
+**Definido (18/11):** "três virotes", tirado do perk da besta (3 virotes teleguiados). Gatilho: um **virote teleguiado do perk** acertando um alvo abaixo de 20% (vale também o último, que já gastou a carga). **Não vale** com besta que tem Grappling Hook, nem com virote de gancho. Os dois ficam onde estão.
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–14 | Baixa, ao lado do jogador agachado | Carrega a besta (sons de carga) |
+| 2 | 14–26 | Baixa, ao lado do inimigo | Virote 1 na perna (20): o inimigo cai de joelho |
+| 3 | 26–36 | Três closes rápidos na recarga | Recarrega e mira de novo |
+| 4 | 36–46 | Por cima do ombro do inimigo, olhando o jogador (teleobjetiva) | Virote 2 no ombro (40), vindo na direção da câmera: o inimigo é jogado para trás |
+| 5 | 46–60 | **Pela mira** (janela quadrada escura com cruz) | Zoom, balanço da respiração, batimentos, disparo com recuo (56); virote 3 na cabeça (morte no tick 60) |
+| 6 | 60–68 | Lateral | O inimigo cai para trás |
+| 7 | 68–76 | Baixa, de frente para o jogador | Ele se levanta e baixa a besta; corte seco de volta |
+
+- **Inimigo de joelho / jogado para trás:** visual, qualquer mob. O modelo afunda 0,4 bloco e inclina (12° para a frente, depois 22° para trás) via `FinisherTimeline.targetSink/targetLean`. Os virotes ficam cravados no corpo e acompanham a inclinação.
+- **Jogador agachado:** pose forçada de agachar no cliente (`attackerCrouching`) + animações PAC de mirar e recarregar (provisórias). Pela mira o modelo do jogador some (`hideAttacker`) para a câmera não ficar dentro da cabeça.
+- **Mira:** overlay desenhado na tela (`scope`): laterais pretas, bordas escurecidas, cruz fina com ponto vermelho.
+
+### 10.13 Polimento de animações e câmeras (18/11)
+
+**Pedido:** movimentos mais expressivos e menos robóticos; câmeras mais inteligentes, usando profundidade para deixar as cenas mais dramáticas.
+
+**Animações (PAC):**
+- **Osso certo:** no PAC, `body` é o jogador inteiro (pernas incluídas) e `torso` é a parte de cima (cabeça e braços acompanham). As animações antigas inclinavam `body`, o que tombava o boneco inteiro como uma tábua. Agora inclinação e torção usam `torso`, e `body` só desce um pouco (`position`) para dar peso.
+- **Easing por keyframe** (`"easing": "easeOutBack"` etc.) em vez de interpolação linear; antecipação antes dos golpes, golpe acelerando até o impacto, passar do ponto e voltar, e um assentamento no fim; a cabeça acompanha.
+- **Poses que respiram:** a guarda da espada e a queda do mace ficam em loop suave em vez de congelar.
+- O PAC também suporta `bend` (dobra no meio do osso), curvas catmull-rom/bezier e o formato do Emotecraft; ainda não usados (dobra de braço/perna precisa ser testada no jogo).
+- `stab.json` estava vazio (exportado vazio do Blockbench às 13:10); foi refeito.
+- O slide não mudou (já aprovado).
+
+**Câmeras (`finisher/Cinema.java`, usado por todos os finishers):**
+- `frame()`: enquadra o assunto num ponto da tela (terços), não sempre no centro.
+- `ease/easeIn/easeOut`: aproximações, travellings e órbitas começam e terminam suaves.
+- `handheld()`: leve deriva orgânica (câmera "na mão"), forte nas cenas de atordoado.
+- `shake()` / `rhythmShake()`: tremida de impacto girando a câmera (não move a posição, então não atravessa nada); `rhythmShake` dá um tranco a cada golpe da barragem.
+- `dutch()`: horizonte inclinado em momentos de caos/tensão.
+- **Câmera inteligente:** cada plano sabe o que está olhando (`CameraShot.focus`); se houver bloco entre o assunto e a câmera, ela se aproxima para ficar na frente do bloco.
+- **Linguagem nova por finisher:** ombro do jogador em primeiro plano (espada, arco, tridente), contraplano pelo ombro do inimigo mostrando o rosto do jogador (barragem das duas espadas), contra-plongée (câmera baixa olhando para cima) no salto e na queda (espada, machado, mace), grande-angular rente ao chão nos impactos, teleobjetiva para tensão a distância, grua subindo no fim do machado (inimigo derrotado visto de cima).
+- As faixas de cinema entram deslizando em vez de aparecer de uma vez.
+
+**Comando de pré-visualização:** `/betterpvp finisher <tipo> [distância]` (precisa de cheats/OP) cria um husk com 1 de vida na frente do jogador e toca o finisher na hora, sem combo. Tipos: `sword`, `dual`, `axe`, `mace`, `bow`, `cart`, `trident`, `crossbow`. Distância padrão 3 (corpo a corpo) ou 12 (à distância). `cart` usa a abertura do carrinho acertado, com o carrinho 3 blocos ao lado do husk.
+
+### 10.15 Lança (spear): combos e finisher
+
+**Definido (18/11, ideia do usuário):** trabalhar em cima das duas coisas que definem a lança do vanilla: o **firmar** (segurar o botão de usar e investir; o dano vem da velocidade) e o **Lunge** (o encantamento que dá um impulso a cada estocada, muito usado para se mover).
+
+| Combo | Conta | Interrompível | Janela | Perk | Duração | RT |
+|---|---|---|---|---|---|---|
+| **Perfuração** | 5 acertos do firmar **voando de elytra** | Não | 20 s | A área de acerto do firmar aumenta | 10 s | 30 s |
+| **Lunge** | 5 lunges | Sim | 6 s | Lunge sem tempo de recarga | 10 s | 40 s |
+
+- Os dois aparecem no HUD (duas linhas) com a lança na mão; os números ficam na config (`spearPierce`, `spearLunge`).
+- **Como o firmar é contado:** dano de lança causado enquanto o jogador está usando a lança (investindo) e planando de elytra.
+- **Como o lunge é contado** (refeito em 27/11, v0.2.0 Etapa C): o jab não tem evento, então o mod acrescenta ao Lunge vanilla um efeito próprio, `betterpvp:lunge_jab` (`data/minecraft/enchantment/lunge.json` = cópia do vanilla + esse efeito). Ele roda dentro do jab, só quando as condições do Lunge passam, com a lança que deu o jab, e funciona mesmo se o jogador trocar de arma no mesmo tick (Troca Rápida). *Ao atualizar o Minecraft, conferir se o `lunge.json` do vanilla mudou.*
+- **Perk da Perfuração:** depois do teste de acerto do vanilla, roda um segundo com +1 bloco de alcance e caixa de acerto 1,0 (em vez de ~0,3), com a mesma regra de dano por velocidade; quem o vanilla já acertou é pulado. No cliente, faíscas em círculo na ponta mostram a área maior enquanto você investe.
+- **Perk do Lunge:** a força de ataque fica sempre cheia com a lança na mão (dos dois lados), então dá para encadear estocadas. Cada lunge durante o perk gasta **metade da fome** do vanilla (o vanilla gasta 4 de exaustão por nível; o perk devolve 2 por nível logo depois da estocada, antes de virar fome). Continua exigindo fome > 6.
+
+**Finisher** (gatilho: qualquer um dos dois perks ativo + alvo abaixo de 20% + acerto de lança, estocada ou firmar; como esses golpes não passam pelo evento de ataque normal, o finisher começa pelo dano recebido, que é cancelado):
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–30 | Na frente do rosto do inimigo, **seguindo o olhar dele** | O jogador some numa rajada; o inimigo procura para a esquerda e para a direita (batimentos) |
+| 2 | 30–44 | Na frente do inimigo, por cima do ombro dele | Ao fundo, o jogador vem em carga por trás (30), atravessa o inimigo na direção da câmera (38) e o ergue na lança (o inimigo arqueia para trás) |
+| 3 | 44–70 | Baixa, de herói | O jogador gira a lança e a crava ao lado, posando na frente do inimigo, que cai atrás dele (morte no tick 44) |
+
+- Animações PAC novas (provisórias): `finisher_spear_charge` (corrida com a lança baixa, em loop), `finisher_spear_thrust`, `finisher_spear_pose`.
+- `/betterpvp finisher spear` mostra a cena.
+
+### 10.16 Parry (qualquer arma)
+
+**Definido (19/11):** apertar a tecla do parry (padrão `V`) abre uma janela curta. Um golpe **corpo a corpo** que chegue dentro dela é anulado, toca o **som único do parry** e o atacante é jogado um pouco para cima e **travado no ar**. Vale com qualquer arma na mão (ou sem nada).
+
+| | Valor (config `parry`) |
+|---|---|
+| Janela | 6 ticks (0,3 s) |
+| Atacante travado | 50 ticks (2,5 s), sem gravidade, sem se mexer e sem causar dano (fraqueza forte) |
+| RT depois de um parry certo | 2400 ticks (**120 s**) |
+| RT depois de errar (a janela fecha sem golpe) | 1200 ticks (**60 s**) |
+
+- **Hitstop + impact frame (estilo ULTRAKILL, 19/11):** no parry certo, a tela de quem aparou (e a do atacante, se for jogador) congela por ~0,22 s: um quadro branco (45 ms) e cores invertidas (140 ms), depois tudo volta. É só visual no cliente (congela o relógio do mundo daquele cliente); o servidor continua rodando para os outros.
+- Só golpes corpo a corpo (dano cujo atacante é a própria fonte direta); flechas e explosões não são aparadas.
+- HUD: uma barra branca "Parry" enquanto a janela está aberta; depois, a barra cinza do RT com os segundos (aparece com qualquer item na mão).
+- Animação PAC `parry` (provisória): o braço cruza na frente desviando, o tronco torce.
+- Não funciona durante um finisher.
+- Rede: estado `PARRY` sincronizado só com o dono; a ação `PARRY` vai pelo mesmo pacote das ações de combate.
+
+### 10.17 Corda do Grappling Hook
+
+O virote do gancho desenha a **corda do laço (lead) do vanilla** até a mão de quem atirou: enquanto voa e enquanto o jogador é puxado até ele. Para isso as flags das flechas (`ARROW_FLAGS`) passaram a ser sincronizadas com os clientes. Para outros jogadores vendo de fora, a corda aparece enquanto o atirador se move na direção do virote.
+
+### 10.18 Sons próprios
+
+16 sons novos em `assets/betterpvp/sounds/`. 13 são **sintetizados do zero** por `tools/sounds/synth.py`; 3 são gravações escolhidas pelo usuário (19/11), importadas por `tools/sounds/import_sounds.py`: a estocada ("Sword Slash 01", Pixabay), a corrente do mace ("Chains", Pixabay, trecho de 1,25 s) e o parry (o "Parry" do ULTRAKILL, via myinstants). Origem e licença em `tools/sounds/SOURCES.md` — **o do parry é áudio de um jogo comercial: trocar ou pedir permissão antes de publicar o mod.** Os sintetizados usam senos, ruído filtrado, parciais metálicas inarmônicas e um reverb simples; todos são mono, para soarem posicionados. Rodar os scripts de novo regera os arquivos iguais.
+
+| Grupo | Sons | Onde tocam |
+|---|---|---|
+| Parry | `parry.success` (anel metálico "shing"), `parry.fail` | Parry certo / errado |
+| Finishers | `finisher.start`, `finisher.kill` | Começo e golpe final de **todos** os finishers |
+| | `finisher.impact` | Impactos do machado, mace, CartPvP e lança |
+| | `finisher.slash` | Cortes da espada e das duas espadas |
+| | `finisher.whoosh` | Passagens rápidas (no lugar do som do phantom) |
+| | `finisher.slowmo` | Câmera lenta (salto do machado, disparo do arco) |
+| | `finisher.heartbeat` | Batimentos (no lugar do batimento do Warden) |
+| Armas | `weapon.stab` | Estocada |
+| | `weapon.heavy_charge`, `weapon.heavy_swing`, `weapon.heavy_hit` | Heavy Attack (o volume/tom acompanham a carga) |
+| | `weapon.mace_throw` | Lançar o mace com corrente |
+| | `weapon.grapple_fire`, `weapon.grapple_reel` | Disparo do gancho e recolher |
+
+Todos têm legenda (subtítulos) em inglês e português.
+
+### 10.19 Testes automatizados (GameTest)
+
+9 testes em `gametest/BetterPvPGameTests.java`, rodados com `gradlew runGameTestServer` (ou `/test runall` no jogo):
+
+| Teste | Confere |
+|---|---|
+| `combo_full_starts_perk` | N acertos ativam o perk |
+| `combo_interruptible_resets_on_damage` | Levar dano zera combo interrompível e não zera o do mace |
+| `combo_perk_ends_into_reload` | Depois do perk vem o RT, e no RT não conta |
+| `lunge_counts_a_jab` | Uma estocada com Lunge conta como lunge |
+| `lunge_ignores_item_swap` | Trocar para a lança não conta |
+| `parry_success_freezes_attacker` | Golpe na janela é anulado, RT longo, atacante travado |
+| `parry_miss_short_reload` | Janela sem golpe: RT curto; não abre outra janela por cima |
+| `heavy_attack_multipliers` | Carga cheia > crítico do machado; soltar cedo cancela |
+| `finisher_kills_weak_target` | O finisher mata o alvo no fim da cena |
+
+- O NeoForge não deixa enviar pacotes do mod a quem não tem o canal do mod (o jogador simulado dos testes, ou um cliente sem o mod). O envio do finisher e das animações agora pula esses jogadores em vez de dar erro.
+
+### 10.20 Finisher por tipo de golpe
+
+**Definido (20/11, ideia do usuário):** para equilibrar, a finalização depende do golpe usado. Espada: a **estocada** tem a sua; os outros golpes (normal, correndo, crítico) usam a finalização da espada de sempre. Mace: o **chain** tem uma diferente do ataque normal.
+
+**Espada — estocada** (`SWORD_STAB`; mesmo gatilho do finisher da espada, mas disparado pela estocada, que é uma ação do mod):
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–22 | Lateral na altura do peito, aproximando | O jogador anda calmo até o inimigo e crava a espada no peito dele (16); o inimigo se curva sobre a lâmina |
+| 2 | 22–44 | Close dos dois rostos de perfil, aproximação lenta | Batimentos; o inimigo olha a lâmina e depois o rosto do jogador |
+| 3 | 44–72 | Baixa, de baixo para cima | O jogador tira a espada (46) e continua andando, passando ao lado; o inimigo cai (morte no tick 48) |
+
+- Animações PAC novas (provisórias): `finisher_stab_walk`, `finisher_stab_plunge`, `finisher_stab_pull`.
+- `/betterpvp finisher sword_stab` mostra a cena.
+
+**Mace — chain** (`MACE_CHAIN`; perk do mace + alvo abaixo de 20% + o mace da corrente acertando o alvo; o mace real volta à mão e a cena usa um mace com corrente só do cliente, ligado à mão do jogador):
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–24 | Perto do rosto do inimigo, olhando ao longo da corrente | Só o inimigo e o mace: o mace vem do fundo em câmera lenta e acerta a cara (24); o jogador fica escondido |
+| 2 | 24–42 | Baixa, de lado | O inimigo cai de costas no chão (36); a corrente puxa o mace de volta |
+| 3 | 42–54 | Aberta, de lado | **De longe, como um chicote:** o jogador, onde lançou, ergue o mace pela corrente num arco alto (~9 blocos) por cima da cabeça; ele para no topo e começa a cair |
+| 4 | 54–78 | De cima para baixo, sobre o inimigo caído | O mace desce o mais rápido possível (aceleração cúbica) e esmaga o inimigo (56, morte): quadro branco, cores invertidas, tremida forte, explosão de poeira; o inimigo afunda 0,3 bloco no chão |
+
+- O inimigo fica deitado de costas também enquanto morre (a rotação de morte fica desligada enquanto o roteiro segura a pose); a cena termina depois de o corpo sumir.
+- Animação nova (provisória) `finisher_mace_raise`: o braço do chicote sobe por trás do ombro e desce de uma vez (atualizado em 20/11: antes o jogador ia até o inimigo e descia o mace com as duas mãos).
+- `/betterpvp finisher mace_chain` mostra a cena (distância padrão 12).
+
+### 10.21 Finishers das duplas (Guardião e Muralha)
+
+**Definido (27/11, pedido do usuário):** as duplas Guardião e Muralha têm finalizações próprias (antes usavam a da espada e a do machado). Gatilho: perk da dupla ativo + alvo abaixo de 20% + golpe normal (no Guardião, a estocada também). O finisher gasta o perk da dupla.
+
+**Guardião — "Contragolpe"** (`GUARDIAN`, [GuardianFinisherTimeline](../src/main/java/com/betterpvp/finisher/GuardianFinisherTimeline.java)):
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–20 | Baixa, por cima do ombro do escudo | O inimigo avança (6) e o último golpe dele bate no escudo (14): faíscas, quadro branco, tremida; o jogador é empurrado um pouco e o inimigo cambaleia |
+| 2 | 20–34 | Perfil, na altura da cabeça | Pancada de escudo na cara (26): a cabeça do inimigo vai para trás |
+| 3 | 34–52 | Baixa, atrás do inimigo, olhando o rosto do jogador | A espada atravessa (38) e sai pelas costas (morte em 40); pulso vermelho e corte na tela |
+| 4 | 52–74 | Alta e aberta | O inimigo cai de costas (o corpo some 20 ticks depois da morte) |
+
+**Muralha — "Aríete"** (`BULWARK`, [BulwarkFinisherTimeline](../src/main/java/com/betterpvp/finisher/BulwarkFinisherTimeline.java)):
+
+| Cena | Ticks | Câmera | O que acontece |
+|---|---|---|---|
+| 1 | 0–16 | Baixa, correndo ao lado do jogador (horizonte inclinando) | Investida de escudo com linhas de velocidade e passos pesados |
+| 2 | 16–30 | Aberta, de lado | O escudo acerta (16): quadro branco, onda de ar; o inimigo voa ~3 blocos e cai de costas (28) |
+| 3 | 30–46 | Alta, sobre o inimigo caído | O jogador anda até ele e ergue o machado com uma mão (40); batimento |
+| 4 | 46–70 | No chão, ao lado da cabeça do inimigo, olhando para cima | O machado desce (48, morte): cores invertidas, tremida forte, o chão racha |
+
+- Animações (geradas por `tools/animations/duo.py`): `finisher_guardian_guard`, `finisher_guardian_bash`, `finisher_guardian_riposte`, `finisher_bulwark_charge`, `finisher_bulwark_raise`, `finisher_bulwark_chop`. O escudo é o item vanilla da mão secundária; só o braço esquerdo é animado.
+- Sons: os do mod (`guardian.counter`, `bulwark.charge`, impacto, perfuração, corte, slam) + os vanilla do escudo.
+- `/betterpvp finisher guardian` e `/betterpvp finisher bulwark` mostram as cenas.
+
+### 10.22 Armas novas (v0.3.0)
+
+- **Itens próprios:** `item/TieredWeaponItem` é a base da adaga, da foice e da luva: registra os 7 tiers com os números do ferro e soma o bônus de dano do material como a espada; dano, velocidade e alcance vêm da config (`weapons.dagger/scythe/glove.*`, trocados pelo `ItemAttributeModifierEvent`). As regras olham as tags (`WeaponRules.isDagger/isScythe/isGlove`).
+- **Texturas** geradas por scripts (`tools/textures/daggers.py`, `scythes.py`, `gloves.py`, `bandage.py`), desenho próprio com as cores das espadas vanilla de cada tier. **Pegadas:** a da adaga (invertida) e a da luva (um modelo 3D no punho) foram calculadas com o `tools/animations/rig.py`; a luva é desenhada na mão secundária vazia por `client/GloveClient` (render state na 3ª pessoa, vez da mão secundária na 1ª, com um access transformer).
+- **Ações:** furtividade em `combat/Stealth` + `client/StealthClient`; uppercut em `combat/Uppercut`; Soco Pesado em `combat/HeavyPunch` (ações `UPPERCUT` e `HEAVY_PUNCH` do `CombatActionPayload`, alvo escolhido no servidor como na estocada). i-frames curtos em `combat/DaggerMechanics` e `combat/GloveMechanics`.
+- **Combos:** Golpe Mortal em `DaggerMechanics`, Colheita em `ScytheMechanics`, Barragem em `Barrage` (a repulsão reduzida em `GloveMechanics.withKnockbackScale`); Brigão em `DuoMechanics` + `HeavyPunch`; Ceifa é `SwapPair.REAP`.
+- **Gladiador** em `combat/Gladiator`: o tridente arremessado da mão secundária com espada na principal é marcado (dado persistente da entidade) e, quando é pego, sai do inventário e volta para a secundária. O Pull dele (`EnchantmentEffects`) marca o alvo para o Arpão em vez de contar para o combo do tridente. No cliente, sem o estado do servidor, "o tridente está fora" é qualquer tridente seu no mundo (para o HUD). Config `weapons.gladiator.*`, combo `combos.gladiator`, som `gladiator.harpoon` (o antigo `swap.harpoon`).
+- **Finishers:** `DaggerFinisherTimeline` (4 cenas: o inimigo procura, o jogador vem agachado por trás, tapa a boca e esfaqueia 3 vezes, some de novo), `ScytheFinisherTimeline` (3 cenas: avança, ergue o inimigo na lâmina, esmaga no chão) e `GloveFinisherTimeline` (3 cenas: barragem em câmera lenta, close carregando, soco na cara que arremessa ~6 blocos). O finisher da foice também sai pelo uppercut e o da luva pelo Soco Pesado. Animações em `tools/animations/dagger.py`, `scythe.py` e `glove.py`.
+- **Sangue:** partícula própria `betterpvp:blood` (`client/BloodParticles`), que o cliente não desenha com `showBlood=false`.
+- **Testes:** 103 GameTests (v0.3.0 + v0.2.0 + originais). Os que procuram a entidade no mundo esperam o chunk registrá-la (`whenTracked`), porque no primeiro tick do teste ela às vezes ainda não aparece.
+
+### 10.23 Armas especiais (v0.4.0)
+
+- **Itens:** `item/BloodTridentItem`, `GrimReaperItem` (uma `ScytheItem`), `AbyssBladeItem`, `EarthbreakerItem` e `CrownItem`; a lógica de cada um em `combat/BloodTrident`, `GrimReaper`, `AbyssBlade`, `Earthbreaker` e no próprio `CrownItem` (modificadores de atributo do item, por isso o leite não tira). Regras comuns em `combat/SpecialItems` (queda com `keepInventory`, avisos) e `WeaponRules.isSpecialWeapon` / `isTwoHanded` (sem finisher, sem trocas, trava da mão secundária).
+- **Heavy Attack próprio:** `ServerCombat.releaseHeavy` desvia para o Giro (`AbyssBlade.spin`) e o Terremoto (`Earthbreaker.quake`); `WeaponAnimations.heavyCharge/heavySwing` escolhem as animações. O Terremoto bate com `player.attack` em cada alvo (dano e encantamentos do vanilla, com o multiplicador do Heavy Attack) e marca `CombatState.quaking` para os alvos não contarem no combo um por um.
+- **Altares:** `altar/AltarBlock` (8 tipos, cada um com cor e partícula), rituais em JSON carregados por `AltarRituals` (campo `"altar"`: o ritual só funciona no seu altar). Worldgen em `data/betterpvp/worldgen/` (estrutura jigsaw de uma peça, `structure_set` com `random_spread`, tag de biomas `has_structure/<altar>`); os NBTs em `data/betterpvp/structure/`. Texturas dos altares em `tools/textures/altars.py`.
+  - *Otimização (30/11):* `"max_distance_from_center": 16` (era 80). O altar tem 11×11 e nenhum bloco jigsaw, mas o jigsaw monta um volume desse raio para procurar peças filhas a cada altar gerado: agora são 33×33 blocos em vez de 161×161. **Não use `"size": 0`**: na 26.2 isso não coloca nem a peça inicial (o `addPiece` fica dentro do `if (maxDepth > 0)`), e os GameTests `altar_structure_generates_*` falham.
+  - Ao salvar um NBT novo com o bloco de estrutura, rode `python tools/structures/clean_structures.py`. O bloco de estrutura em modo SAVE ia junto no arquivo, o jigsaw o ignora, e sobrava um bloco solto do terreno num canto do altar. Um GameTest falha se algum NBT ainda tiver um.
+- **Modelos:** as 4 armas e a Coroa são geradas por scripts em `tools/textures/` (`grim_reaper.py`, `abyss_blade.py`, `blood_trident.py`, `earthbreaker.py`, `crown.py`; base comum em `forge.py`, o JSON abre no Blockbench), no mesmo espaço dos modelos antigos para não mexer nos `display`. Preview de qualquer modelo: `python tools/textures/model_preview.py <nome> -o preview.png`. O olho da Ceifadora: `client/ReaperEye` (propriedade de modelo `betterpvp:reaper_eye`, `range_dispatch` em `items/grim_reaper.json`), texturas pintadas por `grim_reaper.py`.
+- **Partículas próprias** (`client/particle/ModParticleProviders`, sprites de `tools/textures/particles.py`): `blood` (gotas que caem e espirram), `reaper_soul` (alma violeta, Corte Ceifador), `abyss_sweep` (corte preto e carmesim da Lâmina do Abismo), `amber_ember` (brasas âmbar do Terremoto).
+- **Formas de partícula num pacote só** (`util/ParticleBurst` + `network/ParticleBurstPayload`, desenhado por `client/particle/ParticleBurstClient`). Cada chamada de `sendParticles` é um pacote para cada jogador perto, então anéis, arcos, linhas e rastros (Terremoto, crescente da Ceifadora, onda sônica, corrente do Mace, rastro da Alabarda, arco da Lâmina, fio de sangue do Tridente) agora juntam todos os pontos num pacote. O Terremoto, por exemplo, passou de até ~120 pacotes por jogador para 1. Cada ponto é desenhado com as mesmas regras do pacote vanilla, então o visual não muda; quem joga sem o mod recebe os pacotes vanilla. Para um efeito novo desenhado ponto a ponto, use `ParticleBurst` em vez de `sendParticles` num loop.
+- **Animações** das armas de duas mãos numa camada própria abaixo da principal (`client/AbyssBladeClient`, que cuida da Lâmina e do Rompe-Terra), geradas por `tools/animations/abyss_blade.py` e `earthbreaker.py`.
+- **Testes:** 183 GameTests. O servidor de testes roda na pasta `run/gametest` (sem disputar logs e config com o cliente aberto, e sempre com a config padrão). O `whenEntitiesLoaded` espera os chunks com uma sequência do GameTest, não com `onEachTick`: um corpo de teste que agendava mais ticks de dentro de um `onEachTick` mexia no mapa que o GameTest estava percorrendo e às vezes derrubava o servidor.
+
+### 10.14 Ordem sugerida de implementação
+
+1. ✅ Projeto base NeoForge 26.2 + config + dependência do Player Animation Core. (rede entra junto com a primeira feature)
+2. ✅ Movimentação (Dash, Double Jump, Slide) — testada.
+3. Armas: ✅ Stab → ✅ Dual Wielding → ✅ Heavy Attack (testados) → ✅ Mace com corrente (testado).
+4. ✅ Encantamentos: os 14 testados.
+5. ✅ Sistema de combos + HUD (testado).
+6. Finishers: ✅ espada (testado) → ✅ duas espadas (testado) → ✅ machado (testado) → ✅ mace (testado) → ✅ arco + CartPvP (testado) → ✅ tridente (testado) → ✅ besta (testado). Todas as armas têm finisher.
+7. ✅ Polimento de animações e câmeras (testado; tremor da câmera corrigido).
+8. ✅ Lança: combos Perfuração e Lunge e finisher testados (Lunge corrigido e com metade da fome no perk).
+9. ✅ Parry (com hitstop + impact frame), corda do Grappling Hook e sons próprios (testados).
+10. ✅ GameTests: 183 testes automáticos passando (30/11).
+
+---
+
+## 11. Decisões e pontos em aberto
+
+### Decidido na revisão
+
+| # | Assunto | Decisão |
+|---|---|---|
+| 1 | Estocada vs. escudo | Escudo bloqueia; estocada com `Shift` + botão direito |
+| 2 | Tecla do Heavy Attack | Tecla dedicada (padrão `G`) |
+| 3 | Dual Blade | Só funciona com duas espadas |
+| 4 | Níveis | Reach vai até II, Disable até III; Pull, Grappling Hook e Double Arrow ficam nível I |
+| 5 | Quando o RT começa | Quando o perk termina |
+| 6 | Perk da Besta | 3 disparos teleguiados, RT 45 s |
+| 7 | Mergulho do Mace | Teto de dano configurável |
+| 8 | Grappling Hook em entidade | Flecha normal (só puxa em bloco) |
+| 9 | Double Arrow | Consome duas flechas |
+| 10 | Obtenção | Besta → Postos de saqueadores; Tridente → Ruínas oceânicas; Mace → Trial Chambers; resto → mesa e aldeões |
+| 11 | Finishers | Combo completo + vida baixa, com animação |
+| 12 | Disparo do finisher | Automático no próximo ataque no alvo marcado |
+| 13 | Finisher no PvP | Mata direto (Totem ainda salva) |
+| 14 | Vida para finalizar | Abaixo de 20% (configurável) |
+| 15 | Animações | Claude faz placeholders em JSON; refinadas depois no Blockbench |
+| 16 | Versão e biblioteca | Minecraft 26.2 + Player Animation Core |
+
+### Ainda em aberto
+
+Nenhuma decisão de design pendente. Os números marcados como *proposta* serão ajustados nos testes, pela config.

@@ -1,0 +1,9 @@
+{
+  "parent": "betterpvp:block/blood_altar",
+  "textures": {
+    "particle": "betterpvp:block/dragon_altar_side",
+    "side": "betterpvp:block/dragon_altar_side",
+    "top": "betterpvp:block/dragon_altar_top",
+    "bottom": "betterpvp:block/dragon_altar_bottom"
+  }
+}

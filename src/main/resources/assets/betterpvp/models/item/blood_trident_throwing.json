@@ -1,0 +1,73 @@
+{
+  "parent": "betterpvp:item/blood_trident",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        90,
+        180
+      ],
+      "translation": [
+        0.0,
+        9.5,
+        1.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        180
+      ],
+      "translation": [
+        -0.0,
+        9.5,
+        1.0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        5.0,
+        -10.398,
+        4.949
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        5.0,
+        -10.398,
+        4.949
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}

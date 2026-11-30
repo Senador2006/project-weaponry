@@ -1,0 +1,13 @@
+{
+  "type": "betterpvp:add_enchanted_book",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/pillager_outpost"
+    }
+  ],
+  "enchantments": [
+    "betterpvp:grappling_hook",
+    "betterpvp:double_arrow"
+  ]
+}

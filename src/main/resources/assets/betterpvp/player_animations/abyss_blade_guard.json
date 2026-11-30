@@ -1,0 +1,104 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "abyss_blade_guard": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.12,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -33.0,
+                -27.5,
+                -17.4
+              ]
+            },
+            "0.12": {
+              "vector": [
+                -51.4,
+                -48.6,
+                -8.5
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        },
+        "right_item": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -13.6,
+                0.0,
+                0.0
+              ]
+            },
+            "0.12": {
+              "vector": [
+                -26.5,
+                0.0,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            }
+          },
+          "position": {
+            "0.0": {
+              "vector": [
+                0.0,
+                0.52,
+                -0.36
+              ]
+            },
+            "0.12": {
+              "vector": [
+                0.0,
+                1.08,
+                -0.57
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -42.3,
+                76.8,
+                0.0
+              ]
+            },
+            "0.12": {
+              "vector": [
+                -44.5,
+                56.8,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        },
+        "torso": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "0.12": {
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        }
+      }
+    }
+  }
+}

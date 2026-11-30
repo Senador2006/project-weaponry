@@ -1,0 +1,92 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "finisher_crossbow_reload": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.35,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -90,
+                -15,
+                0
+              ]
+            },
+            "0.1": {
+              "vector": [
+                -52,
+                -26,
+                10
+              ],
+              "easing": "easeOutQuad"
+            },
+            "0.22": {
+              "vector": [
+                -24,
+                -10,
+                6
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.35": {
+              "vector": [
+                -30,
+                -10,
+                5
+              ],
+              "easing": "easeOutQuad"
+            }
+          }
+        },
+        "left_arm": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                -90,
+                35,
+                0
+              ]
+            },
+            "0.35": {
+              "vector": [
+                -45,
+                20,
+                0
+              ],
+              "easing": "easeOutCubic"
+            }
+          }
+        },
+        "torso": {
+          "rotation": {
+            "0.0": {
+              "vector": [
+                6,
+                0,
+                0
+              ]
+            },
+            "0.15": {
+              "vector": [
+                13,
+                6,
+                0
+              ],
+              "easing": "easeOutQuad"
+            },
+            "0.35": {
+              "vector": [
+                10,
+                0,
+                0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        }
+      }
+    }
+  }
+}

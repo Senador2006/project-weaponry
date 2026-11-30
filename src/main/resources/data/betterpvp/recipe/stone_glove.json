@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "#minecraft:stone_tool_materials"
+  ],
+  "result": {
+    "id": "betterpvp:stone_glove"
+  }
+}

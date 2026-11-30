@@ -1,0 +1,6 @@
+{
+  "parent": "betterpvp:item/scythe",
+  "textures": {
+    "layer0": "betterpvp:item/diamond_scythe"
+  }
+}

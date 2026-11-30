@@ -1,0 +1,281 @@
+{
+  "parry.success": {
+    "subtitle": "subtitles.betterpvp.parry.success",
+    "sounds": [
+      "betterpvp:parry/success"
+    ]
+  },
+  "parry.fail": {
+    "subtitle": "subtitles.betterpvp.parry.fail",
+    "sounds": [
+      "betterpvp:parry/fail"
+    ]
+  },
+  "finisher.start": {
+    "subtitle": "subtitles.betterpvp.finisher.start",
+    "sounds": [
+      "betterpvp:finisher/start"
+    ]
+  },
+  "finisher.impact": {
+    "subtitle": "subtitles.betterpvp.finisher.impact",
+    "sounds": [
+      "betterpvp:finisher/impact"
+    ]
+  },
+  "finisher.slash": {
+    "subtitle": "subtitles.betterpvp.finisher.slash",
+    "sounds": [
+      "betterpvp:finisher/slash"
+    ]
+  },
+  "finisher.whoosh": {
+    "subtitle": "subtitles.betterpvp.finisher.whoosh",
+    "sounds": [
+      "betterpvp:finisher/whoosh"
+    ]
+  },
+  "finisher.slowmo": {
+    "subtitle": "subtitles.betterpvp.finisher.slowmo",
+    "sounds": [
+      "betterpvp:finisher/slowmo"
+    ]
+  },
+  "finisher.heartbeat": {
+    "subtitle": "subtitles.betterpvp.finisher.heartbeat",
+    "sounds": [
+      "betterpvp:finisher/heartbeat"
+    ]
+  },
+  "finisher.kill": {
+    "subtitle": "subtitles.betterpvp.finisher.kill",
+    "sounds": [
+      "betterpvp:finisher/kill"
+    ]
+  },
+  "weapon.stab": {
+    "subtitle": "subtitles.betterpvp.weapon.stab",
+    "sounds": [
+      "betterpvp:weapon/stab"
+    ]
+  },
+  "weapon.heavy_charge": {
+    "subtitle": "subtitles.betterpvp.weapon.heavy_charge",
+    "sounds": [
+      "betterpvp:weapon/heavy_charge"
+    ]
+  },
+  "weapon.heavy_swing": {
+    "subtitle": "subtitles.betterpvp.weapon.heavy_swing",
+    "sounds": [
+      "betterpvp:weapon/heavy_swing"
+    ]
+  },
+  "weapon.heavy_hit": {
+    "subtitle": "subtitles.betterpvp.weapon.heavy_hit",
+    "sounds": [
+      "betterpvp:weapon/heavy_hit"
+    ]
+  },
+  "weapon.grapple_fire": {
+    "subtitle": "subtitles.betterpvp.weapon.grapple_fire",
+    "sounds": [
+      "betterpvp:weapon/grapple_fire"
+    ]
+  },
+  "weapon.grapple_reel": {
+    "subtitle": "subtitles.betterpvp.weapon.grapple_reel",
+    "sounds": [
+      "betterpvp:weapon/grapple_reel"
+    ]
+  },
+  "weapon.mace_throw": {
+    "subtitle": "subtitles.betterpvp.weapon.mace_throw",
+    "sounds": [
+      "betterpvp:weapon/mace_throw"
+    ]
+  },
+  "finisher.dual_dash": {
+    "subtitle": "subtitles.betterpvp.finisher.dual_dash",
+    "sounds": [
+      "betterpvp:finisher/dual_dash"
+    ]
+  },
+  "finisher.dual_spin": {
+    "subtitle": "subtitles.betterpvp.finisher.dual_spin",
+    "sounds": [
+      "betterpvp:finisher/dual_spin"
+    ]
+  },
+  "finisher.dual_slash": {
+    "subtitle": "subtitles.betterpvp.finisher.dual_slash",
+    "sounds": [
+      "betterpvp:finisher/dual_slash1",
+      "betterpvp:finisher/dual_slash2",
+      "betterpvp:finisher/dual_slash3",
+      "betterpvp:finisher/dual_slash4"
+    ]
+  },
+  "finisher.dual_cross": {
+    "subtitle": "subtitles.betterpvp.finisher.dual_cross",
+    "sounds": [
+      "betterpvp:finisher/dual_cross"
+    ]
+  },
+  "finisher.iai": {
+    "subtitle": "subtitles.betterpvp.finisher.iai",
+    "sounds": [
+      "betterpvp:finisher/iai"
+    ]
+  },
+  "finisher.sheathe": {
+    "subtitle": "subtitles.betterpvp.finisher.sheathe",
+    "sounds": [
+      "betterpvp:finisher/sheathe"
+    ]
+  },
+  "finisher.pierce": {
+    "subtitle": "subtitles.betterpvp.finisher.pierce",
+    "sounds": [
+      "betterpvp:finisher/pierce"
+    ]
+  },
+  "finisher.ground_slam": {
+    "subtitle": "subtitles.betterpvp.finisher.ground_slam",
+    "sounds": [
+      "betterpvp:finisher/ground_slam"
+    ]
+  },
+  "finisher.dive": {
+    "subtitle": "subtitles.betterpvp.finisher.dive",
+    "sounds": [
+      "betterpvp:finisher/dive"
+    ]
+  },
+  "finisher.bow_release": {
+    "subtitle": "subtitles.betterpvp.finisher.bow_release",
+    "sounds": [
+      "betterpvp:finisher/bow_release"
+    ]
+  },
+  "finisher.arrow_impact": {
+    "subtitle": "subtitles.betterpvp.finisher.arrow_impact",
+    "sounds": [
+      "betterpvp:finisher/arrow_impact"
+    ]
+  },
+  "swap.rupture": {
+    "subtitle": "subtitles.betterpvp.swap.rupture",
+    "sounds": [
+      "betterpvp:swap/rupture"
+    ]
+  },
+  "swap.guard_break": {
+    "subtitle": "subtitles.betterpvp.swap.guard_break",
+    "sounds": [
+      "betterpvp:swap/guard_break"
+    ]
+  },
+  "swap.meteor": {
+    "subtitle": "subtitles.betterpvp.swap.meteor",
+    "sounds": [
+      "betterpvp:swap/meteor"
+    ]
+  },
+  "swap.reach": {
+    "subtitle": "subtitles.betterpvp.swap.reach",
+    "sounds": [
+      "betterpvp:swap/reach"
+    ]
+  },
+  "swap.boarding": {
+    "subtitle": "subtitles.betterpvp.swap.boarding",
+    "sounds": [
+      "betterpvp:swap/boarding"
+    ]
+  },
+  "gladiator.harpoon": {
+    "subtitle": "subtitles.betterpvp.gladiator.harpoon",
+    "sounds": [
+      "betterpvp:gladiator/harpoon"
+    ]
+  },
+  "guardian.counter": {
+    "subtitle": "subtitles.betterpvp.guardian.counter",
+    "sounds": [
+      "betterpvp:guardian/counter"
+    ]
+  },
+  "bulwark.charge": {
+    "subtitle": "subtitles.betterpvp.bulwark.charge",
+    "sounds": [
+      "betterpvp:bulwark/charge"
+    ]
+  },
+  "parry.riposte": {
+    "subtitle": "subtitles.betterpvp.parry.riposte",
+    "sounds": [
+      "betterpvp:parry/riposte"
+    ]
+  },
+  "dagger.stealth_in": {
+    "subtitle": "subtitles.betterpvp.dagger.stealth_in",
+    "sounds": [
+      "betterpvp:dagger/stealth_in"
+    ]
+  },
+  "dagger.stealth_out": {
+    "subtitle": "subtitles.betterpvp.dagger.stealth_out",
+    "sounds": [
+      "betterpvp:dagger/stealth_out"
+    ]
+  },
+  "dagger.backstab": {
+    "subtitle": "subtitles.betterpvp.dagger.backstab",
+    "sounds": [
+      "betterpvp:dagger/backstab"
+    ]
+  },
+  "scythe.uppercut": {
+    "subtitle": "subtitles.betterpvp.scythe.uppercut",
+    "sounds": [
+      "betterpvp:scythe/uppercut"
+    ]
+  },
+  "bleeding.tick": {
+    "subtitle": "subtitles.betterpvp.bleeding.tick",
+    "sounds": [
+      "betterpvp:bleeding/tick"
+    ]
+  },
+  "swap.reap": {
+    "subtitle": "subtitles.betterpvp.swap.reap",
+    "sounds": [
+      "betterpvp:swap/reap"
+    ]
+  },
+  "glove.jab": {
+    "subtitle": "subtitles.betterpvp.glove.jab",
+    "sounds": [
+      "betterpvp:glove/jab"
+    ]
+  },
+  "glove.heavy": {
+    "subtitle": "subtitles.betterpvp.glove.heavy",
+    "sounds": [
+      "betterpvp:glove/heavy"
+    ]
+  },
+  "glove.barrage": {
+    "subtitle": "subtitles.betterpvp.glove.barrage",
+    "sounds": [
+      "betterpvp:glove/barrage"
+    ]
+  },
+  "bandage.use": {
+    "subtitle": "subtitles.betterpvp.bandage.use",
+    "sounds": [
+      "betterpvp:bandage/use"
+    ]
+  }
+}

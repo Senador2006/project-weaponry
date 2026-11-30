@@ -1,0 +1,24 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "none"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/diamond_glove"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "betterpvp:item/diamond_glove_worn"
+    }
+  }
+}

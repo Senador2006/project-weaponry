@@ -1,0 +1,6 @@
+{
+  "parent": "betterpvp:item/dagger",
+  "textures": {
+    "layer0": "betterpvp:item/copper_dagger"
+  }
+}

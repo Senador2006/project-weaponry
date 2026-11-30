@@ -1,0 +1,6 @@
+{
+  "parent": "betterpvp:item/glove_worn",
+  "textures": {
+    "glove": "betterpvp:item/golden_glove_worn"
+  }
+}

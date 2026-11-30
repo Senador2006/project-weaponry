@@ -1,0 +1,75 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "betterpvp:reaper_eye",
+    "entries": [
+      {
+        "threshold": 1,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_up_left"
+        }
+      },
+      {
+        "threshold": 2,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_left"
+        }
+      },
+      {
+        "threshold": 3,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_down_left"
+        }
+      },
+      {
+        "threshold": 4,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_up"
+        }
+      },
+      {
+        "threshold": 5,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper"
+        }
+      },
+      {
+        "threshold": 6,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_down"
+        }
+      },
+      {
+        "threshold": 7,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_up_right"
+        }
+      },
+      {
+        "threshold": 8,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_right"
+        }
+      },
+      {
+        "threshold": 9,
+        "model": {
+          "type": "minecraft:model",
+          "model": "betterpvp:item/grim_reaper_eye_down_right"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "betterpvp:item/grim_reaper"
+    }
+  }
+}

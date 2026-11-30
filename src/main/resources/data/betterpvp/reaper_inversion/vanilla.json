@@ -1,0 +1,25 @@
+{
+  "inversions": {
+    "minecraft:strength": "minecraft:weakness",
+    "minecraft:speed": "minecraft:slowness",
+    "minecraft:haste": "minecraft:mining_fatigue",
+    "minecraft:regeneration": "minecraft:poison",
+    "minecraft:resistance": "betterpvp:vulnerability",
+    "minecraft:jump_boost": "betterpvp:leaden_feet",
+    "minecraft:invisibility": "minecraft:glowing",
+    "minecraft:night_vision": "minecraft:blindness",
+    "minecraft:saturation": "minecraft:hunger",
+    "minecraft:luck": "minecraft:unluck"
+  },
+  "steal_only": [
+    "minecraft:fire_resistance",
+    "minecraft:water_breathing",
+    "minecraft:slow_falling",
+    "minecraft:absorption",
+    "minecraft:health_boost",
+    "betterpvp:hearts_gained",
+    "minecraft:dolphins_grace",
+    "minecraft:conduit_power",
+    "minecraft:hero_of_the_village"
+  ]
+}

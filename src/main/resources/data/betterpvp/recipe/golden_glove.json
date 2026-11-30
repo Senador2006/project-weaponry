@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:leather",
+    "minecraft:leather",
+    "#minecraft:gold_tool_materials"
+  ],
+  "result": {
+    "id": "betterpvp:golden_glove"
+  }
+}

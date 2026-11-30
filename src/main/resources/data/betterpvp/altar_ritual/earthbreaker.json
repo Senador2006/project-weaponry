@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:earth_altar",
+  "catalyst": "minecraft:netherite_axe",
+  "offerings": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:heavy_core",
+      "count": 1
+    },
+    {
+      "item": "minecraft:resin_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:copper_block",
+      "count": 8
+    },
+    {
+      "item": "minecraft:cobbled_deepslate",
+      "count": 16
+    }
+  ],
+  "result": "betterpvp:earthbreaker",
+  "health_cost": 10.0,
+  "night_only": true
+}

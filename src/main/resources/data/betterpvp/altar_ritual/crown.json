@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:royal_altar",
+  "catalyst": "minecraft:golden_helmet",
+  "offerings": [
+    {
+      "item": "minecraft:enchanted_golden_apple",
+      "count": 1
+    },
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:diamond_block",
+      "count": 2
+    },
+    {
+      "item": "minecraft:emerald_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gold_block",
+      "count": 9
+    }
+  ],
+  "result": "betterpvp:crown",
+  "health_cost": 10.0,
+  "night_only": true
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "betterpvp:item/grim_reaper",
+  "textures": {
+    "0": "betterpvp:item/grim_reaper_eye_up",
+    "particle": "betterpvp:item/grim_reaper"
+  }
+}
