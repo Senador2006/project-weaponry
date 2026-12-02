@@ -1,0 +1,23 @@
+{
+  "type": "betterpvp:add_gadget",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/pillager_outpost"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/simple_dungeon"
+        }
+      ]
+    }
+  ],
+  "items": [
+    "betterpvp:flint_dart"
+  ],
+  "min": 4,
+  "max": 8
+}

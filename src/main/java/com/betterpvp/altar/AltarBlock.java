@@ -2,16 +2,26 @@ package com.betterpvp.altar;
 
 import java.util.function.Supplier;
 
+import com.betterpvp.BetterPvP;
 import com.betterpvp.registry.ModParticles;
+import com.mojang.serialization.Codec;
+
+import io.netty.buffer.ByteBuf;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +30,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -45,26 +56,49 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class AltarBlock extends Block {
     /** How an altar looks and feels: title colour and the particles rising from its basin. */
-    public enum Kind {
-        BLOOD(ChatFormatting.DARK_RED, () -> ModParticles.BLOOD.get()),
-        REAPER(ChatFormatting.DARK_AQUA, () -> ParticleTypes.SCULK_SOUL),
-        ABYSS(ChatFormatting.DARK_RED, () -> ParticleTypes.SMALL_FLAME),
-        ROYAL(ChatFormatting.GOLD, () -> ParticleTypes.WAX_ON),
-        EARTH(ChatFormatting.YELLOW, () -> ParticleTypes.DUST_PLUME),
-        THUNDER(ChatFormatting.AQUA, () -> ParticleTypes.ELECTRIC_SPARK),
-        ECHO(ChatFormatting.DARK_AQUA, () -> ParticleTypes.SCULK_CHARGE_POP),
-        DRAGON(ChatFormatting.LIGHT_PURPLE, () -> ParticleTypes.REVERSE_PORTAL);
+    public enum Kind implements StringRepresentable {
+        BLOOD(ChatFormatting.DARK_RED, 0xC0182B, () -> ModParticles.BLOOD.get()),
+        REAPER(ChatFormatting.DARK_AQUA, 0x7A2BD0, () -> ParticleTypes.SCULK_SOUL),
+        ABYSS(ChatFormatting.DARK_RED, 0xF0601E, () -> ParticleTypes.SMALL_FLAME),
+        ROYAL(ChatFormatting.GOLD, 0xF5C842, () -> ParticleTypes.WAX_ON),
+        EARTH(ChatFormatting.YELLOW, 0xB8823A, () -> ParticleTypes.DUST_PLUME),
+        THUNDER(ChatFormatting.AQUA, 0x57D6FF, () -> ParticleTypes.ELECTRIC_SPARK),
+        ECHO(ChatFormatting.DARK_AQUA, 0x18A89A, () -> ParticleTypes.SCULK_CHARGE_POP),
+        DRAGON(ChatFormatting.LIGHT_PURPLE, 0xE46FD6, () -> ParticleTypes.REVERSE_PORTAL);
+
+        public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
+        public static final StreamCodec<ByteBuf, Kind> STREAM_CODEC =
+                ByteBufCodecs.VAR_INT.map(i -> values()[Math.floorMod(i, values().length)], Kind::ordinal);
 
         public final ChatFormatting color;
+        /** A colour of its own (two altars share each chat colour): the Bússola do Altar's rim. */
+        public final int rgb;
         private final Supplier<ParticleOptions> particle;
 
-        Kind(ChatFormatting color, Supplier<ParticleOptions> particle) {
+        Kind(ChatFormatting color, int rgb, Supplier<ParticleOptions> particle) {
             this.color = color;
+            this.rgb = rgb;
             this.particle = particle;
         }
 
         public ParticleOptions particle() {
             return particle.get();
+        }
+
+        /** {@code blood}, {@code reaper}... */
+        @Override
+        public String getSerializedName() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /** The altar's structure: {@code betterpvp:<kind>_altar}. */
+        public ResourceKey<Structure> structure() {
+            return ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(BetterPvP.MODID, getSerializedName() + "_altar"));
+        }
+
+        /** The altar block's name ("Altar de Sangue"). */
+        public Component displayName() {
+            return Component.translatable("block." + BetterPvP.MODID + "." + getSerializedName() + "_altar");
         }
     }
 

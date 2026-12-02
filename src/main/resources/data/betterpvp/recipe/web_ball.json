@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " S ",
+    "SXS",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:string",
+    "X": "minecraft:slime_ball"
+  },
+  "result": {
+    "id": "betterpvp:web_ball",
+    "count": 2
+  }
+}

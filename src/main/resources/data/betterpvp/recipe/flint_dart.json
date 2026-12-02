@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:feather",
+    "minecraft:flint",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "betterpvp:flint_dart",
+    "count": 4
+  }
+}

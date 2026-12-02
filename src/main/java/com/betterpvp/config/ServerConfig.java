@@ -729,6 +729,17 @@ public final class ServerConfig {
                     "(crossbow: pillager outposts, trident: ocean ruins, mace: trial chambers)")
             .defineInRange("structureBookChance", 0.15, 0.0, 1.0);
 
+    public static final ModConfigSpec.DoubleValue ALTAR_COMPASS_CHANCE = BUILDER
+            .comment("Chance (0-1) that a chest of the structures tied to an altar has its Altar Compass",
+                    "(not craftable: these chests are the only source)")
+            .defineInRange("altarCompassChance", 0.2, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue ALTAR_COMPASS_RADIUS = BUILDER
+            .comment("How far the Altar Compass searches, in rings of the altar's placement grid around the player",
+                    "(each ring is one spacing farther: 32 to 48 chunks). The search runs a few checks per tick, so a",
+                    "bigger radius takes longer but never freezes the server.")
+            .defineInRange("altarCompassRadius", 12, 1, 64);
+
     static {
         BUILDER.pop();
         ComboConfig.build(BUILDER);
@@ -774,6 +785,83 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue PARRY_RELOAD_MISS = BUILDER
             .comment("Reload Time after a parry that caught nothing")
             .defineInRange("reloadMissTicks", 1200, 0, 12000);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Battle Gadgets (v1.1.0): throwable and support items. Times are in ticks.").push("gadgets");
+    }
+
+    public static final ModConfigSpec.BooleanValue GADGETS_ENABLED = BUILDER
+            .comment("Enable the gadgets (off: the items stay, but can't be thrown or used)")
+            .define("gadgetsEnabled", true);
+
+    public static final ModConfigSpec.IntValue GADGET_THROW_COOLDOWN = BUILDER
+            .comment("Recharge shared by the effect throwables (ink pouches, web ball, dripstone shards)")
+            .defineInRange("throwCooldownTicks", 30, 0, 1200);
+
+    public static final ModConfigSpec.IntValue WEB_TICKS = BUILDER
+            .comment("Web Ball: how long a hit target stays Entangled (no jump, Dash, Double Jump or Slide; a hit frees it)")
+            .defineInRange("webTicks", 40, 1, 400);
+
+    public static final ModConfigSpec.DoubleValue WEB_SPEED_PENALTY = BUILDER
+            .comment("Web Ball: speed lost while Entangled (0.7 = 70% slower)")
+            .defineInRange("webSpeedPenalty", 0.7, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue WEB_GROUND_TICKS = BUILDER
+            .comment("Web Ball: how long the web left on the ground waits for someone to step on it")
+            .defineInRange("webGroundTicks", 100, 1, 1200);
+
+    public static final ModConfigSpec.DoubleValue INK_RADIUS = BUILDER
+            .comment("Ink Pouch: radius of the ink cloud (blocks)")
+            .defineInRange("inkRadius", 3.5, 1.0, 10.0);
+
+    public static final ModConfigSpec.IntValue INK_TICKS = BUILDER
+            .comment("Ink Pouch: how long the cloud lasts")
+            .defineInRange("inkTicks", 120, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue INK_WATER_MULTIPLIER = BUILDER
+            .comment("Ink Pouch: the cloud is this much bigger underwater")
+            .defineInRange("inkWaterMultiplier", 1.5, 1.0, 3.0);
+
+    public static final ModConfigSpec.BooleanValue INK_DAGGER_STEALTH = BUILDER
+            .comment("Ink Pouch: walking into the cloud with a dagger in hand vanishes at once (Stealth, no charging)")
+            .define("inkDaggerStealth", true);
+
+    public static final ModConfigSpec.DoubleValue GLOW_RADIUS = BUILDER
+            .comment("Glow Ink Pouch: radius of the burst (blocks)")
+            .defineInRange("glowRadius", 4.0, 1.0, 10.0);
+
+    public static final ModConfigSpec.IntValue GLOW_TICKS = BUILDER
+            .comment("Glow Ink Pouch: how long the Glowing lasts")
+            .defineInRange("glowTicks", 160, 20, 1200);
+
+    public static final ModConfigSpec.IntValue SHARD_TICKS = BUILDER
+            .comment("Dripstone Shards: how long a field of shards stays on the ground")
+            .defineInRange("shardTicks", 600, 20, 6000);
+
+    public static final ModConfigSpec.DoubleValue SHARD_DAMAGE = BUILDER
+            .comment("Dripstone Shards: damage per second to whoever walks on them (crouching walks safely)")
+            .defineInRange("shardDamage", 1.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.IntValue SHARD_MAX_FIELDS = BUILDER
+            .comment("Dripstone Shards: fields one player can have at once (a new one removes the oldest)")
+            .defineInRange("shardMaxFields", 3, 1, 20);
+
+    public static final ModConfigSpec.IntValue COATING_HITS = BUILDER
+            .comment("Blade Coatings: hits that carry the coating's effect before it wears off")
+            .defineInRange("coatingHits", 5, 1, 100);
+
+    public static final ModConfigSpec.DoubleValue GADGET_LOOT_CHANCE = BUILDER
+            .comment("Chance (0-1) that a chest of the structures tied to a gadget has some of it")
+            .defineInRange("lootChance", 0.15, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue DART_DAMAGE = BUILDER
+            .comment("Flint Dart damage")
+            .defineInRange("dartDamage", 2.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.IntValue DART_COOLDOWN = BUILDER
+            .comment("Recharge between two Flint Darts (their own, not the shared one)")
+            .defineInRange("dartCooldownTicks", 8, 0, 200);
 
     static {
         BUILDER.pop();

@@ -31,7 +31,9 @@ public class BetterPvP {
         ModAttachments.register(modEventBus);
         com.betterpvp.registry.ModBlocks.register(modEventBus);
         ModEntities.register(modEventBus);
+        com.betterpvp.registry.ModDataComponents.register(modEventBus);
         ModItems.register(modEventBus);
+        com.betterpvp.registry.ModCreativeTab.register(modEventBus);
         com.betterpvp.registry.ModEffects.register(modEventBus);
         com.betterpvp.registry.ModParticles.register(modEventBus);
         com.betterpvp.registry.ModEnchantmentEffects.register(modEventBus);

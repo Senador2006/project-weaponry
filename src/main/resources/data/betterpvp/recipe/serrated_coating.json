@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:flint",
+    "minecraft:cactus"
+  ],
+  "result": {
+    "id": "betterpvp:serrated_coating",
+    "count": 1
+  }
+}

@@ -125,6 +125,17 @@ public final class GrimReaper {
         return SLASHES.size();
     }
 
+    /** Slashes of {@code owner} still flying (GameTests run side by side, so count only their own). */
+    public static int flying(ServerPlayer owner) {
+        int count = 0;
+        for (Slash slash : SLASHES) {
+            if (slash.owner == owner) {
+                count++;
+            }
+        }
+        return count;
+    }
+
     @SubscribeEvent
     static void onServerTick(ServerTickEvent.Post event) {
         for (Iterator<Slash> it = SLASHES.iterator(); it.hasNext();) {

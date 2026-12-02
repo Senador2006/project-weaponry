@@ -80,6 +80,15 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> STUNNED_UNTIL = ATTACHMENTS.register("stunned_until",
             () -> AttachmentType.builder(() -> 0L).build());
 
+    /**
+     * Game time until which this entity is Enredado (Novelo de Teia, v1.1.0). Synced to everyone:
+     * the player's own client predicts Dash/Double Jump/Slide and must refuse them too.
+     */
+    public static final Supplier<AttachmentType<Long>> ENTANGLED_UNTIL = ATTACHMENTS.register("entangled_until",
+            () -> AttachmentType.builder(() -> 0L)
+                    .sync(ByteBufCodecs.VAR_LONG)
+                    .build());
+
     /** BackSlot: the weapons shown on a player's body. Picked by the server, synced to everyone (the owner too). */
     public static final Supplier<AttachmentType<com.betterpvp.backslot.BackItems>> BACK_ITEMS = ATTACHMENTS.register("back_items",
             () -> AttachmentType.builder(() -> com.betterpvp.backslot.BackItems.EMPTY)

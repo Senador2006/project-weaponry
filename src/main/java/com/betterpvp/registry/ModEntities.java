@@ -25,6 +25,31 @@ public final class ModEntities {
             "blood_trident", BloodThrownTrident::new, MobCategory.MISC,
             builder -> builder.noLootTable().sized(0.5F, 0.5F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20));
 
+    /** A thrown Dardo de Sílex (v1.1.0): arrow-sized, tracked like an arrow. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.gadget.FlintDart>> FLINT_DART = ENTITIES.registerEntityType(
+            "flint_dart", com.betterpvp.gadget.FlintDart::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.4F, 0.4F).eyeHeight(0.13F).clientTrackingRange(4).updateInterval(20));
+
+    /** Any thrown effect gadget (v1.1.0): snowball-sized, drawn as its item; what it does comes from the item. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.gadget.ThrownGadget>> THROWN_GADGET = ENTITIES.registerEntityType(
+            "thrown_gadget", com.betterpvp.gadget.ThrownGadget::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).noSave());
+
+    /** The web a Novelo de Teia leaves on the ground (v1.1.0): flat, a block wide. Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.gadget.WebSnare>> WEB_SNARE = ENTITIES.registerEntityType(
+            "web_snare", com.betterpvp.gadget.WebSnare::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.9F, 0.2F).clientTrackingRange(6).updateInterval(20).noSave().noSummon());
+
+    /** The cloud a Bolsa de Tinta leaves (v1.1.0): invisible (only particles), never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.gadget.InkCloud>> INK_CLOUD = ENTITIES.registerEntityType(
+            "ink_cloud", com.betterpvp.gadget.InkCloud::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.1F, 0.1F).clientTrackingRange(4).updateInterval(40).noSave().noSummon().fireImmune());
+
+    /** A field of Estilhaços de Espeleotema (v1.1.0): 3 × 3 blocks, flat on the ground. Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.gadget.ShardField>> SHARD_FIELD = ENTITIES.registerEntityType(
+            "shard_field", com.betterpvp.gadget.ShardField::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(3.0F, 0.3F).clientTrackingRange(6).updateInterval(40).noSave().noSummon());
+
     /** Training dummy (v0.2.0): player-sized, so reach and hit boxes feel like PvP. */
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.registerEntityType(
             "training_dummy", TrainingDummy::new, MobCategory.MISC,
