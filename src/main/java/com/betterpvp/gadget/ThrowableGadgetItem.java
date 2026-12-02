@@ -33,6 +33,11 @@ public abstract class ThrowableGadgetItem extends Item {
         super(properties);
     }
 
+    /** How hard it is thrown: the snowball's by default. */
+    protected float throwPower() {
+        return POWER;
+    }
+
     /** Server: it hit {@code result}'s entity. */
     public void onHitEntity(ThrownGadget gadget, ServerLevel level, EntityHitResult result) {
     }
@@ -51,7 +56,7 @@ public abstract class ThrowableGadgetItem extends Item {
                 0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
         if (level instanceof ServerLevel serverLevel) {
             ThrownGadget thrown = new ThrownGadget(serverLevel, player, stack.copyWithCount(1));
-            thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, POWER, INACCURACY);
+            thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, throwPower(), INACCURACY);
             serverLevel.addFreshEntity(thrown);
         }
         Gadgets.startSharedCooldown(player);

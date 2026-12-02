@@ -130,8 +130,26 @@ public final class ModItems {
     public static final DeferredItem<com.betterpvp.gadget.GlowInkPouchItem> GLOW_INK_POUCH = ITEMS.registerItem("glow_ink_pouch",
             com.betterpvp.gadget.GlowInkPouchItem::new, properties -> properties.stacksTo(16));
 
+    /** Estilhaços de Espeleotema (Battle Gadgets, v1.1.0): a field of shards that hurts and bleeds whoever rushes over it. */
+    public static final DeferredItem<com.betterpvp.gadget.DripstoneShardsItem> DRIPSTONE_SHARDS = ITEMS.registerItem("dripstone_shards",
+            com.betterpvp.gadget.DripstoneShardsItem::new, properties -> properties.stacksTo(16));
+
+    // ------------------------------------------------------------------ Revestimentos de Lâmina (v1.1.0)
+    public static final DeferredItem<com.betterpvp.gadget.BladeCoatingItem> INCENDIARY_COATING = coating("incendiary_coating", com.betterpvp.gadget.BladeCoating.Kind.INCENDIARY);
+    public static final DeferredItem<com.betterpvp.gadget.BladeCoatingItem> VENOMOUS_COATING = coating("venomous_coating", com.betterpvp.gadget.BladeCoating.Kind.VENOMOUS);
+    public static final DeferredItem<com.betterpvp.gadget.BladeCoatingItem> FROST_COATING = coating("frost_coating", com.betterpvp.gadget.BladeCoating.Kind.FROST);
+    public static final DeferredItem<com.betterpvp.gadget.BladeCoatingItem> SERRATED_COATING = coating("serrated_coating", com.betterpvp.gadget.BladeCoating.Kind.SERRATED);
+
+    public static final List<DeferredItem<com.betterpvp.gadget.BladeCoatingItem>> COATINGS =
+            List.of(INCENDIARY_COATING, VENOMOUS_COATING, FROST_COATING, SERRATED_COATING);
+
+    private static DeferredItem<com.betterpvp.gadget.BladeCoatingItem> coating(String name, com.betterpvp.gadget.BladeCoating.Kind kind) {
+        return ITEMS.registerItem(name, properties -> new com.betterpvp.gadget.BladeCoatingItem(kind, properties), properties -> properties.stacksTo(16));
+    }
+
     static {
         // the effect throwables share one recharge
+        com.betterpvp.gadget.Gadgets.sharesCooldown(DRIPSTONE_SHARDS);
         com.betterpvp.gadget.Gadgets.sharesCooldown(WEB_BALL);
         com.betterpvp.gadget.Gadgets.sharesCooldown(INK_POUCH);
         com.betterpvp.gadget.Gadgets.sharesCooldown(GLOW_INK_POUCH);

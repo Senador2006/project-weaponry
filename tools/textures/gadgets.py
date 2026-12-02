@@ -7,6 +7,9 @@ gadgets sit next to the vanilla items without looking out of place.
                dart, in the vanilla arrow layout (the model is the vanilla arrow, drawn smaller)
   web_ball     item icon (also what the thrown ball looks like: thrown gadgets are drawn as their item)
   ink_pouch, glow_ink_pouch   the same paper pouch with the ink or the glow ink soaking through
+  *_coating                   an ointment jar with the coating's paste (4 palettes)
+  dripstone_shards            three broken dripstone tips (the field on the ground is drawn with the
+                              vanilla pointed_dripstone item, not with this)
 
 Writes into src/main/resources/assets/betterpvp/ (textures/item, textures/entity/projectiles,
 models/item, items). Run from the repository root: python tools/textures/gadgets.py
@@ -126,6 +129,74 @@ INK = {'i': 0x181B32, 'I': 0x353451, 'j': 0x636373}
 GLOW_INK = {'i': 0x157374, 'I': 0x3AB5B2, 'j': 0x80FFC0}
 
 
+# Dripstone shards: three broken tips of pointed dripstone standing in a cluster, the tall one in
+# the middle. The vanilla pointed_dripstone palette, darker on the left of each tip and lighter on
+# the right (like the vanilla icon), with a dark outline.
+DRIPSTONE = [0x735450, 0x836356, 0x927965, 0xA08D71]
+DRIPSTONE_OUTLINE = 0x3B2C29
+# (centre x, base y, height, half width at the base), drawn back to front
+SHARD_TIPS = [(4.0, 13, 7, 1.7), (11.5, 13, 8, 1.8), (7.5, 14, 12, 2.3)]
+
+
+def shards_icon():
+    owner = {}
+    for index, (cx, base, height, half) in enumerate(SHARD_TIPS):
+        top = base - height
+        for y in range(top, base + 1):
+            width = half * (y - top + 0.6) / height
+            for x in range(16):
+                if abs(x + 0.5 - cx) <= width:
+                    owner[(x, y)] = (index, (x + 0.5 - cx) / max(width, 0.5))
+    image = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for (x, y), (index, side) in owner.items():
+        # side: -1 left edge .. +1 right edge -> darker to lighter; a band across every few rows
+        shade = int(round((side + 1.0) * 1.5))
+        if (y + index) % 4 == 0:
+            shade = max(0, shade - 1)
+        image.putpixel((x, y), hexa(DRIPSTONE[max(0, min(3, shade))]))
+    for (x, y) in list(owner):
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < 16 and 0 <= ny < 16 and (nx, ny) not in owner and image.getpixel((nx, ny))[3] == 0:
+                image.putpixel((nx, ny), hexa(DRIPSTONE_OUTLINE))
+    # where two tips overlap, a dark line keeps them apart
+    for (x, y), (index, side) in owner.items():
+        left = owner.get((x - 1, y))
+        if left is not None and left[0] != index:
+            image.putpixel((x, y), hexa(DRIPSTONE_OUTLINE))
+    return image
+
+
+# Blade coatings: a small ointment jar (glass body, leather lid tied with string) holding the
+# paste, so they don't look like potions. Same drawing, one palette per coating ('c' paste,
+# 'C' its shine, 'd' its shadow; 'k' bits in it: cactus spines, ice).
+JAR = [
+    '................',
+    '................',
+    '................',
+    '......oooo......',
+    '.....oLLLLo.....',
+    '.....oLlLLo.....',
+    '....osssssso....',
+    '....ogGGGGgo....',
+    '...ogcCcckcgo...',
+    '...ogCccccdgo...',
+    '...ogckcccdgo...',
+    '...ogdccckdgo...',
+    '....ogddddgo....',
+    '.....oooooo.....',
+    '................',
+    '................',
+]
+JAR_BASE = {'o': 0x2A2A35, 'g': 0xB7D6E0, 'G': 0xFFFFFF, 'L': 0x8B5A2B, 'l': 0xA8743F, 's': 0xD8D8D8}
+COATINGS = {
+    'incendiary_coating': {'c': 0xF08A24, 'C': 0xFFD34E, 'd': 0xB84A12, 'k': 0xFFF0A0},  # blaze powder
+    'venomous_coating': {'c': 0x5E9E3A, 'C': 0x9FD26A, 'd': 0x355F22, 'k': 0x8A3A4A},  # fermented spider eye bits
+    'frost_coating': {'c': 0x9CD8F0, 'C': 0xEAF8FF, 'd': 0x5A9FC8, 'k': 0xFFFFFF},  # snow and packed ice
+    'serrated_coating': {'c': 0x9E2A2A, 'C': 0xD0504A, 'd': 0x5E1414, 'k': 0x4F8A3A},  # blood and cactus spines
+}
+
+
 def save(image, *path):
     full = os.path.join(ASSETS, *path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -154,7 +225,12 @@ def main():
     item_model('ink_pouch')
     save(draw(POUCH, {**PAPER, **GLOW_INK}), 'textures', 'item', 'glow_ink_pouch.png')
     item_model('glow_ink_pouch')
-    print('gadgets: flint_dart, web_ball, ink_pouch, glow_ink_pouch')
+    save(shards_icon(), 'textures', 'item', 'dripstone_shards.png')
+    item_model('dripstone_shards')
+    for name, paste in COATINGS.items():
+        save(draw(JAR, {**JAR_BASE, **paste}), 'textures', 'item', name + '.png')
+        item_model(name)
+    print('gadgets: flint_dart, web_ball, ink_pouch, glow_ink_pouch, dripstone_shards, 4 coatings')
 
 
 if __name__ == '__main__':

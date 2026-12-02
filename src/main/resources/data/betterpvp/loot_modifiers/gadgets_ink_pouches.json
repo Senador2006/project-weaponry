@@ -1,0 +1,23 @@
+{
+  "type": "betterpvp:add_gadget",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/shipwreck_supply"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/underwater_ruin_small"
+        }
+      ]
+    }
+  ],
+  "items": [
+    "betterpvp:ink_pouch"
+  ],
+  "min": 1,
+  "max": 2
+}

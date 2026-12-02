@@ -21,6 +21,9 @@ public final class ModLootModifiers {
     public static final Supplier<MapCodec<com.betterpvp.loot.AddAltarCompassModifier>> ADD_ALTAR_COMPASS =
             SERIALIZERS.register("add_altar_compass", () -> com.betterpvp.loot.AddAltarCompassModifier.CODEC);
 
+    public static final Supplier<MapCodec<com.betterpvp.loot.AddGadgetModifier>> ADD_GADGET =
+            SERIALIZERS.register("add_gadget", () -> com.betterpvp.loot.AddGadgetModifier.CODEC);
+
     public static void register(IEventBus modEventBus) {
         SERIALIZERS.register(modEventBus);
     }

@@ -45,6 +45,11 @@ public final class ModEntities {
             "ink_cloud", com.betterpvp.gadget.InkCloud::new, MobCategory.MISC,
             builder -> builder.noLootTable().sized(0.1F, 0.1F).clientTrackingRange(4).updateInterval(40).noSave().noSummon().fireImmune());
 
+    /** A field of Estilhaços de Espeleotema (v1.1.0): 3 × 3 blocks, flat on the ground. Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.gadget.ShardField>> SHARD_FIELD = ENTITIES.registerEntityType(
+            "shard_field", com.betterpvp.gadget.ShardField::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(3.0F, 0.3F).clientTrackingRange(6).updateInterval(40).noSave().noSummon());
+
     /** Training dummy (v0.2.0): player-sized, so reach and hit boxes feel like PvP. */
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.registerEntityType(
             "training_dummy", TrainingDummy::new, MobCategory.MISC,

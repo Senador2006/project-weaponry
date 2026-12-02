@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:snowball",
+    "minecraft:packed_ice"
+  ],
+  "result": {
+    "id": "betterpvp:frost_coating",
+    "count": 1
+  }
+}

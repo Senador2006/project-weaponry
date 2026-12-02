@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:glass_bottle",
+    "minecraft:slime_ball",
+    "minecraft:fermented_spider_eye"
+  ],
+  "result": {
+    "id": "betterpvp:venomous_coating",
+    "count": 1
+  }
+}

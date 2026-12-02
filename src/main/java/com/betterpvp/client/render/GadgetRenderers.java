@@ -31,6 +31,7 @@ public final class GadgetRenderers {
         event.registerEntityRenderer(ModEntities.WEB_SNARE.get(), WebSnareRenderer::new);
         // the ink cloud is only its particles (sent by the server)
         event.registerEntityRenderer(ModEntities.INK_CLOUD.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.SHARD_FIELD.get(), ShardFieldRenderer::new);
     }
 
     /** The web on the ground: the vanilla cobweb sprite lying flat, a block wide, turned at random. */
@@ -64,6 +65,56 @@ public final class GadgetRenderers {
             poseStack.scale(1.8F, 1.8F, 1.8F); // the ground item is drawn at half size
             state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
             poseStack.popPose();
+            super.submit(state, poseStack, collector, camera);
+        }
+    }
+
+    /**
+     * The Estilhaços on the ground: small pointed dripstone tips scattered over the 3 × 3, lying
+     * down with the point a little up. Where each one lies comes from the entity's id, so a field
+     * always looks the same and two fields look different.
+     */
+    static final class ShardFieldRenderer extends EntityRenderer<com.betterpvp.gadget.ShardField, ShardFieldRenderer.State> {
+        private static final int SHARDS = 9;
+        private final ItemModelResolver itemModelResolver;
+
+        static final class State extends ThrownItemRenderState {
+            int seed;
+        }
+
+        ShardFieldRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            this.itemModelResolver = context.getItemModelResolver();
+        }
+
+        @Override
+        public State createRenderState() {
+            return new State();
+        }
+
+        @Override
+        public void extractRenderState(com.betterpvp.gadget.ShardField entity, State state, float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            this.itemModelResolver.updateForNonLiving(state.item, entity.getItem(), ItemDisplayContext.GROUND, entity);
+            state.seed = entity.getId();
+        }
+
+        @Override
+        public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+            java.util.Random random = new java.util.Random(state.seed * 341873128712L);
+            for (int i = 0; i < SHARDS; i++) {
+                // one per cell of a 3 × 3 grid, nudged inside it, so they cover the field evenly
+                float x = (i % 3 - 1) * 1.0F + (random.nextFloat() - 0.5F) * 0.7F;
+                float z = (i / 3 - 1) * 1.0F + (random.nextFloat() - 0.5F) * 0.7F;
+                poseStack.pushPose();
+                poseStack.translate(x, 0.02F, z);
+                poseStack.mulPose(Axis.YP.rotationDegrees(random.nextFloat() * 360.0F));
+                poseStack.mulPose(Axis.XP.rotationDegrees(70.0F + random.nextFloat() * 15.0F)); // lying, tip slightly up
+                float scale = 0.7F + random.nextFloat() * 0.35F;
+                poseStack.scale(scale, scale, scale);
+                state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                poseStack.popPose();
+            }
             super.submit(state, poseStack, collector, camera);
         }
     }

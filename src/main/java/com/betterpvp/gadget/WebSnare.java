@@ -33,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
 public class WebSnare extends Entity implements ItemSupplier {
     /** A moment before it can catch anyone, so it doesn't grab whoever stands where it lands at once. */
     private static final int ARMING_TICKS = 10;
-    private static final ItemStack LOOK = new ItemStack(Items.COBWEB);
+    /** What the renderer draws. Made on first use, never while the mod loads (item stacks can't exist yet then). */
+    private static ItemStack look;
 
     private int lifetime = 100;
     private @Nullable UUID owner;
@@ -93,7 +94,10 @@ public class WebSnare extends Entity implements ItemSupplier {
 
     @Override
     public ItemStack getItem() {
-        return LOOK;
+        if (look == null) {
+            look = new ItemStack(Items.COBWEB);
+        }
+        return look;
     }
 
     @Override

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:flint",
+    "minecraft:pointed_dripstone"
+  ],
+  "result": {
+    "id": "betterpvp:dripstone_shards",
+    "count": 4
+  }
+}

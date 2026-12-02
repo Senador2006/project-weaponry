@@ -2,7 +2,7 @@
 
 > Mod para Minecraft (NeoForge 26.2) que deixa o PvP e o PvE mais dinâmicos com novas mecânicas de armas, movimentação, encantamentos, combos e finishers — **simples de entender, divertido de dominar**.
 
-**Status:** rascunho v0.7 (mod 1.1.0: Bússola do Altar; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
+**Status:** rascunho v0.7 (mod 1.1.0: Battle Gadgets; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
 
 Convenções deste documento:
 - **Definido** = veio da ideia original ou foi decidido na revisão.
@@ -202,6 +202,22 @@ Cada item especial é feito num **ritual** no **seu altar**: segurando o catalis
 | **Coroa** | Real (Badlands) | Capacete de ouro | Na cabeça: 20 corações no total e Velocidade I permanente; tirar e pôr logo não cura | — |
 
 **Regras comuns:** nenhuma arma especial tem **finisher** nem entra em **trocas**; os itens especiais **sempre caem ao morrer**, mesmo com `keepInventory`; o servidor é **avisado** quando alguém faz um no altar e quando alguém mata quem carrega um ("Fulano tomou a Ceifadora de Ciclano"). Não são únicos no mundo, exceto na prática a Alabarda do Dragão (só existe 1 Ovo do Dragão por mundo).
+
+### 3.11 Battle Gadgets *(1.1.0)*
+
+Detalhes, decisões e testes no documento da [v1.1.0](atualizacoes/v1.1.0_Battle_Gadgets.md). Itens de apoio feitos com materiais vanilla, cada um com **uma jogada**. Os arremessáveis vão com o botão direito, como bola de neve. Os de efeito dividem uma **recarga de 1,5 s** (usar um escurece todos); os Dardos têm a sua. Chefes e mobs grandes não são presos nem cegados. Nada coloca ou quebra blocos.
+
+| Gadget | Receita | Jogada |
+|---|---|---|
+| **Bússola do Altar** | — (só em baús) | Aponta para o altar do seu tipo mais próximo, sozinha no inventário |
+| **Dardos de Sílex** | 2 sílex + graveto + pena → 4 | Arremesso rápido, ~2 de dano; pelas costas, Sangramento; pega-se de volta |
+| **Novelo de Teia** | 4 linhas + bola de slime → 2 | **Enredado** 2 s (−70% de velocidade, sem pulo, Dash, Double Jump e Slide; um golpe solta); no chão, uma teia que prende o primeiro que pisar |
+| **Bolsa de Tinta** | papel + linha + bolsa de tinta → 2 | Nuvem (raio 3,5, 6 s): cego dentro, mobs perdem o alvo; com a adaga, Furtividade na hora |
+| **Bolsa de Tinta Brilhante** | papel + linha + bolsa de tinta brilhante → 2 | Brilho 8 s (raio 4), acaba com a Furtividade e a Invisibilidade, apaga a tinta |
+| **Estilhaços de Espeleotema** | sílex + espeleotema pontudo → 4 | Campo 3 × 3 por 30 s: 1 de dano/s e lentidão; correndo ou de Slide, sangra; agachado passa |
+| **Revestimentos de Lâmina** (Incendiário, Venenoso, Gélido, Serrilhado) | ingrediente de poção + frasco | Os próximos 5 golpes da arma põem fogo, veneno, lentidão com gelo ou Sangramento |
+
+**Combinações pensadas:** Novelo + Estilhaços (o dano dos estilhaços não solta o Enredado); Tinta + adaga (sumir na nuvem); Tinta Brilhante contra as duas. A aba **Project Weaponry** do criativo tem todos os itens do mod.
 
 ---
 
@@ -874,7 +890,20 @@ Todos têm legenda (subtítulos) em inglês e português.
   - Sem receita: só vem de baús (`loot/AddAltarCompassModifier` + `loot_modifiers/altar_compass_<altar>.json`). O GameTest `altar_compass_not_craftable` verifica que nenhuma receita carregada produz a bússola.
 - **Formas de partícula num pacote só** (`util/ParticleBurst` + `network/ParticleBurstPayload`, desenhado por `client/particle/ParticleBurstClient`). Cada chamada de `sendParticles` é um pacote para cada jogador perto, então anéis, arcos, linhas e rastros (Terremoto, crescente da Ceifadora, onda sônica, corrente do Mace, rastro da Alabarda, arco da Lâmina, fio de sangue do Tridente) agora juntam todos os pontos num pacote. O Terremoto, por exemplo, passou de até ~120 pacotes por jogador para 1. Cada ponto é desenhado com as mesmas regras do pacote vanilla, então o visual não muda; quem joga sem o mod recebe os pacotes vanilla. Para um efeito novo desenhado ponto a ponto, use `ParticleBurst` em vez de `sendParticles` num loop.
 - **Animações** das armas de duas mãos numa camada própria abaixo da principal (`client/AbyssBladeClient`, que cuida da Lâmina e do Rompe-Terra), geradas por `tools/animations/abyss_blade.py` e `earthbreaker.py`.
-- **Testes:** 187 GameTests. O servidor de testes roda na pasta `run/gametest` (sem disputar logs e config com o cliente aberto, e sempre com a config padrão). O `whenEntitiesLoaded` espera os chunks com uma sequência do GameTest, não com `onEachTick`: um corpo de teste que agendava mais ticks de dentro de um `onEachTick` mexia no mapa que o GameTest estava percorrendo e às vezes derrubava o servidor.
+- **Testes:** 209 GameTests. O servidor de testes roda na pasta `run/gametest` (sem disputar logs e config com o cliente aberto, e sempre com a config padrão). O `whenEntitiesLoaded` espera os chunks com uma sequência do GameTest, não com `onEachTick`: um corpo de teste que agendava mais ticks de dentro de um `onEachTick` mexia no mapa que o GameTest estava percorrendo e às vezes derrubava o servidor.
+
+### 10.24 Battle Gadgets (1.1.0)
+
+- **Pacote `gadget/`.** `Gadgets` tem o liga/desliga, a recarga compartilhada (uma recarga vanilla por item da lista, então o ícone de todos escurece junto e a duração vem da config) e a imunidade (`#betterpvp:gadget_immune`).
+- **Arremessáveis:** uma entidade só, `ThrownGadget` (um `ThrowableItemProjectile` desenhado como o próprio item). O que acontece no impacto vem do item (`ThrowableGadgetItem.onHitEntity/onHitBlock`); um arremessável novo é só um item novo. Os Dardos são `AbstractArrow` (`FlintDart`), para cravar e ser pegos como flecha; o dano base é `dartDamage / velocidade`, porque a flecha vanilla causa velocidade × dano base.
+- **Efeitos no mundo são entidades que somem sozinhas, nunca salvas:** a teia no chão (`WebSnare`, o sprite da teia vanilla deitado), a nuvem de tinta (`InkCloud`, invisível, só partículas por `ParticleBurst`) e o campo de estilhaços (`ShardField`, 9 pontas de espeleotema deitadas, posição sorteada pelo id). A nuvem e os campos ficam numa lista estática do servidor (para o alvo dos mobs, a Tinta Brilhante e a carga de vento; e o limite de campos por jogador).
+- **Enredado** (`Entangle`): anexo `ENTANGLED_UNTIL` sincronizado, porque a movimentação é prevista no cliente e o `MovementRules` precisa recusar Dash/Double Jump/Slide nos dois lados. Lentidão e sem pulo por modificadores de atributo (o leite não tira). Ao soltar, o anexo vira 0 (sincroniza) e só sai no tick seguinte. Solta com qualquer dano que tenha fonte direta (o Sangramento não tem).
+- **Estilhaços:** dano vanilla `stalagmite` com o causador e sem fonte direta (crédito para quem jogou, sem soltar o Enredado).
+- **Revestimentos:** componente `betterpvp:blade_coating` (tipo e golpes) na arma; o efeito sai em `LivingDamageEvent.Post` para golpes corpo a corpo com a mão principal; a dica na arma vem de `client/CoatingTooltip`.
+- **Itens desenhados por entidades** (o cobweb da teia, o espeleotema dos estilhaços) são criados no primeiro uso, não como constante: as classes que escutam eventos são carregadas enquanto o mod carrega, antes de existirem `ItemStack`s, e o jogo não abria.
+- **Loot:** `loot/AddGadgetModifier` (um item sorteado de uma lista, `min`–`max`, chance da config ou do arquivo) e `loot_modifiers/gadgets_*.json`.
+- **Texturas:** `tools/textures/gadgets.py` desenha os ícones com as paletas vanilla (flecha, sílex, linha, tinta, espeleotema) e o dardo cravado.
+- **Testes:** os que arremessam algo usam `tickingTest`, que força o carregamento da área do teste (o GameTest só faz as entidades andarem no chunk do próprio teste) e espera ela ficar ativa.
 
 ### 10.14 Ordem sugerida de implementação
 
@@ -887,7 +916,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 7. ✅ Polimento de animações e câmeras (testado; tremor da câmera corrigido).
 8. ✅ Lança: combos Perfuração e Lunge e finisher testados (Lunge corrigido e com metade da fome no perk).
 9. ✅ Parry (com hitstop + impact frame), corda do Grappling Hook e sons próprios (testados).
-10. ✅ GameTests: 187 testes automáticos passando (01/12).
+10. ✅ GameTests: 209 testes automáticos passando (02/12).
 
 ---
 

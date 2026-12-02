@@ -3262,7 +3262,192 @@ public final class BetterPvPGameTests {
             helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.INK_POUCH.get())), "the ink pouch");
             helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.GLOW_INK_POUCH.get())), "the glow ink pouch");
             helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.WEB_BALL.get())), "the web ball");
+            helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.DRIPSTONE_SHARDS.get())), "the dripstone shards");
             helper.assertFalse(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.FLINT_DART.get())), "not the darts");
+            helper.succeed();
+        });
+
+        // The shards: walking on them hurts (stalagmite damage, credited to the thrower) and slows;
+        // running or sliding also bleeds; crouching crosses safely. Their damage doesn't free an
+        // Entangled target (Novelo + Estilhaços).
+        tickingTest("shards_hurt_and_bleed", 140, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer thrower = helper.makeMockServerPlayerInLevel();
+            thrower.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(9.5, 1.0, 9.5)));
+            var walker = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 2);
+            ServerPlayer runner = helper.makeMockServerPlayerInLevel();
+            ServerPlayer slider = helper.makeMockServerPlayerInLevel();
+            ServerPlayer crouched = helper.makeMockServerPlayerInLevel();
+            for (ServerPlayer player : java.util.List.of(runner, slider, crouched)) {
+                player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            }
+            com.betterpvp.gadget.Entangle.apply(walker, null);
+            // the pig falls to the floor first; then the field goes where it landed, the players around it
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertTrue(walker.onGround(), "the pig lands"))
+                    .thenExecute(() -> {
+                        runner.setPos(walker.getX() + 1.0, walker.getY(), walker.getZ());
+                        slider.setPos(walker.getX() - 1.0, walker.getY(), walker.getZ());
+                        crouched.setPos(walker.getX(), walker.getY(), walker.getZ() + 1.0);
+                        runner.setSprinting(true);
+                        slider.getData(ModAttachments.MOVEMENT).slideTicks = 1000;
+                        crouched.setPose(net.minecraft.world.entity.Pose.CROUCHING);
+                        for (ServerPlayer player : java.util.List.of(runner, slider, crouched)) {
+                            player.setOnGround(true); // mock players have no physics: say they stand on the floor
+                        }
+                        com.betterpvp.gadget.ShardField.scatter(level, walker.position(), thrower);
+                    })
+                    .thenExecuteAfter(25, () -> {
+                        helper.assertTrue(walker.getHealth() < walker.getMaxHealth(), "walking on them hurts (" + walker.getHealth() + ")");
+                        helper.assertTrue(walker.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "and slows");
+                        helper.assertFalse(com.betterpvp.combat.Bleeding.isBleeding(walker), "walking doesn't bleed");
+                        helper.assertTrue(com.betterpvp.gadget.Entangle.isEntangled(walker), "the shards don't cut the web");
+                        helper.assertTrue(walker.getLastDamageSource() != null && walker.getLastDamageSource().getEntity() == thrower,
+                                "the damage is the thrower's");
+                        helper.assertTrue(com.betterpvp.combat.Bleeding.isBleeding(runner), "running: bleeds");
+                        helper.assertTrue(com.betterpvp.combat.Bleeding.isBleeding(slider), "sliding: bleeds");
+                        helper.assertFalse(com.betterpvp.combat.Bleeding.isBleeding(crouched)
+                                || crouched.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "crouching: nothing");
+                    })
+                    .thenSucceed();
+        });
+
+        // A player has at most 3 fields: the 4th removes the 1st.
+        test("shards_limit", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer thrower = helper.makeMockServerPlayerInLevel();
+            var fields = new java.util.ArrayList<com.betterpvp.gadget.ShardField>();
+            for (int i = 0; i < 4; i++) {
+                fields.add(com.betterpvp.gadget.ShardField.scatter(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5 + i * 3, 1.0, 1.5)), thrower));
+            }
+            helper.assertTrue(fields.get(0).isRemoved(), "the oldest is gone");
+            helper.assertTrue(fields.subList(1, 4).stream().noneMatch(net.minecraft.world.entity.Entity::isRemoved), "the 3 newest stay");
+            helper.assertTrue(com.betterpvp.gadget.ShardField.fieldsOf(thrower.getUUID()) == 3, "3 fields");
+            helper.succeed();
+        });
+
+        // Water washes the shards away.
+        tickingTest("shards_wash_away", 100, helper -> {
+            var level = helper.getLevel();
+            var field = com.betterpvp.gadget.ShardField.scatter(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 2.5)), null);
+            level.setBlockAndUpdate(field.blockPosition(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+            helper.succeedWhen(() -> helper.assertTrue(field.isRemoved(), "the water washed it away"));
+        });
+
+        // Coating: in the main hand, a sword in the off hand, use: the sword gets 5 hits of it, the
+        // coating is spent and the glass bottle comes back.
+        test("coating_applies", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = holding(helper, com.betterpvp.registry.ModItems.INCENDIARY_COATING.get(), Items.IRON_SWORD);
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var result = player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(result.consumesAction(), "applied (" + result + ")");
+            var coating = player.getOffhandItem().get(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get());
+            helper.assertTrue(coating != null && coating.kind() == com.betterpvp.gadget.BladeCoating.Kind.INCENDIARY && coating.hits() == 5,
+                    "the sword has 5 incendiary hits (" + coating + ")");
+            helper.assertTrue(player.getMainHandItem().isEmpty() || !player.getMainHandItem().is(com.betterpvp.registry.ModItems.INCENDIARY_COATING.get()),
+                    "the coating is spent");
+            helper.assertTrue(player.getInventory().contains(new ItemStack(Items.GLASS_BOTTLE)), "the bottle came back");
+            helper.succeed();
+        });
+
+        // Not without a melee weapon in the other hand, and never on the altar weapons.
+        test("coating_refused", 20, helper -> {
+            var level = helper.getLevel();
+            for (var other : java.util.List.of(com.betterpvp.registry.ModItems.GRIM_REAPER.get(), Items.AIR, Items.BOW)) {
+                ServerPlayer player = holding(helper, com.betterpvp.registry.ModItems.SERRATED_COATING.get(), other);
+                var result = player.getMainHandItem().use(level, player, InteractionHand.MAIN_HAND);
+                helper.assertFalse(result.consumesAction(), "refused with " + other);
+                helper.assertTrue(player.getMainHandItem().is(com.betterpvp.registry.ModItems.SERRATED_COATING.get()), "kept with " + other);
+                helper.assertFalse(player.getOffhandItem().has(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get()), "nothing on " + other);
+            }
+            helper.succeed();
+        });
+
+        // Each coating's effect on a melee hit; every hit spends one; at 0 it's gone.
+        test("coating_effects", 20, helper -> {
+            var level = helper.getLevel();
+            int x = 1;
+            for (var kind : com.betterpvp.gadget.BladeCoating.Kind.values()) {
+                ServerPlayer player = holding(helper, Items.IRON_SWORD, Items.AIR);
+                player.getMainHandItem().set(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get(), new com.betterpvp.gadget.BladeCoating(kind, 5));
+                var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, x, 1, 1);
+                x += 2;
+                pig.hurtServer(level, player.damageSources().playerAttack(player), 1.0F);
+                boolean effect = switch (kind) {
+                    case INCENDIARY -> pig.getRemainingFireTicks() > 0;
+                    case VENOMOUS -> pig.hasEffect(net.minecraft.world.effect.MobEffects.POISON);
+                    case FROST -> pig.hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS) && pig.getTicksFrozen() >= 100
+                            && pig.getTicksFrozen() < pig.getTicksRequiredToFreeze();
+                    case SERRATED -> com.betterpvp.combat.Bleeding.isBleeding(pig);
+                };
+                helper.assertTrue(effect, kind + ": its effect");
+                helper.assertTrue(player.getMainHandItem().get(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get()).hits() == 4,
+                        kind + ": one hit spent");
+            }
+            // the last hit takes it off
+            ServerPlayer player = holding(helper, Items.IRON_SWORD, Items.AIR);
+            player.getMainHandItem().set(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get(),
+                    new com.betterpvp.gadget.BladeCoating(com.betterpvp.gadget.BladeCoating.Kind.VENOMOUS, 1));
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, x, 1, 1);
+            pig.hurtServer(level, player.damageSources().playerAttack(player), 1.0F);
+            helper.assertFalse(player.getMainHandItem().has(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get()), "worn off at 0");
+            helper.succeed();
+        });
+
+        // The Incendiary coating keeps the longer fire (Fire Aspect's or its own), never the sum.
+        test("coating_no_fire_aspect_stacking", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = holding(helper, Items.IRON_SWORD, Items.AIR);
+            player.getMainHandItem().set(com.betterpvp.registry.ModDataComponents.BLADE_COATING.get(),
+                    new com.betterpvp.gadget.BladeCoating(com.betterpvp.gadget.BladeCoating.Kind.INCENDIARY, 5));
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 1, 1, 1);
+            pig.setRemainingFireTicks(200); // already burning longer (Fire Aspect II = 8 s)
+            pig.hurtServer(level, player.damageSources().playerAttack(player), 1.0F);
+            helper.assertTrue(pig.getRemainingFireTicks() <= 200 && pig.getRemainingFireTicks() > 150,
+                    "the longer fire stays, not the sum (" + pig.getRemainingFireTicks() + ")");
+            helper.succeed();
+        });
+
+        // Gadgets in structure chests: the 4 files load; a modifier gives one of its items, min..max of it.
+        test("gadget_loot", 20, helper -> {
+            var level = helper.getLevel();
+            var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+            for (String name : java.util.List.of("gadgets_flint_darts", "gadgets_ink_pouches", "gadgets_web_balls", "gadgets_coatings")) {
+                Identifier file = Identifier.fromNamespaceAndPath(BetterPvP.MODID, "loot_modifiers/" + name + ".json");
+                var resource = level.getServer().getResourceManager().getResource(file);
+                helper.assertTrue(resource.isPresent(), file + " is missing");
+                com.google.gson.JsonElement json;
+                try (var reader = resource.get().openAsReader()) {
+                    json = com.google.gson.JsonParser.parseReader(reader);
+                } catch (java.io.IOException e) {
+                    throw helper.assertionException(net.minecraft.network.chat.Component.literal(file + ": " + e));
+                }
+                var decoded = net.neoforged.neoforge.common.loot.IGlobalLootModifier.DIRECT_CODEC.parse(ops, json);
+                helper.assertTrue(decoded.isSuccess(), file + " doesn't load: " + decoded);
+            }
+            var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(
+                    new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY))
+                    .create(java.util.Optional.empty());
+            var noConditions = new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0];
+            var darts = new com.betterpvp.loot.AddGadgetModifier(noConditions, 0,
+                    java.util.List.of(com.betterpvp.registry.ModItems.FLINT_DART), 4, 8, java.util.Optional.of(1.0));
+            for (int i = 0; i < 20; i++) {
+                var loot = darts.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context);
+                helper.assertTrue(loot.size() == 1 && loot.get(0).is(com.betterpvp.registry.ModItems.FLINT_DART.get())
+                        && loot.get(0).getCount() >= 4 && loot.get(0).getCount() <= 8, "4 to 8 darts (" + loot + ")");
+            }
+            var coatings = new com.betterpvp.loot.AddGadgetModifier(noConditions, 0,
+                    java.util.List.copyOf(com.betterpvp.registry.ModItems.COATINGS), 1, 1, java.util.Optional.of(1.0));
+            var seen = new java.util.HashSet<net.minecraft.world.item.Item>();
+            for (int i = 0; i < 200; i++) {
+                seen.add(coatings.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context).get(0).getItem());
+            }
+            helper.assertTrue(seen.size() == 4, "all 4 coatings come up (" + seen.size() + ")");
+            var never = new com.betterpvp.loot.AddGadgetModifier(noConditions, 0,
+                    java.util.List.of(com.betterpvp.registry.ModItems.WEB_BALL), 1, 2, java.util.Optional.of(0.0));
+            helper.assertTrue(never.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context).isEmpty(), "0% adds nothing");
             helper.succeed();
         });
 

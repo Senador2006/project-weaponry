@@ -29,18 +29,34 @@ Regras:
 
 ---
 
-## [1.1.0] — Battle Gadgets (em andamento)
+## [1.1.0] — 2026-12-02 — Battle Gadgets
 
-Itens de combate de apoio feitos com materiais vanilla. Plano completo: [v1.1.0_Battle_Gadgets.md](docs/atualizacoes/v1.1.0_Battle_Gadgets.md). Falta: Estilhaços de Espeleotema e Revestimentos de Lâmina.
+Itens de combate de apoio feitos com materiais vanilla. Plano e testes: [v1.1.0_Battle_Gadgets.md](docs/atualizacoes/v1.1.0_Battle_Gadgets.md).
 
 ### Adicionado
 - **Dardos de Sílex:** 2 sílex + graveto + pena = 4. Arremessados com o botão direito, sem arco: rápidos, ~2 de dano e uma recarga curta própria. Acertando **pelas costas**, o alvo sangra. Cravam e são pegos de volta como flechas. Não contam para combos nem abrem finisher.
 - **Novelo de Teia:** 4 linhas em volta de uma bola de slime = 2. Arremessado como bola de neve. Quem é acertado fica **Enredado** por 2 s: 70% mais lento, sem pular, sem Dash, Double Jump nem Slide. Um golpe recebido solta na hora (o Sangramento não). Acertando o chão, deixa uma teia por 5 s que prende o primeiro que pisar nela; atacar a teia a rasga. Nunca coloca um bloco de teia. Chefes não são presos.
 - **Bolsa de Tinta:** papel + linha + bolsa de tinta = 2. Estoura numa nuvem de tinta de lula (raio 3,5, 6 s; 50% maior debaixo d'água). Dentro dela todos ficam cegos, e os mobs perdem quem está lá dentro e não conseguem mirar de novo enquanto ele estiver lá. Com a **adaga** na mão, entrar na nuvem dá Furtividade na hora. Uma carga de vento sopra a nuvem embora.
 - **Bolsa de Tinta Brilhante:** papel + linha + bolsa de tinta brilhante = 2. A resposta à tinta e à adaga: estoura num clarão que dá Brilho por 8 s em raio de 4 blocos, acaba com a Furtividade e a Invisibilidade e apaga as nuvens de tinta.
-- **Recarga compartilhada** dos arremessáveis de efeito (1,5 s: as duas Bolsas e o Novelo; depois os Estilhaços). Os Dardos têm a sua.
+- **Estilhaços de Espeleotema:** sílex + espeleotema pontudo = 4. Arremesso curto; espalha um campo de 3 × 3 blocos que fica 30 s no chão. Quem pisa toma 1 de dano por segundo (de "estalagmite", com o crédito para quem jogou) e fica lento; correndo ou de Slide, também sangra. Agachado passa ileso, e pulando por cima escapa. No máximo 3 campos por jogador; a água leva o campo embora. O dano não solta quem está Enredado: o Novelo + Estilhaços combinam.
+- **Revestimentos de Lâmina:** quatro potinhos feitos com ingredientes de poção e um frasco de vidro. Com o revestimento numa mão e uma arma corpo a corpo na outra, o botão direito reveste a arma: os próximos **5 golpes** carregam o efeito, e o frasco volta.
+  - **Incendiário** (pó de blaze + bola de slime): fogo por 4 s.
+  - **Venenoso** (olho de aranha fermentado + bola de slime): Veneno I por 3 s.
+  - **Gélido** (bola de neve + gelo compactado): Lentidão II por 2 s e a tela de gelo, sem o dano do congelamento.
+  - **Serrilhado** (cacto + sílex): Sangramento.
+  - Um por arma (outro troca o atual). Não soma com o encantamento parecido (o fogo mais longo fica). A dica da arma mostra quantos golpes faltam. As armas dos altares não aceitam revestimento.
+- **Gadgets nos baús** (15% por baú, `gadgets.lootChance`):
+
+| Gadget | Baús |
+|---|---|
+| Dardos de Sílex (4 a 8) | Posto de saqueadores, masmorra |
+| Bolsa de Tinta (1 a 2) | Naufrágio (suprimentos), ruína oceânica pequena |
+| Novelo de Teia (1 a 2) | Mina abandonada |
+| Um Revestimento de Lâmina, sorteado | Bastião, Cidade Antiga |
+
+- **Recarga compartilhada** dos arremessáveis de efeito (1,5 s: as duas Bolsas, o Novelo e os Estilhaços). Os Dardos têm a sua.
 - **Aba própria no criativo:** "Project Weaponry", depois das abas vanilla, com o ícone da Ceifadora. Tem tudo o que o mod adiciona, em grupos: adagas, foices e luvas (de madeira a netherite), as armas especiais e a Coroa, cada altar com a sua bússola, os gadgets, a bandagem e o boneco de treino, e os livros encantados de todos os encantamentos do mod em todos os níveis. Os itens do mod saíram da aba Combate vanilla (continuam na busca). Um GameTest garante que todo item novo apareça na aba.
-- **Config `gadgets`:** liga/desliga dos gadgets, a recarga compartilhada dos arremessáveis de efeito e os números dos Dardos. Chefes e mobs grandes (`#betterpvp:gadget_immune`) não são presos nem cegados pelos gadgets de controle.
+- **Config `gadgets`:** liga/desliga dos gadgets, a recarga compartilhada, a chance nos baús e os números de cada gadget (raios, tempos, dano, golpes). Chefes e mobs grandes (`#betterpvp:gadget_immune`) não são presos nem cegados pelos gadgets de controle.
 - **Bússola do Altar:** cada altar tem a sua (8 variantes, com a borda na cor do altar). No inventário ela **mira sozinha** no altar daquele tipo mais próximo e mira de novo quando você viaja para outra região. Clicar com o botão direito força a busca na hora e mostra a distância. A dica da bússola diz onde o altar costuma ficar. Fora da dimensão do altar, a agulha gira sem parar.
 - **Não tem receita:** a bússola só aparece em baús de estruturas vanilla, com 20% de chance por baú (`altarCompassChance` na config):
 

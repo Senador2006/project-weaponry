@@ -835,6 +835,26 @@ public final class ServerConfig {
             .comment("Glow Ink Pouch: how long the Glowing lasts")
             .defineInRange("glowTicks", 160, 20, 1200);
 
+    public static final ModConfigSpec.IntValue SHARD_TICKS = BUILDER
+            .comment("Dripstone Shards: how long a field of shards stays on the ground")
+            .defineInRange("shardTicks", 600, 20, 6000);
+
+    public static final ModConfigSpec.DoubleValue SHARD_DAMAGE = BUILDER
+            .comment("Dripstone Shards: damage per second to whoever walks on them (crouching walks safely)")
+            .defineInRange("shardDamage", 1.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.IntValue SHARD_MAX_FIELDS = BUILDER
+            .comment("Dripstone Shards: fields one player can have at once (a new one removes the oldest)")
+            .defineInRange("shardMaxFields", 3, 1, 20);
+
+    public static final ModConfigSpec.IntValue COATING_HITS = BUILDER
+            .comment("Blade Coatings: hits that carry the coating's effect before it wears off")
+            .defineInRange("coatingHits", 5, 1, 100);
+
+    public static final ModConfigSpec.DoubleValue GADGET_LOOT_CHANCE = BUILDER
+            .comment("Chance (0-1) that a chest of the structures tied to a gadget has some of it")
+            .defineInRange("lootChance", 0.15, 0.0, 1.0);
+
     public static final ModConfigSpec.DoubleValue DART_DAMAGE = BUILDER
             .comment("Flint Dart damage")
             .defineInRange("dartDamage", 2.0, 0.0, 20.0);

@@ -20,6 +20,12 @@ public final class ModDataComponents {
                     .persistent(AltarBlock.Kind.CODEC)
                     .networkSynchronized(AltarBlock.Kind.STREAM_CODEC));
 
+    /** Revestimento de Lâmina on a weapon (v1.1.0): its kind and the hits left. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.betterpvp.gadget.BladeCoating>> BLADE_COATING =
+            COMPONENTS.registerComponentType("blade_coating", builder -> builder
+                    .persistent(com.betterpvp.gadget.BladeCoating.CODEC)
+                    .networkSynchronized(com.betterpvp.gadget.BladeCoating.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }
