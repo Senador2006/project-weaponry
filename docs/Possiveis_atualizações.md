@@ -492,8 +492,9 @@ Esforço: **P** = pequeno (poucos dias), **M** = médio, **G** = grande.
 | **v0.2.0** | [Duplas e Trocas Rápidas](atualizacoes/v0.2.0_Duplas_e_Trocas_Rapidas.md) | Base da Troca Rápida, boneco de treino, correção do Lunge, 7 trocas com armas que já existem, Guardião, Muralha, Riposte, BackSlot Fase 1 |
 | **v0.3.0** | [Armas novas](atualizacoes/v0.3.0_Armas_Novas.md) | Itens próprios, Adaga, Foice, Luva, Sangramento, Bandagem, Silencioso, e as duplas Main-gauche, Gêmeas, Brigão e Ceifa |
 | **v0.4.0** | [Armas especiais](atualizacoes/v0.4.0_Armas_Especiais.md) | Ceifadora, Tridente de Sangue, Rompe-Terra, Lâmina do Abismo e Coroa, cada um feito no ritual do seu altar (estruturas raras); caem ao morrer e avisos no chat. A "uma por mundo" e a Caçada saíram na revisão |
+| **v1.1.0** | [Battle Gadgets](atualizacoes/v1.1.0_Battle_Gadgets.md) | Bússola do Altar, Bolsas de Tinta (normal e brilhante), Novelo de Teia, Dardos de Sílex, Estilhaços de Espeleotema e Revestimentos de Lâmina, tudo com materiais vanilla. A Bomba de fumaça virou a Bolsa de Tinta |
 
-**Ainda sem versão** (§5): Peso da armadura, Medidor de estilo, Finishers do ambiente, Wall jump, Escalar bordas, Parkour, Bomba de fumaça, Ricochete, Mobs que usam as mecânicas, Kill feed, Duelos.
+**Ainda sem versão** (§5): Peso da armadura, Medidor de estilo, Finishers do ambiente, Wall jump, Escalar bordas, Parkour, Ricochete, Mobs que usam as mecânicas, Kill feed, Duelos.
 
 ---
 

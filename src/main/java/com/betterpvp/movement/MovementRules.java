@@ -22,6 +22,7 @@ public final class MovementRules {
 
     private static boolean canUseAbilities(Player player) {
         return isEnabled()
+                && !com.betterpvp.gadget.Entangle.isEntangled(player) // Novelo de Teia
                 && !player.isSpectator()
                 && !player.isPassenger()
                 && !player.isSleeping()

@@ -20,6 +20,10 @@ public final class ModTags {
     public static final TagKey<net.minecraft.world.damagesource.DamageType> DRAGON_HALBERD_RESISTS =
             TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(BetterPvP.MODID, "dragon_halberd_resists"));
 
+    /** Battle Gadgets: bosses and big mobs that the control gadgets (web, ink) don't hold or blind; they only take the damage. */
+    public static final TagKey<net.minecraft.world.entity.EntityType<?>> GADGET_IMMUNE =
+            TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(BetterPvP.MODID, "gadget_immune"));
+
     private static TagKey<Item> item(String name) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(BetterPvP.MODID, name));
     }

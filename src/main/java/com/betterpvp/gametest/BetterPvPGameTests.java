@@ -98,6 +98,44 @@ public final class BetterPvPGameTests {
                 .thenExecute(() -> body.accept(helper));
     }
 
+    /**
+     * A test whose own entities must tick (thrown projectiles, the web on the ground): it waits
+     * until the whole test area <i>ticks</i> entities, not just has them loaded. Spawned too early,
+     * a projectile sits still in a chunk that isn't entity-ticking yet and the test fails at random.
+     */
+    private static void tickingTest(String name, int maxTicks, Consumer<GameTestHelper> body) {
+        test(name, maxTicks, helper -> {
+            // GameTest only ticks the test's own chunk; the things these tests throw land a few
+            // blocks away, sometimes in the next chunk. Force-load (like /forceload) the area.
+            forEachAreaChunk(helper, (x, z) -> helper.getLevel().setChunkForced(x, z, true));
+            if (entitiesTicking(helper)) {
+                body.accept(helper);
+                return;
+            }
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertTrue(entitiesTicking(helper), "waiting for the test area to tick entities"))
+                    .thenExecute(() -> body.accept(helper));
+        });
+    }
+
+    private static boolean entitiesTicking(GameTestHelper helper) {
+        int y = net.minecraft.util.Mth.floor(helper.getBounds().minY);
+        boolean[] ticking = {true};
+        forEachAreaChunk(helper, (x, z) -> ticking[0] &= helper.getLevel()
+                .isPositionEntityTicking(new net.minecraft.core.BlockPos((x << 4) + 8, y, (z << 4) + 8)));
+        return ticking[0];
+    }
+
+    /** Every chunk of the test area plus 8 blocks around it. */
+    private static void forEachAreaChunk(GameTestHelper helper, java.util.function.BiConsumer<Integer, Integer> action) {
+        net.minecraft.world.phys.AABB bounds = helper.getBounds().inflate(8.0);
+        for (int x = net.minecraft.util.Mth.floor(bounds.minX) >> 4; x <= net.minecraft.util.Mth.floor(bounds.maxX) >> 4; x++) {
+            for (int z = net.minecraft.util.Mth.floor(bounds.minZ) >> 4; z <= net.minecraft.util.Mth.floor(bounds.maxZ) >> 4; z++) {
+                action.accept(x, z);
+            }
+        }
+    }
+
     private static boolean entitiesLoaded(GameTestHelper helper) {
         // With a margin: tests place things a few blocks past the (tiny) test structure, like the
         // ritual altars at (2, 1, 2), and that can fall in the next chunk over.
@@ -329,6 +367,9 @@ public final class BetterPvPGameTests {
                 }
                 if (id.getPath().endsWith("_altar")) {
                     continue; // the ritual altars: only found in the world (their structures)
+                }
+                if (item == com.betterpvp.registry.ModItems.ALTAR_COMPASS.get()) {
+                    continue; // only in structure chests, never crafted (altar_compass_not_craftable)
                 }
                 if (com.betterpvp.altar.AltarRituals.all().values().stream().anyMatch(r -> r.result().value() == item)) {
                     checked++;
@@ -2610,7 +2651,7 @@ public final class BetterPvPGameTests {
             helper.assertTrue(cooldown == ServerConfig.REAPER_UPPERCUT_COOLDOWN.getAsInt() && cooldown == 120,
                     "6 s cooldown (was " + cooldown + ")");
             helper.assertTrue(Combos.data(player).count(ComboType.REAPER) == 1, "the uppercut counts for Juízo");
-            helper.assertTrue(com.betterpvp.combat.GrimReaper.flying() == 0, "no Corte Ceifador without the perk");
+            helper.assertTrue(com.betterpvp.combat.GrimReaper.flying(player) == 0, "no Corte Ceifador without the perk");
             helper.assertTrue(com.betterpvp.swap.Swaps.data(player).openTick[com.betterpvp.swap.SwapPair.REAP.ordinal()] <= 0,
                     "it opens no swap (Ceifa)");
             helper.succeed();
@@ -2709,13 +2750,13 @@ public final class BetterPvPGameTests {
             }
             helper.assertTrue(Combos.isPerkActive(player, ComboType.REAPER), "the perk is on");
             com.betterpvp.combat.Uppercut.perform(player, 0);
-            helper.assertTrue(com.betterpvp.combat.GrimReaper.flying() == 1, "the uppercut throws the Corte Ceifador");
+            helper.assertTrue(com.betterpvp.combat.GrimReaper.flying(player) == 1, "the uppercut throws the Corte Ceifador");
             helper.assertFalse(Combos.isPerkActive(player, ComboType.REAPER), "and uses the perk up");
             // 4.5 blocks to the wall: it stops there in ~4 ticks (12 blocks would take 10).
             helper.runAfterDelay(7, () -> {
                 helper.assertTrue(near.hasEffect(MobEffects.WEAKNESS) && far.hasEffect(MobEffects.WEAKNESS),
                         "it goes through the first husk and reaches the second");
-                helper.assertTrue(com.betterpvp.combat.GrimReaper.flying() == 0, "and stops at the wall");
+                helper.assertTrue(com.betterpvp.combat.GrimReaper.flying(player) == 0, "and stops at the wall");
                 helper.succeed();
             });
         });
@@ -2913,6 +2954,352 @@ public final class BetterPvPGameTests {
                 helper.succeed();
             });
         }
+
+        // ------------------------------------------------------------ Bússola do Altar (v1.1.0)
+        // Not craftable: no recipe of any mod or datapack makes it.
+        test("altar_compass_not_craftable", 20, helper -> {
+            var server = helper.getLevel().getServer();
+            var ops = server.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+            String id = BetterPvP.MODID + ":altar_compass";
+            int recipes = 0;
+            for (var holder : server.getRecipeManager().getRecipes()) {
+                recipes++;
+                String json = net.minecraft.world.item.crafting.Recipe.CODEC.encodeStart(ops, holder.value())
+                        .result().map(Object::toString).orElse("");
+                helper.assertTrue(!json.contains(id), holder.id().identifier() + " makes the Bússola do Altar");
+            }
+            helper.assertTrue(recipes > 100, "the recipes were loaded (" + recipes + ")");
+            helper.succeed();
+        });
+
+        // The only source: each altar's modifier file loads and gives its own compass.
+        test("altar_compass_loot", 20, helper -> {
+            var level = helper.getLevel();
+            var ops = level.registryAccess().createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+            var context = new net.minecraft.world.level.storage.loot.LootContext.Builder(
+                    new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                            .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY))
+                    .create(java.util.Optional.empty());
+            for (com.betterpvp.altar.AltarBlock.Kind kind : com.betterpvp.altar.AltarBlock.Kind.values()) {
+                Identifier file = Identifier.fromNamespaceAndPath(BetterPvP.MODID, "loot_modifiers/altar_compass_" + kind.getSerializedName() + ".json");
+                var resource = level.getServer().getResourceManager().getResource(file);
+                helper.assertTrue(resource.isPresent(), file + " is missing");
+                com.google.gson.JsonElement json;
+                try (var reader = resource.get().openAsReader()) {
+                    json = com.google.gson.JsonParser.parseReader(reader);
+                } catch (java.io.IOException e) {
+                    throw helper.assertionException(net.minecraft.network.chat.Component.literal(file + ": " + e));
+                }
+                var decoded = net.neoforged.neoforge.common.loot.IGlobalLootModifier.DIRECT_CODEC.parse(ops, json);
+                helper.assertTrue(decoded.isSuccess(), file + " doesn't load: " + decoded);
+                // Its own odds forced to 100% / 0%, on a loot without conditions.
+                var sure = new com.betterpvp.loot.AddAltarCompassModifier(
+                        new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0], 0, kind, java.util.Optional.of(1.0));
+                var loot = sure.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context);
+                helper.assertTrue(loot.size() == 1 && com.betterpvp.item.AltarCompassItem.kind(loot.get(0)) == kind,
+                        kind + ": one compass of its own kind (" + loot + ")");
+                var never = new com.betterpvp.loot.AddAltarCompassModifier(
+                        new net.minecraft.world.level.storage.loot.predicates.LootItemCondition[0], 0, kind, java.util.Optional.of(0.0));
+                helper.assertTrue(never.apply(new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(), context).isEmpty(), kind + ": 0% adds nothing");
+            }
+            helper.succeed();
+        });
+
+        // In a world without the altar's biomes (the flat test world) it answers at once, without a search.
+        test("altar_compass_search_answers", 20, helper -> {
+            var level = helper.getLevel();
+            var answers = new java.util.ArrayList<com.betterpvp.altar.AltarLocator.Result>();
+            for (com.betterpvp.altar.AltarBlock.Kind kind : com.betterpvp.altar.AltarBlock.Kind.values()) {
+                com.betterpvp.altar.AltarLocator.locate(level, helper.absolutePos(net.minecraft.core.BlockPos.ZERO), kind, null, answers::add);
+            }
+            helper.succeedWhen(() -> {
+                helper.assertTrue(answers.size() == com.betterpvp.altar.AltarBlock.Kind.values().length,
+                        "every search answered (" + answers.size() + ")");
+                helper.assertTrue(com.betterpvp.altar.AltarLocator.running() == 0, "no search left running");
+                for (var answer : answers) {
+                    helper.assertTrue(answer.outcome() != com.betterpvp.altar.AltarLocator.Outcome.FOUND || answer.pos() != null,
+                            "a found altar has a position");
+                }
+            });
+        });
+
+        test("altar_compass_item", 20, helper -> {
+            for (com.betterpvp.altar.AltarBlock.Kind kind : com.betterpvp.altar.AltarBlock.Kind.values()) {
+                ItemStack compass = com.betterpvp.item.AltarCompassItem.of(kind);
+                helper.assertTrue(com.betterpvp.item.AltarCompassItem.kind(compass) == kind, kind + ": keeps its altar");
+                helper.assertTrue(compass.getMaxStackSize() == 1, "doesn't stack");
+                helper.assertTrue(compass.getHoverName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                        && t.getKey().equals("item.betterpvp.altar_compass.of"), kind + ": named after its altar");
+                helper.assertTrue(!compass.isComponentsPatchEmpty(), "the altar is saved on the item");
+                helper.assertTrue(!compass.has(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER), "no target before a search");
+            }
+            helper.succeed();
+        });
+
+        // ------------------------------------------------------------ Battle Gadgets (v1.1.0)
+        // A dart from behind makes the target bleed; from the front it only hurts (~2 damage).
+        tickingTest("dart_backstab_bleeds", 120, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer thrower = helper.makeMockServerPlayerInLevel();
+            // far from the darts' paths: a projectile can't hit anything until it has left its owner
+            thrower.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 12.0, 3.5)));
+            net.minecraft.world.entity.animal.pig.Pig back = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 4);
+            net.minecraft.world.entity.animal.pig.Pig front = helper.spawnWithNoFreeWill(EntityTypes.PIG, 6, 1, 2);
+            for (var pig : java.util.List.of(back, front)) {
+                pig.setYRot(0.0F); // facing +Z
+                pig.setYBodyRot(0.0F);
+                pig.yBodyRotO = 0.0F;
+            }
+            // From -Z (behind) towards +Z, and from +Z (in front) towards -Z.
+            var fromBehind = new com.betterpvp.gadget.FlintDart(level, thrower, new ItemStack(com.betterpvp.registry.ModItems.FLINT_DART.get()));
+            fromBehind.setPos(back.getX(), back.getY(0.5), back.getZ() - 2.5);
+            fromBehind.shoot(0.0, 0.0, 1.0, com.betterpvp.gadget.FlintDart.SPEED, 0.0F);
+            var fromFront = new com.betterpvp.gadget.FlintDart(level, thrower, new ItemStack(com.betterpvp.registry.ModItems.FLINT_DART.get()));
+            fromFront.setPos(front.getX(), front.getY(0.5), front.getZ() + 2.5);
+            fromFront.shoot(0.0, 0.0, -1.0, com.betterpvp.gadget.FlintDart.SPEED, 0.0F);
+            level.addFreshEntity(fromBehind);
+            level.addFreshEntity(fromFront);
+            helper.succeedWhen(() -> {
+                helper.assertTrue(back.getHealth() < back.getMaxHealth() && front.getHealth() < front.getMaxHealth(), "both darts hit (back "
+                        + back.getHealth() + " at " + back.position() + ", dart " + fromBehind.position() + " removed=" + fromBehind.isRemoved()
+                        + "; front " + front.getHealth() + " at " + front.position() + ", dart " + fromFront.position() + " removed=" + fromFront.isRemoved() + ")");
+                float frontDamage = front.getMaxHealth() - front.getHealth();
+                helper.assertTrue(frontDamage >= 1.5F && frontDamage <= 2.5F, "about 2 damage (" + frontDamage + ")");
+                helper.assertTrue(com.betterpvp.combat.Bleeding.isBleeding(back), "from behind: bleeding");
+                helper.assertFalse(com.betterpvp.combat.Bleeding.isBleeding(front), "from the front: no bleeding");
+            });
+        });
+
+        // Throwing one: a dart flies, one fewer in the hand, the dart's own recharge starts, and a
+        // survival throw can be picked up again (a creative one can't).
+        test("dart_throw", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            ItemStack darts = new ItemStack(com.betterpvp.registry.ModItems.FLINT_DART.get(), 3);
+            player.setItemInHand(InteractionHand.MAIN_HAND, darts);
+            var box = new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(4.0);
+            int before = level.getEntitiesOfClass(com.betterpvp.gadget.FlintDart.class, box).size();
+            var result = darts.use(level, player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(result.consumesAction(), "the throw happens (" + result + ")");
+            var thrown = level.getEntitiesOfClass(com.betterpvp.gadget.FlintDart.class, box);
+            helper.assertTrue(thrown.size() == before + 1, "one dart in the air (" + thrown.size() + ")");
+            helper.assertTrue(player.getMainHandItem().getCount() == 2, "one fewer in the hand (" + player.getMainHandItem().getCount() + ")");
+            helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "its own recharge started");
+            var dart = thrown.get(thrown.size() - 1);
+            helper.assertTrue(dart.pickup == net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.ALLOWED, "can be picked up");
+            helper.assertTrue(dart.getPickupItemStackOrigin().is(com.betterpvp.registry.ModItems.FLINT_DART.get()), "picked up as a dart");
+            helper.succeed();
+        });
+
+        // Entangled: no Dash, Double Jump or Slide, no jump, 70% slower; all back when released.
+        test("web_entangles", 20, helper -> {
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            var state = player.getData(ModAttachments.MOVEMENT);
+            boolean couldDoubleJump = com.betterpvp.movement.MovementRules.canDoubleJump(player, state);
+            double speed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            helper.assertTrue(com.betterpvp.gadget.Entangle.apply(player, null), "a player can be entangled");
+            helper.assertTrue(com.betterpvp.gadget.Entangle.isEntangled(player), "entangled");
+            helper.assertFalse(com.betterpvp.movement.MovementRules.canDash(player, state, 0), "no Dash");
+            helper.assertFalse(com.betterpvp.movement.MovementRules.canDoubleJump(player, state), "no Double Jump");
+            helper.assertFalse(com.betterpvp.movement.MovementRules.canSlide(player, state, 0), "no Slide");
+            helper.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) == 0.0, "no jump");
+            double slowed = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+            helper.assertTrue(Math.abs(slowed - speed * 0.3) < 1.0E-4, "70% slower (" + speed + " -> " + slowed + ")");
+            com.betterpvp.gadget.Entangle.release(player);
+            helper.assertFalse(com.betterpvp.gadget.Entangle.isEntangled(player), "released");
+            helper.assertTrue(com.betterpvp.movement.MovementRules.canDoubleJump(player, state) == couldDoubleJump, "Double Jump back");
+            helper.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED) == speed, "speed back");
+            helper.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH) > 0.0, "jump back");
+            helper.succeed();
+        });
+
+        // A hit (with a source) cuts the web; the Sangramento's ticks don't.
+        test("web_breaks_on_hit", 20, helper -> {
+            var level = helper.getLevel();
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 1, 1, 1);
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            com.betterpvp.gadget.Entangle.apply(pig, player);
+            com.betterpvp.combat.Bleeding.hurt(level, pig);
+            helper.assertTrue(com.betterpvp.gadget.Entangle.isEntangled(pig), "bleeding doesn't free it");
+            pig.invulnerableTime = 0;
+            pig.hurtServer(level, player.damageSources().playerAttack(player), 1.0F);
+            helper.assertFalse(com.betterpvp.gadget.Entangle.isEntangled(pig), "a hit frees it");
+            helper.succeed();
+        });
+
+        // The web on the ground: catches the first one on it (after a moment), then it's gone; with
+        // nobody on it, it fades after webGroundTicks. Never a block.
+        tickingTest("web_ground_snare", 200, helper -> {
+            var level = helper.getLevel();
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 1, 1, 1);
+            var snare = new com.betterpvp.gadget.WebSnare(level, pig.position(), null);
+            var empty = new com.betterpvp.gadget.WebSnare(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(5.5, 1.0, 5.5)), null);
+            level.addFreshEntity(snare);
+            level.addFreshEntity(empty);
+            helper.runAfterDelay(5, () -> helper.assertFalse(com.betterpvp.gadget.Entangle.isEntangled(pig), "not before it's armed"));
+            helper.runAfterDelay(15, () -> {
+                helper.assertTrue(com.betterpvp.gadget.Entangle.isEntangled(pig), "it caught the pig (snare removed=" + snare.isRemoved() + " age=" + snare.tickCount + " at " + snare.position() + ", pig at " + pig.position() + " data=" + (pig.hasData(ModAttachments.ENTANGLED_UNTIL) ? pig.getData(ModAttachments.ENTANGLED_UNTIL) : -1) + " now=" + level.getGameTime() + ")");
+                helper.assertTrue(snare.isRemoved(), "and is gone");
+                helper.assertFalse(level.getBlockState(pig.blockPosition()).is(net.minecraft.world.level.block.Blocks.COBWEB), "no cobweb block");
+            });
+            helper.runAfterDelay(110, () -> {
+                helper.assertTrue(empty.isRemoved(), "the empty web faded");
+                helper.succeed();
+            });
+        });
+
+        // Bosses and big mobs aren't held.
+        test("gadget_immune_bosses", 20, helper -> {
+            var ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, 2, 1, 2);
+            helper.assertFalse(com.betterpvp.gadget.Entangle.apply(ravager, null), "a ravager can't be entangled");
+            helper.assertFalse(com.betterpvp.gadget.Entangle.isEntangled(ravager), "and isn't");
+            helper.succeed();
+        });
+
+        // Thrown at someone: the ball entangles it. Throwing starts the shared recharge (not the darts').
+        tickingTest("web_ball_throw", 120, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            ItemStack balls = new ItemStack(com.betterpvp.registry.ModItems.WEB_BALL.get(), 2);
+            player.setItemInHand(InteractionHand.MAIN_HAND, balls);
+            helper.assertTrue(balls.use(level, player, InteractionHand.MAIN_HAND).consumesAction(), "thrown");
+            helper.assertTrue(player.getMainHandItem().getCount() == 1, "one fewer");
+            helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "the shared recharge started");
+            helper.assertFalse(player.getCooldowns().isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.FLINT_DART.get())),
+                    "the darts have their own");
+            // A ball flying at a pig, the thrower far away (a projectile only hits after leaving its owner).
+            player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 12.0, 3.5)));
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 4);
+            var ball = new com.betterpvp.gadget.ThrownGadget(level, player, new ItemStack(com.betterpvp.registry.ModItems.WEB_BALL.get()));
+            ball.setPos(pig.getX(), pig.getY(0.5), pig.getZ() - 2.5);
+            ball.shoot(0.0, 0.0, 1.0, 1.5F, 0.0F);
+            level.addFreshEntity(ball);
+            helper.succeedWhen(() -> helper.assertTrue(com.betterpvp.gadget.Entangle.isEntangled(pig), "the ball entangled the pig (ball removed=" + ball.isRemoved() + " at " + ball.position() + ", pig at " + pig.position() + " data=" + (pig.hasData(ModAttachments.ENTANGLED_UNTIL) ? pig.getData(ModAttachments.ENTANGLED_UNTIL) : -1) + " now=" + level.getGameTime() + ")"));
+        });
+
+        // The ink cloud blinds whoever is inside; it wears off ~1 s after leaving.
+        tickingTest("ink_cloud_blinds", 120, helper -> {
+            var level = helper.getLevel();
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 2);
+            var cloud = com.betterpvp.gadget.InkCloud.burst(level, pig.position().add(0.0, 0.5, 0.0));
+            helper.runAfterDelay(8, () -> {
+                helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "blind inside");
+                pig.teleportTo(pig.getX() + 8.0, pig.getY(), pig.getZ()); // out of the cloud (radius 3.5)
+                helper.assertFalse(cloud.contains(pig), "now outside");
+            });
+            helper.runAfterDelay(45, () -> {
+                helper.assertFalse(pig.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "the blindness wore off outside");
+                helper.succeed();
+            });
+        });
+
+        // A mob loses a target inside the cloud and can't take it again while it stays there.
+        tickingTest("ink_cloud_mobs_lose_target", 60, helper -> {
+            var level = helper.getLevel();
+            var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, 6, 1, 6);
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 2);
+            zombie.setTarget(pig);
+            helper.assertTrue(zombie.getTarget() == pig, "targets the pig before");
+            com.betterpvp.gadget.InkCloud.burst(level, pig.position().add(0.0, 0.5, 0.0));
+            helper.runAfterDelay(8, () -> {
+                helper.assertTrue(zombie.getTarget() == null, "lost the target in the ink");
+                zombie.setTarget(pig);
+                helper.assertTrue(zombie.getTarget() == null, "can't take it again while it's inside");
+                helper.succeed();
+            });
+        });
+
+        // With a dagger in hand, walking into the ink vanishes at once; without, nothing.
+        tickingTest("ink_cloud_dagger_stealth", 60, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer withDagger = holding(helper, com.betterpvp.registry.ModItems.IRON_DAGGER.get(), Items.AIR);
+            ServerPlayer without = holding(helper, Items.IRON_SWORD, Items.AIR);
+            withDagger.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 2.5)));
+            without.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1.0, 2.5)));
+            com.betterpvp.gadget.InkCloud.burst(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.0, 1.5, 2.5)));
+            helper.runAfterDelay(6, () -> {
+                helper.assertTrue(com.betterpvp.combat.Stealth.data(withDagger).is(com.betterpvp.combat.StealthData.Phase.ACTIVE),
+                        "with the dagger: vanished");
+                helper.assertFalse(com.betterpvp.combat.Stealth.data(without).is(com.betterpvp.combat.StealthData.Phase.ACTIVE),
+                        "with a sword: not");
+                helper.succeed();
+            });
+        });
+
+        // The glow ink reveals: Glowing, Stealth and Invisibility end, and the ink cloud there is gone.
+        test("glow_ink_reveals", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer hidden = holding(helper, com.betterpvp.registry.ModItems.IRON_DAGGER.get(), Items.AIR);
+            hidden.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 2.5)));
+            com.betterpvp.combat.Stealth.vanish(hidden, 200);
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 3, 1, 2);
+            pig.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY, 600));
+            var far = helper.spawnWithNoFreeWill(EntityTypes.PIG, 12, 1, 2);
+            var cloud = com.betterpvp.gadget.InkCloud.burst(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.5, 2.5)));
+            int revealed = com.betterpvp.gadget.GlowInkPouchItem.reveal(level, helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.0, 1.5, 2.5)));
+            helper.assertTrue(revealed >= 2, "revealed the two near it (" + revealed + ")");
+            helper.assertFalse(com.betterpvp.combat.Stealth.isHidden(hidden), "Stealth is over");
+            helper.assertTrue(hidden.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "the player glows");
+            helper.assertFalse(pig.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY), "the pig's Invisibility is gone");
+            helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "and it glows");
+            helper.assertFalse(far.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "the far pig doesn't");
+            helper.assertTrue(cloud.isRemoved(), "the ink cloud is gone");
+            helper.succeed();
+        });
+
+        // One effect throwable puts all of them on the shared recharge; the darts keep theirs.
+        test("gadget_shared_cooldown", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = helper.makeMockServerPlayerInLevel();
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            ItemStack pouch = new ItemStack(com.betterpvp.registry.ModItems.INK_POUCH.get());
+            player.setItemInHand(InteractionHand.MAIN_HAND, pouch);
+            helper.assertTrue(pouch.use(level, player, InteractionHand.MAIN_HAND).consumesAction(), "thrown");
+            var cooldowns = player.getCooldowns();
+            helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.INK_POUCH.get())), "the ink pouch");
+            helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.GLOW_INK_POUCH.get())), "the glow ink pouch");
+            helper.assertTrue(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.WEB_BALL.get())), "the web ball");
+            helper.assertFalse(cooldowns.isOnCooldown(new ItemStack(com.betterpvp.registry.ModItems.FLINT_DART.get())), "not the darts");
+            helper.succeed();
+        });
+
+        // Bosses and big mobs only take damage from the control gadgets.
+        test("gadget_immune_tag", 20, helper -> {
+            for (var type : java.util.List.of(EntityTypes.WARDEN, EntityTypes.WITHER, EntityTypes.ENDER_DRAGON, EntityTypes.ELDER_GUARDIAN, EntityTypes.RAVAGER)) {
+                helper.assertTrue(type.builtInRegistryHolder().is(com.betterpvp.registry.ModTags.GADGET_IMMUNE), type + " is immune");
+            }
+            var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 1, 1, 1);
+            helper.assertFalse(com.betterpvp.gadget.Gadgets.isImmune(pig), "a pig isn't");
+            helper.assertTrue(com.betterpvp.gadget.Gadgets.isEnabled(), "gadgets are on by default");
+            helper.succeed();
+        });
+
+        // The mod's own creative tab holds every item of the mod, the 8 compasses and the books of
+        // every enchantment at every level (so nothing new is left out of it).
+        test("creative_tab_has_everything", 20, helper -> {
+            var level = helper.getLevel();
+            var tab = com.betterpvp.registry.ModCreativeTab.MAIN.get();
+            tab.buildContents(new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(level.enabledFeatures(), true, level.registryAccess()));
+            var shown = tab.getDisplayItems();
+            for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+                Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+                if (id.getNamespace().equals(BetterPvP.MODID)) {
+                    helper.assertTrue(shown.stream().anyMatch(stack -> stack.is(item)), id + " is in the tab");
+                }
+            }
+            long compasses = shown.stream().filter(stack -> com.betterpvp.item.AltarCompassItem.kind(stack) != null).count();
+            helper.assertTrue(compasses == com.betterpvp.altar.AltarBlock.Kind.values().length, "one compass per altar (" + compasses + ")");
+            var enchantments = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements()
+                    .filter(e -> e.key().identifier().getNamespace().equals(BetterPvP.MODID)).toList();
+            int expectedBooks = enchantments.stream().mapToInt(e -> e.value().getMaxLevel() - e.value().getMinLevel() + 1).sum();
+            long books = shown.stream().filter(stack -> stack.is(Items.ENCHANTED_BOOK)).count();
+            helper.assertTrue(books == expectedBooks, "a book per level of each of the " + enchantments.size() + " enchantments ("
+                    + books + " of " + expectedBooks + ")");
+            helper.succeed();
+        });
 
         // One packet for a whole particle shape: it must come back from the wire exactly as sent.
         test("particle_burst_round_trip", 20, helper -> {

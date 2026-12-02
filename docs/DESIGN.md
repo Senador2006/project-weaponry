@@ -2,7 +2,7 @@
 
 > Mod para Minecraft (NeoForge 26.2) que deixa o PvP e o PvE mais dinâmicos com novas mecânicas de armas, movimentação, encantamentos, combos e finishers — **simples de entender, divertido de dominar**.
 
-**Status:** rascunho v0.7 (mod 1.0.0: primeira versão estável; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
+**Status:** rascunho v0.7 (mod 1.1.0: Bússola do Altar; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
 
 Convenções deste documento:
 - **Definido** = veio da ideia original ou foi decidido na revisão.
@@ -866,9 +866,15 @@ Todos têm legenda (subtítulos) em inglês e português.
   - Ao salvar um NBT novo com o bloco de estrutura, rode `python tools/structures/clean_structures.py`. O bloco de estrutura em modo SAVE ia junto no arquivo, o jigsaw o ignora, e sobrava um bloco solto do terreno num canto do altar. Um GameTest falha se algum NBT ainda tiver um.
 - **Modelos:** as 4 armas e a Coroa são geradas por scripts em `tools/textures/` (`grim_reaper.py`, `abyss_blade.py`, `blood_trident.py`, `earthbreaker.py`, `crown.py`; base comum em `forge.py`, o JSON abre no Blockbench), no mesmo espaço dos modelos antigos para não mexer nos `display`. Preview de qualquer modelo: `python tools/textures/model_preview.py <nome> -o preview.png`. O olho da Ceifadora: `client/ReaperEye` (propriedade de modelo `betterpvp:reaper_eye`, `range_dispatch` em `items/grim_reaper.json`), texturas pintadas por `grim_reaper.py`.
 - **Partículas próprias** (`client/particle/ModParticleProviders`, sprites de `tools/textures/particles.py`): `blood` (gotas que caem e espirram), `reaper_soul` (alma violeta, Corte Ceifador), `abyss_sweep` (corte preto e carmesim da Lâmina do Abismo), `amber_ember` (brasas âmbar do Terremoto).
+- **Bússola do Altar** *(1.1.0)*: o item `item/AltarCompassItem` guarda o tipo de altar no componente `betterpvp:altar_compass` e o alvo no `lodestone_tracker` vanilla (`tracked: false`), então a agulha é a da bússola vanilla. A borda colorida é uma camada a mais pintada pelo tint `betterpvp:altar_compass` (`client/AltarCompassTint`, cor em `AltarBlock.Kind.rgb`). Modelos e textura saem de `tools/textures/altar_compass.py`.
+  - Mira sozinha: o `inventoryTick` pede o alvo a cada 2 s, e o cache por região deixa isso de graça enquanto o jogador não muda de região. O uso (botão direito) faz o mesmo na hora e mostra a distância.
+  - Busca em `altar/AltarLocator`, nos mesmos anéis e com a mesma grade do `/locate` vanilla, mas sem o `checkStructurePresence` (ele espera o disco com `join()` e travava o servidor de 5 a 300 ms por lugar). Para cada anel, ela pede ao `chunkScanner()` os `structures.starts` salvos de todos os lugares de uma vez, de forma assíncrona. Quando cada resposta chega: salvo com o altar = achou; salvo sem o altar = não tem (chunks gerados antes do altar existir); nunca gerado = `findValidGenerationPoint` (bioma e chão, o mesmo que a geração decidiria).
+  - A CPU fica em até 2 ms por tick, somando todas as buscas; só a primeira busca do tick pode passar disso, por um teste, e essa vez gira entre as buscas. Buscas da mesma região se juntam numa só, e o cache guarda a resposta por 5 minutos por dimensão, altar e célula da grade.
+  - Medido no mundo de teste (8 altares a partir do spawn): mesmos alvos do vanilla (no do Dragão, um mais perto), ~2–5 ms por tick, picos raros de 20–56 ms. O vanilla travou de 146 a 538 ms em Real, Terra e Trovão.
+  - Sem receita: só vem de baús (`loot/AddAltarCompassModifier` + `loot_modifiers/altar_compass_<altar>.json`). O GameTest `altar_compass_not_craftable` verifica que nenhuma receita carregada produz a bússola.
 - **Formas de partícula num pacote só** (`util/ParticleBurst` + `network/ParticleBurstPayload`, desenhado por `client/particle/ParticleBurstClient`). Cada chamada de `sendParticles` é um pacote para cada jogador perto, então anéis, arcos, linhas e rastros (Terremoto, crescente da Ceifadora, onda sônica, corrente do Mace, rastro da Alabarda, arco da Lâmina, fio de sangue do Tridente) agora juntam todos os pontos num pacote. O Terremoto, por exemplo, passou de até ~120 pacotes por jogador para 1. Cada ponto é desenhado com as mesmas regras do pacote vanilla, então o visual não muda; quem joga sem o mod recebe os pacotes vanilla. Para um efeito novo desenhado ponto a ponto, use `ParticleBurst` em vez de `sendParticles` num loop.
 - **Animações** das armas de duas mãos numa camada própria abaixo da principal (`client/AbyssBladeClient`, que cuida da Lâmina e do Rompe-Terra), geradas por `tools/animations/abyss_blade.py` e `earthbreaker.py`.
-- **Testes:** 183 GameTests. O servidor de testes roda na pasta `run/gametest` (sem disputar logs e config com o cliente aberto, e sempre com a config padrão). O `whenEntitiesLoaded` espera os chunks com uma sequência do GameTest, não com `onEachTick`: um corpo de teste que agendava mais ticks de dentro de um `onEachTick` mexia no mapa que o GameTest estava percorrendo e às vezes derrubava o servidor.
+- **Testes:** 187 GameTests. O servidor de testes roda na pasta `run/gametest` (sem disputar logs e config com o cliente aberto, e sempre com a config padrão). O `whenEntitiesLoaded` espera os chunks com uma sequência do GameTest, não com `onEachTick`: um corpo de teste que agendava mais ticks de dentro de um `onEachTick` mexia no mapa que o GameTest estava percorrendo e às vezes derrubava o servidor.
 
 ### 10.14 Ordem sugerida de implementação
 
@@ -881,7 +887,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 7. ✅ Polimento de animações e câmeras (testado; tremor da câmera corrigido).
 8. ✅ Lança: combos Perfuração e Lunge e finisher testados (Lunge corrigido e com metade da fome no perk).
 9. ✅ Parry (com hitstop + impact frame), corda do Grappling Hook e sons próprios (testados).
-10. ✅ GameTests: 183 testes automáticos passando (30/11).
+10. ✅ GameTests: 187 testes automáticos passando (01/12).
 
 ---
 

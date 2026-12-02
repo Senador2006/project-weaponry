@@ -12,25 +12,17 @@ import com.betterpvp.item.GloveItem;
 import com.betterpvp.item.ScytheItem;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.component.Weapon;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** The mod's own items. */
 public final class ModItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(BetterPvP.MODID);
-
-    private static final ResourceKey<CreativeModeTab> COMBAT_TAB =
-            ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("combat"));
 
     /** Places a training dummy (v0.2.0). */
     public static final DeferredItem<TrainingDummyItem> TRAINING_DUMMY = ITEMS.registerItem("training_dummy",
@@ -122,6 +114,33 @@ public final class ModItems {
             com.betterpvp.item.CrownItem::new, com.betterpvp.item.CrownItem::properties);
 
     /** Altar de Sangue (v0.4.0): only from its structure or creative. */
+    /** Dardo de Sílex (Battle Gadgets, v1.1.0): thrown by hand, bleeding from behind. */
+    public static final DeferredItem<com.betterpvp.gadget.FlintDartItem> FLINT_DART = ITEMS.registerItem("flint_dart",
+            com.betterpvp.gadget.FlintDartItem::new, properties -> properties.stacksTo(16));
+
+    /** Novelo de Teia (Battle Gadgets, v1.1.0): Entangles who it hits, or leaves a web on the ground. */
+    public static final DeferredItem<com.betterpvp.gadget.WebBallItem> WEB_BALL = ITEMS.registerItem("web_ball",
+            com.betterpvp.gadget.WebBallItem::new, properties -> properties.stacksTo(16));
+
+    /** Bolsa de Tinta (Battle Gadgets, v1.1.0): an ink cloud that blinds and hides. */
+    public static final DeferredItem<com.betterpvp.gadget.InkPouchItem> INK_POUCH = ITEMS.registerItem("ink_pouch",
+            com.betterpvp.gadget.InkPouchItem::new, properties -> properties.stacksTo(16));
+
+    /** Bolsa de Tinta Brilhante (Battle Gadgets, v1.1.0): reveals (Glowing, ends Stealth) and clears ink. */
+    public static final DeferredItem<com.betterpvp.gadget.GlowInkPouchItem> GLOW_INK_POUCH = ITEMS.registerItem("glow_ink_pouch",
+            com.betterpvp.gadget.GlowInkPouchItem::new, properties -> properties.stacksTo(16));
+
+    static {
+        // the effect throwables share one recharge
+        com.betterpvp.gadget.Gadgets.sharesCooldown(WEB_BALL);
+        com.betterpvp.gadget.Gadgets.sharesCooldown(INK_POUCH);
+        com.betterpvp.gadget.Gadgets.sharesCooldown(GLOW_INK_POUCH);
+    }
+
+    /** Bússola do Altar: not craftable, only in vanilla structure chests (one per altar kind, a data component). */
+    public static final DeferredItem<com.betterpvp.item.AltarCompassItem> ALTAR_COMPASS = ITEMS.registerItem("altar_compass",
+            com.betterpvp.item.AltarCompassItem::new, properties -> properties.stacksTo(1).rarity(Rarity.RARE));
+
     public static final DeferredItem<net.minecraft.world.item.BlockItem> BLOOD_ALTAR = altar("blood_altar", ModBlocks.BLOOD_ALTAR);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> REAPER_ALTAR = altar("reaper_altar", ModBlocks.REAPER_ALTAR);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ABYSS_ALTAR = altar("abyss_altar", ModBlocks.ABYSS_ALTAR);
@@ -153,39 +172,20 @@ public final class ModItems {
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
-        modBus.addListener(ModItems::addToCreativeTabs);
     }
 
-    private static void addToCreativeTabs(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey().equals(COMBAT_TAB)) {
-            for (DeferredItem<DaggerItem> dagger : DAGGERS) {
-                event.accept(dagger.get());
-            }
-            for (DeferredItem<ScytheItem> scythe : SCYTHES) {
-                event.accept(scythe.get());
-            }
-            for (DeferredItem<GloveItem> glove : GLOVES) {
-                event.accept(glove.get());
-            }
-            event.accept(GRIM_REAPER.get());
-            event.accept(BLOOD_TRIDENT.get());
-            event.accept(ABYSS_BLADE.get());
-            event.accept(EARTHBREAKER.get());
-            event.accept(THUNDER_HAMMER.get());
-            event.accept(SONIC_CROSSBOW.get());
-            event.accept(DRAGON_HALBERD.get());
-            event.accept(CROWN.get());
-            event.accept(BLOOD_ALTAR.get());
-            event.accept(REAPER_ALTAR.get());
-            event.accept(ABYSS_ALTAR.get());
-            event.accept(ROYAL_ALTAR.get());
-            event.accept(EARTH_ALTAR.get());
-            event.accept(THUNDER_ALTAR.get());
-            event.accept(ECHO_ALTAR.get());
-            event.accept(DRAGON_ALTAR.get());
-            event.accept(BANDAGE.get());
-            event.accept(TRAINING_DUMMY.get());
-        }
+    /** The altar block item of {@code kind}. */
+    public static net.minecraft.world.item.Item altarItem(com.betterpvp.altar.AltarBlock.Kind kind) {
+        return switch (kind) {
+            case BLOOD -> BLOOD_ALTAR.get();
+            case REAPER -> REAPER_ALTAR.get();
+            case ABYSS -> ABYSS_ALTAR.get();
+            case ROYAL -> ROYAL_ALTAR.get();
+            case EARTH -> EARTH_ALTAR.get();
+            case THUNDER -> THUNDER_ALTAR.get();
+            case ECHO -> ECHO_ALTAR.get();
+            case DRAGON -> DRAGON_ALTAR.get();
+        };
     }
 
     private ModItems() {}

@@ -29,6 +29,44 @@ Regras:
 
 ---
 
+## [1.1.0] — Battle Gadgets (em andamento)
+
+Itens de combate de apoio feitos com materiais vanilla. Plano completo: [v1.1.0_Battle_Gadgets.md](docs/atualizacoes/v1.1.0_Battle_Gadgets.md). Falta: Estilhaços de Espeleotema e Revestimentos de Lâmina.
+
+### Adicionado
+- **Dardos de Sílex:** 2 sílex + graveto + pena = 4. Arremessados com o botão direito, sem arco: rápidos, ~2 de dano e uma recarga curta própria. Acertando **pelas costas**, o alvo sangra. Cravam e são pegos de volta como flechas. Não contam para combos nem abrem finisher.
+- **Novelo de Teia:** 4 linhas em volta de uma bola de slime = 2. Arremessado como bola de neve. Quem é acertado fica **Enredado** por 2 s: 70% mais lento, sem pular, sem Dash, Double Jump nem Slide. Um golpe recebido solta na hora (o Sangramento não). Acertando o chão, deixa uma teia por 5 s que prende o primeiro que pisar nela; atacar a teia a rasga. Nunca coloca um bloco de teia. Chefes não são presos.
+- **Bolsa de Tinta:** papel + linha + bolsa de tinta = 2. Estoura numa nuvem de tinta de lula (raio 3,5, 6 s; 50% maior debaixo d'água). Dentro dela todos ficam cegos, e os mobs perdem quem está lá dentro e não conseguem mirar de novo enquanto ele estiver lá. Com a **adaga** na mão, entrar na nuvem dá Furtividade na hora. Uma carga de vento sopra a nuvem embora.
+- **Bolsa de Tinta Brilhante:** papel + linha + bolsa de tinta brilhante = 2. A resposta à tinta e à adaga: estoura num clarão que dá Brilho por 8 s em raio de 4 blocos, acaba com a Furtividade e a Invisibilidade e apaga as nuvens de tinta.
+- **Recarga compartilhada** dos arremessáveis de efeito (1,5 s: as duas Bolsas e o Novelo; depois os Estilhaços). Os Dardos têm a sua.
+- **Aba própria no criativo:** "Project Weaponry", depois das abas vanilla, com o ícone da Ceifadora. Tem tudo o que o mod adiciona, em grupos: adagas, foices e luvas (de madeira a netherite), as armas especiais e a Coroa, cada altar com a sua bússola, os gadgets, a bandagem e o boneco de treino, e os livros encantados de todos os encantamentos do mod em todos os níveis. Os itens do mod saíram da aba Combate vanilla (continuam na busca). Um GameTest garante que todo item novo apareça na aba.
+- **Config `gadgets`:** liga/desliga dos gadgets, a recarga compartilhada dos arremessáveis de efeito e os números dos Dardos. Chefes e mobs grandes (`#betterpvp:gadget_immune`) não são presos nem cegados pelos gadgets de controle.
+- **Bússola do Altar:** cada altar tem a sua (8 variantes, com a borda na cor do altar). No inventário ela **mira sozinha** no altar daquele tipo mais próximo e mira de novo quando você viaja para outra região. Clicar com o botão direito força a busca na hora e mostra a distância. A dica da bússola diz onde o altar costuma ficar. Fora da dimensão do altar, a agulha gira sem parar.
+- **Não tem receita:** a bússola só aparece em baús de estruturas vanilla, com 20% de chance por baú (`altarCompassChance` na config):
+
+| Bússola | Onde achar |
+|---|---|
+| Altar de Sangue | Naufrágio (baú do tesouro), ruína oceânica grande, tesouro enterrado |
+| Altar do Ceifador | Cidade Antiga, biblioteca da Fortaleza |
+| Altar do Abismo | Fortaleza do Nether, Bastião, portal em ruínas |
+| Altar Real | Templo do deserto, templo da selva |
+| Altar da Terra | Mina abandonada, masmorra |
+| Altar do Trovão | Posto de saqueadores, mansão da floresta |
+| Altar do Eco | Câmaras de Teste (corredor e suprimentos) |
+| Altar do Dragão | Cidade do End, corredor da Fortaleza |
+
+### Desempenho
+- A busca **não trava o servidor**. O `/locate` vanilla faz tudo de uma vez: para cada lugar possível ele **espera** o disco e gera os chunks candidatos. No mundo de teste isso travou o servidor de 146 a 538 ms por busca. A bússola percorre os mesmos anéis em volta do jogador em duas etapas:
+  - **Disco, sem esperar:** pede de uma vez, para o anel inteiro, o que foi salvo em cada lugar e só olha as respostas quando elas chegam.
+  - **CPU, no máximo 2 ms por tick** somando todas as buscas: chunks nunca gerados passam pelo mesmo teste da estrutura, sem gerar nada.
+- Medido: ~2–5 ms por tick enquanto busca, com picos raros de 20–56 ms (um único teste de estrutura). O altar encontrado é o mesmo do `/locate` vanilla, ou um mais perto: o vanilla para no primeiro altar que vê no anel, a bússola escolhe o mais próximo. O resultado fica guardado por 5 minutos por região, então buscar de novo ali (ou outro jogador) não custa nada. Alcance: `altarCompassRadius` (12 anéis; cada anel fica 32–48 chunks além do anterior).
+
+### Corrigido
+- Primeira versão de teste da bússola: ela só procurava ao ser usada, então no inventário a agulha girava como a bússola vanilla no Nether.
+- O GameTest `reaper_uppercut_bleeds` falhava às vezes: ele contava os Cortes Ceifadores de **todos** os testes que rodavam junto. Agora conta só os do próprio jogador (`GrimReaper.flying(player)`).
+
+---
+
 ## [1.0.1] — 2026-11-30
 
 ### Alterado
