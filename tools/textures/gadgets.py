@@ -10,6 +10,10 @@ gadgets sit next to the vanilla items without looking out of place.
   *_coating                   an ointment jar with the coating's paste (4 palettes)
   dripstone_shards            three broken dripstone tips (the field on the ground is drawn with the
                               vanilla pointed_dripstone item, not with this)
+  honey_flask                 a round flask of honey, corked, with a band of gunpowder paper at the neck
+                              (the puddle on the ground is drawn with the vanilla honey block)
+  whetstone                   a sandstone bar with a flint streak, lying across
+  combat_bag                  a leather pouch with an iron buckle and a drawstring
 
 Writes into src/main/resources/assets/betterpvp/ (textures/item, textures/entity/projectiles,
 models/item, items). Run from the repository root: python tools/textures/gadgets.py
@@ -197,6 +201,73 @@ COATINGS = {
 }
 
 
+# Frasco de Mel: a round glass flask (the honey bottle's honey colours), a cork, and a band of
+# gunpowder-grey paper tied at the neck (it breaks like a splash potion).
+HONEY_FLASK = [
+    '................',
+    '.......cc.......',
+    '......occo......',
+    '......oggo......',
+    '......ogGo......',
+    '.....osssso.....',
+    '....ogghhggo....',
+    '...oghHHhhhgo...',
+    '..oghHhhhhhdgo..',
+    '..ohHhhhhhhhdo..',
+    '..ohhhhhhhhddo..',
+    '..ohdhhhhhhddo..',
+    '...ohddhhddddo..',
+    '....ogddddddo...',
+    '.....oooooooo...',
+    '................',
+]
+HONEY = {'o': 0x2A2A35, 'g': 0xB7D6E0, 'G': 0xFFFFFF, 'c': 0x8B5A2B, 's': 0x5A5A5A,
+         'h': 0xF2B12B, 'H': 0xFFE07A, 'd': 0xC7781B}
+
+# Pedra de Amolar: a sandstone bar (vanilla sandstone palette) lying across, a flint streak on it.
+WHETSTONE = [
+    '................',
+    '................',
+    '................',
+    '................',
+    '.........ooooo..',
+    '.......ooSSSSSo.',
+    '.....ooSSsssssdo',
+    '...ooSSssFFsssdo',
+    '.ooSSssFFffssddo',
+    'oSSssFFffsssddo.',
+    'osssffsssssddo..',
+    'osssssssdddo....',
+    'oddddddddoo.....',
+    '.ooooooooo......',
+    '................',
+    '................',
+]
+SANDSTONE = {'o': 0x4A3F2A, 'S': 0xE3DBB0, 's': 0xD1C48F, 'd': 0xA8975E, 'f': 0x3D3C3C, 'F': 0x7F7F7F}
+
+# Bolsa de Combate: a leather pouch (vanilla leather browns) closed with a flap and an iron buckle,
+# a drawstring on top.
+COMBAT_BAG = [
+    '................',
+    '.....t....t.....',
+    '......t..t......',
+    '....oooooooo....',
+    '...oLllllllLo...',
+    '..oDLLLLLLLLDo..',
+    '..oLllllllllLo..',
+    '..oDLLLiiLLLDo..',
+    '..oDLLiIIiLLDo..',
+    '..oLlLLiiLLlLo..',
+    '..oLllllllllLo..',
+    '..oDLllllllLDo..',
+    '..oDDLLLLLLDDo..',
+    '...oDDDDDDDDo...',
+    '....oooooooo....',
+    '................',
+]
+LEATHER = {'o': 0x3A1E0E, 'L': 0xA0522D, 'l': 0xC0703F, 'D': 0x6B3418, 'i': 0xD8D8D8, 'I': 0x8A8A8A, 't': 0xE8E8E8}
+
+
 def save(image, *path):
     full = os.path.join(ASSETS, *path)
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -230,7 +301,13 @@ def main():
     for name, paste in COATINGS.items():
         save(draw(JAR, {**JAR_BASE, **paste}), 'textures', 'item', name + '.png')
         item_model(name)
-    print('gadgets: flint_dart, web_ball, ink_pouch, glow_ink_pouch, dripstone_shards, 4 coatings')
+    save(draw(HONEY_FLASK, HONEY), 'textures', 'item', 'honey_flask.png')
+    item_model('honey_flask')
+    save(draw(WHETSTONE, SANDSTONE), 'textures', 'item', 'whetstone.png')
+    item_model('whetstone')
+    save(draw(COMBAT_BAG, LEATHER), 'textures', 'item', 'combat_bag.png')
+    item_model('combat_bag')
+    print('gadgets: flint_dart, web_ball, ink_pouch, glow_ink_pouch, dripstone_shards, 4 coatings, honey_flask, whetstone, combat_bag')
 
 
 if __name__ == '__main__':

@@ -134,6 +134,19 @@ public final class ModItems {
     public static final DeferredItem<com.betterpvp.gadget.DripstoneShardsItem> DRIPSTONE_SHARDS = ITEMS.registerItem("dripstone_shards",
             com.betterpvp.gadget.DripstoneShardsItem::new, properties -> properties.stacksTo(16));
 
+    /** Frasco de Mel (Battle Gadgets, v1.1.0): a honey puddle that holds whoever is in it (Grudado). */
+    public static final DeferredItem<com.betterpvp.gadget.HoneyFlaskItem> HONEY_FLASK = ITEMS.registerItem("honey_flask",
+            com.betterpvp.gadget.HoneyFlaskItem::new, properties -> properties.stacksTo(16));
+
+    /** Pedra de Amolar (Battle Gadgets, v1.1.0): sharpens a weapon for a few hits; wears like a tool. */
+    public static final DeferredItem<com.betterpvp.gadget.WhetstoneItem> WHETSTONE = ITEMS.registerItem("whetstone",
+            com.betterpvp.gadget.WhetstoneItem::new, properties -> properties.durability(com.betterpvp.gadget.WhetstoneItem.USES));
+
+    /** Bolsa de Combate (Battle Gadgets, v1.1.0): three stacks of throwable gadgets, thrown with a key. */
+    public static final DeferredItem<com.betterpvp.gadget.CombatBagItem> COMBAT_BAG = ITEMS.registerItem("combat_bag",
+            com.betterpvp.gadget.CombatBagItem::new, properties -> properties.stacksTo(1)
+                    .component(ModDataComponents.COMBAT_BAG.get(), com.betterpvp.gadget.CombatBag.EMPTY));
+
     // ------------------------------------------------------------------ Revestimentos de Lâmina (v1.1.0)
     public static final DeferredItem<com.betterpvp.gadget.BladeCoatingItem> INCENDIARY_COATING = coating("incendiary_coating", com.betterpvp.gadget.BladeCoating.Kind.INCENDIARY);
     public static final DeferredItem<com.betterpvp.gadget.BladeCoatingItem> VENOMOUS_COATING = coating("venomous_coating", com.betterpvp.gadget.BladeCoating.Kind.VENOMOUS);
@@ -153,6 +166,7 @@ public final class ModItems {
         com.betterpvp.gadget.Gadgets.sharesCooldown(WEB_BALL);
         com.betterpvp.gadget.Gadgets.sharesCooldown(INK_POUCH);
         com.betterpvp.gadget.Gadgets.sharesCooldown(GLOW_INK_POUCH);
+        com.betterpvp.gadget.Gadgets.sharesCooldown(HONEY_FLASK);
     }
 
     /** Bússola do Altar: not craftable, only in vanilla structure chests (one per altar kind, a data component). */

@@ -65,8 +65,13 @@ public final class Stun {
             return;
         }
         long now = living.level().getGameTime();
+        if (living.getData(ModAttachments.STUNNED_UNTIL) == 0L) {
+            living.removeData(ModAttachments.STUNNED_UNTIL); // ended last tick; the client already has the 0
+            return;
+        }
         if (now >= living.getData(ModAttachments.STUNNED_UNTIL) || !living.isAlive()) {
-            living.removeData(ModAttachments.STUNNED_UNTIL);
+            // 0 first (synced, so the player's client frees the Dash at once); removed on the next tick
+            living.setData(ModAttachments.STUNNED_UNTIL, 0L);
             AttributeInstance jump = living.getAttribute(Attributes.JUMP_STRENGTH);
             if (jump != null) {
                 jump.removeModifier(NO_JUMP);

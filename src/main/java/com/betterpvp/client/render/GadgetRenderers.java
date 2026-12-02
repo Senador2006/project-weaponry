@@ -32,6 +32,7 @@ public final class GadgetRenderers {
         // the ink cloud is only its particles (sent by the server)
         event.registerEntityRenderer(ModEntities.INK_CLOUD.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
         event.registerEntityRenderer(ModEntities.SHARD_FIELD.get(), ShardFieldRenderer::new);
+        event.registerEntityRenderer(ModEntities.HONEY_PUDDLE.get(), HoneyPuddleRenderer::new);
     }
 
     /** The web on the ground: the vanilla cobweb sprite lying flat, a block wide, turned at random. */
@@ -112,6 +113,47 @@ public final class GadgetRenderers {
                 poseStack.mulPose(Axis.XP.rotationDegrees(70.0F + random.nextFloat() * 15.0F)); // lying, tip slightly up
                 float scale = 0.7F + random.nextFloat() * 0.35F;
                 poseStack.scale(scale, scale, scale);
+                state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+                poseStack.popPose();
+            }
+            super.submit(state, poseStack, collector, camera);
+        }
+    }
+
+    /**
+     * The honey puddle: a honey block squashed flat over the 3 × 3, just above the ground, with the
+     * corners a little rounded off by three overlapping layers turned against each other.
+     */
+    static final class HoneyPuddleRenderer extends EntityRenderer<com.betterpvp.gadget.HoneyPuddle, ThrownItemRenderState> {
+        private final ItemModelResolver itemModelResolver;
+        private float yaw;
+
+        HoneyPuddleRenderer(EntityRendererProvider.Context context) {
+            super(context);
+            this.itemModelResolver = context.getItemModelResolver();
+        }
+
+        @Override
+        public ThrownItemRenderState createRenderState() {
+            return new ThrownItemRenderState();
+        }
+
+        @Override
+        public void extractRenderState(com.betterpvp.gadget.HoneyPuddle entity, ThrownItemRenderState state, float partialTicks) {
+            super.extractRenderState(entity, state, partialTicks);
+            this.itemModelResolver.updateForNonLiving(state.item, entity.getItem(), ItemDisplayContext.NONE, entity);
+            this.yaw = entity.getYRot();
+        }
+
+        @Override
+        public void submit(ThrownItemRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+            float[][] layers = {{0.0F, 2.6F}, {30.0F, 2.9F}, {60.0F, 2.4F}};
+            for (int i = 0; i < layers.length; i++) {
+                poseStack.pushPose();
+                // the item model is centered on the origin: lift it by half its (squashed) height
+                poseStack.translate(0.0F, 0.035F + i * 0.004F, 0.0F);
+                poseStack.mulPose(Axis.YP.rotationDegrees(yaw + layers[i][0]));
+                poseStack.scale(layers[i][1], 0.05F, layers[i][1]);
                 state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 poseStack.popPose();
             }

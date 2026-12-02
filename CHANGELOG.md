@@ -45,6 +45,12 @@ Itens de combate de apoio feitos com materiais vanilla. Plano e testes: [v1.1.0_
   - **Gélido** (bola de neve + gelo compactado): Lentidão II por 2 s e a tela de gelo, sem o dano do congelamento.
   - **Serrilhado** (cacto + sílex): Sangramento.
   - Um por arma (outro troca o atual). Não soma com o encantamento parecido (o fogo mais longo fica). A dica da arma mostra quantos golpes faltam. As armas dos altares não aceitam revestimento.
+- **Frasco de Mel:** garrafa de mel + pólvora = 1. Estoura numa poça de mel de 3 × 3 blocos que fica 8 s no chão. Quem está nela fica **Grudado**: 60% mais lento, com metade do pulo, sem correr e sem Dash, Double Jump nem Slide, até sair da poça. Diferente da teia, um golpe **não** solta: o jeito é sair andando. Não dá dano. No máximo 2 poças por jogador; a água leva a poça embora. Chefes não grudam.
+- **Pedra de Amolar:** arenito + sílex = 1. Com a pedra numa mão e uma arma corpo a corpo na outra, o botão direito afia a arma: **+1,5 de dano** nos próximos **10 golpes**. A pedra não é gasta de uma vez: tem 16 usos, como uma ferramenta. Afiar de novo recomeça a contagem. Soma com um Revestimento (são coisas separadas). A dica da arma mostra quantos golpes faltam. As armas dos altares não podem ser afiadas.
+- **Bolsa de Combate:** 3 couros, linha e um lingote de ferro. Guarda **3 pilhas** de gadgets arremessáveis (Dardos, Novelo, as duas Bolsas de Tinta, Estilhaços e Frasco de Mel) num espaço só. Enche como a trouxa vanilla (clique com o gadget em cima dela; botão direito tira o último). Com a bolsa na barra ou na outra mão:
+  - **`Z`** arremessa o gadget escolhido **sem tirar a arma da mão** (a mesma recarga e o mesmo arremesso do botão direito);
+  - **`H`** escolhe o próximo gadget.
+  - Um painel à direita da barra mostra os gadgets da bolsa, o escolhido em destaque, a quantidade e a recarga. As teclas ficam em Opções → Controles → Project Weaponry.
 - **Gadgets nos baús** (15% por baú, `gadgets.lootChance`):
 
 | Gadget | Baús |
@@ -53,8 +59,10 @@ Itens de combate de apoio feitos com materiais vanilla. Plano e testes: [v1.1.0_
 | Bolsa de Tinta (1 a 2) | Naufrágio (suprimentos), ruína oceânica pequena |
 | Novelo de Teia (1 a 2) | Mina abandonada |
 | Um Revestimento de Lâmina, sorteado | Bastião, Cidade Antiga |
+| Pedra de Amolar (1) | Armeiro e ferramenteiro das aldeias |
+| Frasco de Mel (1 a 2) | Casas das aldeias de planície e de savana |
 
-- **Recarga compartilhada** dos arremessáveis de efeito (1,5 s: as duas Bolsas, o Novelo e os Estilhaços). Os Dardos têm a sua.
+- **Recarga compartilhada** dos arremessáveis de efeito (1,5 s: as duas Bolsas, o Novelo, os Estilhaços e o Frasco de Mel). Os Dardos têm a sua.
 - **Aba própria no criativo:** "Project Weaponry", depois das abas vanilla, com o ícone da Ceifadora. Tem tudo o que o mod adiciona, em grupos: adagas, foices e luvas (de madeira a netherite), as armas especiais e a Coroa, cada altar com a sua bússola, os gadgets, a bandagem e o boneco de treino, e os livros encantados de todos os encantamentos do mod em todos os níveis. Os itens do mod saíram da aba Combate vanilla (continuam na busca). Um GameTest garante que todo item novo apareça na aba.
 - **Config `gadgets`:** liga/desliga dos gadgets, a recarga compartilhada, a chance nos baús e os números de cada gadget (raios, tempos, dano, golpes). Chefes e mobs grandes (`#betterpvp:gadget_immune`) não são presos nem cegados pelos gadgets de controle.
 - **Bússola do Altar:** cada altar tem a sua (8 variantes, com a borda na cor do altar). No inventário ela **mira sozinha** no altar daquele tipo mais próximo e mira de novo quando você viaja para outra região. Clicar com o botão direito força a busca na hora e mostra a distância. A dica da bússola diz onde o altar costuma ficar. Fora da dimensão do altar, a agulha gira sem parar.
@@ -77,9 +85,19 @@ Itens de combate de apoio feitos com materiais vanilla. Plano e testes: [v1.1.0_
   - **CPU, no máximo 2 ms por tick** somando todas as buscas: chunks nunca gerados passam pelo mesmo teste da estrutura, sem gerar nada.
 - Medido: ~2–5 ms por tick enquanto busca, com picos raros de 20–56 ms (um único teste de estrutura). O altar encontrado é o mesmo do `/locate` vanilla, ou um mais perto: o vanilla para no primeiro altar que vê no anel, a bússola escolhe o mais próximo. O resultado fica guardado por 5 minutos por região, então buscar de novo ali (ou outro jogador) não custa nada. Alcance: `altarCompassRadius` (12 anéis; cada anel fica 32–48 chunks além do anterior).
 
+### Alterado
+- **Atordoado agora bloqueia Dash, Double Jump e Slide**, como o Enredado e o Grudado. Antes ele só tirava o pulo e o escudo, e dava para sair do Quebra-Guarda ou do Abalo com um Dash. Dá para voltar ao jeito antigo com `movement.stunBlocksMovement = false`.
+- Os GameTests saíram de um arquivo só (3.762 linhas) para um por assunto em `gametest/` (`CoreGameTests`, `SwapGameTests`, `DaggerGameTests`, `ScytheGloveGameTests`, `SpecialWeaponGameTests`, `AltarGameTests`, `GadgetGameTests`), com o que eles dividem em `GameTestSupport`.
+
 ### Corrigido
+- **Altares do Ceifador e do Eco selados na rocha:** os dois nascem no subsolo e às vezes nenhuma caverna encostava neles. Agora, logo depois de gerar o altar, o mundo cava um túnel de 2 × 3 da câmara até a caverna mais perto (até 20 blocos). Vale para mundos e chunks novos; altares já gerados não mudam.
+- O código não usa mais APIs do NeoForge marcadas para remoção: o jogador falso dos GameTests (`makeMockServerPlayerInLevel`, 36 usos), o acesso aos registros na recarga dos rituais e da tabela da Ceifadora (agora pelo contexto da recarga, que também enxerga as tags novas) e a posição da tela do inventário no BackSlot.
+- O GameTest `thunder_hammer_no_target` falhava às vezes: os jogadores falsos de todos os testes ficam no mesmo ponto do mundo, e o martelo mirava um deles. Agora o jogador fica na área do próprio teste.
 - Primeira versão de teste da bússola: ela só procurava ao ser usada, então no inventário a agulha girava como a bússola vanilla no Nether.
 - O GameTest `reaper_uppercut_bleeds` falhava às vezes: ele contava os Cortes Ceifadores de **todos** os testes que rodavam junto. Agora conta só os do próprio jogador (`GrimReaper.flying(player)`).
+
+### Rede
+- `PROTOCOL_VERSION` 8 → 9 (ações novas da Bolsa de Combate, componentes e estados sincronizados novos). Clientes e servidores 1.0.x não conectam com a 1.1.0.
 
 ---
 
@@ -116,8 +134,8 @@ Primeira versão estável. Junta tudo das versões 0.x e passa a seguir o esquem
 
 ### Pendências conhecidas
 - Ainda falta o teste manual no jogo das versões 0.2.0, 0.3.0 e 0.4.0, e a revisão de balanceamento da 0.3.0 (ver `docs/atualizacoes/`).
-- Os altares do Ceifador e do Eco podem nascer selados dentro da rocha.
-- Vários GameTests usam `makeMockServerPlayerInLevel`, que o NeoForge marcou para remoção.
+- ~~Os altares do Ceifador e do Eco podem nascer selados dentro da rocha.~~ Corrigido na 1.1.0.
+- ~~Vários GameTests usam `makeMockServerPlayerInLevel`, que o NeoForge marcou para remoção.~~ Corrigido na 1.1.0.
 
 ---
 

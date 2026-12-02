@@ -64,7 +64,19 @@ public final class ServerCombat {
     // ------------------------------------------------------------------ packets
 
     public static void handleAction(CombatActionPayload payload, IPayloadContext context) {
-        if (!(context.player() instanceof ServerPlayer player) || !WeaponRules.isEnabled()) {
+        if (!(context.player() instanceof ServerPlayer player)) {
+            return;
+        }
+        // the Bolsa de Combate is a gadget: the gadgets' own switch, not the weapons'
+        if (payload.action() == CombatActionPayload.Action.BAG_THROW) {
+            com.betterpvp.gadget.CombatBagItem.throwSelected(player);
+            return;
+        }
+        if (payload.action() == CombatActionPayload.Action.BAG_CYCLE) {
+            com.betterpvp.gadget.CombatBagItem.cycle(player);
+            return;
+        }
+        if (!WeaponRules.isEnabled()) {
             return;
         }
         CombatState state = player.getData(ModAttachments.COMBAT);
@@ -87,6 +99,8 @@ public final class ServerCombat {
             case UPPERCUT -> Uppercut.perform(player, GRACE_TICKS);
             case HEAVY_PUNCH -> HeavyPunch.perform(player, GRACE_TICKS);
             case THUNDER_STRIKE -> ThunderHammer.strike(player);
+            case BAG_THROW, BAG_CYCLE -> {
+            }
         }
     }
 

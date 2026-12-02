@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:sandstone",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "betterpvp:whetstone",
+    "count": 1
+  }
+}

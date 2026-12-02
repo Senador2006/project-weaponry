@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "minecraft:deep_dark",
+    "minecraft:dripstone_caves"
+  ],
+  "features": "betterpvp:altar_tunnel",
+  "step": "underground_decoration"
+}

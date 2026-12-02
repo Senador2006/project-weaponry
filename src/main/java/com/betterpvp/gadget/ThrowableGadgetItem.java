@@ -24,7 +24,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * speed and arc) as a {@link ThrownGadget}, and puts all the effect throwables on the shared
  * recharge ({@link Gadgets#startSharedCooldown}). Subclasses say what the impact does.
  */
-public abstract class ThrowableGadgetItem extends Item {
+public abstract class ThrowableGadgetItem extends Item implements BagGadget {
     /** The snowball's throw. */
     private static final float POWER = 1.5F;
     private static final float INACCURACY = 1.0F;
@@ -52,17 +52,24 @@ public abstract class ThrowableGadgetItem extends Item {
         if (Gadgets.refuseIfDisabled(player)) {
             return InteractionResult.FAIL;
         }
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS,
-                0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
         if (level instanceof ServerLevel serverLevel) {
-            ThrownGadget thrown = new ThrownGadget(serverLevel, player, stack.copyWithCount(1));
-            thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, throwPower(), INACCURACY);
-            serverLevel.addFreshEntity(thrown);
+            throwFrom(serverLevel, player, stack);
+        } else {
+            Gadgets.startSharedCooldown(player); // the client shows the darkened icons at once
         }
-        Gadgets.startSharedCooldown(player);
-        player.awardStat(Stats.ITEM_USED.get(this));
         stack.consume(1, player);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void throwFrom(ServerLevel level, Player player, ItemStack stack) {
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS,
+                0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
+        ThrownGadget thrown = new ThrownGadget(level, player, stack.copyWithCount(1));
+        thrown.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, throwPower(), INACCURACY);
+        level.addFreshEntity(thrown);
+        Gadgets.startSharedCooldown(player);
+        player.awardStat(Stats.ITEM_USED.get(this));
     }
 
     @Override

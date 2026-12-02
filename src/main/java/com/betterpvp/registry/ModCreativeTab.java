@@ -49,7 +49,7 @@ public final class ModCreativeTab {
                 }
                 // Battle Gadgets
                 for (DeferredItem<?> item : List.of(ModItems.FLINT_DART, ModItems.WEB_BALL, ModItems.INK_POUCH, ModItems.GLOW_INK_POUCH,
-                        ModItems.DRIPSTONE_SHARDS)) {
+                        ModItems.DRIPSTONE_SHARDS, ModItems.HONEY_FLASK, ModItems.COMBAT_BAG, ModItems.WHETSTONE)) {
                     output.accept(item.get());
                 }
                 ModItems.COATINGS.forEach(item -> output.accept(item.get()));

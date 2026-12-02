@@ -44,7 +44,7 @@ public final class BackSlotClient {
     static void onScreenBackground(ScreenEvent.Render.Background event) {
         if (event.getScreen() instanceof InventoryScreen screen) {
             event.getGuiGraphics().blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME,
-                    screen.getGuiLeft() + BackSlotMenuSlot.X - 1, screen.getGuiTop() + BackSlotMenuSlot.Y - 1, 18, 18);
+                    screen.getLeftPos() + BackSlotMenuSlot.X - 1, screen.getTopPos() + BackSlotMenuSlot.Y - 1, 18, 18);
         }
     }
 

@@ -38,6 +38,7 @@ public class BetterPvP {
         com.betterpvp.registry.ModParticles.register(modEventBus);
         com.betterpvp.registry.ModEnchantmentEffects.register(modEventBus);
         ModLootModifiers.register(modEventBus);
+        com.betterpvp.registry.ModFeatures.register(modEventBus);
         ModSounds.register(modEventBus);
         com.betterpvp.gametest.BetterPvPGameTests.register(modEventBus);
 

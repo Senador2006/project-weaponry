@@ -1,0 +1,23 @@
+{
+  "type": "betterpvp:add_gadget",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_plains_house"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "minecraft:chests/village/village_savanna_house"
+        }
+      ]
+    }
+  ],
+  "items": [
+    "betterpvp:honey_flask"
+  ],
+  "min": 1,
+  "max": 2
+}

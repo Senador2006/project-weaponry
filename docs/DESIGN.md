@@ -49,6 +49,8 @@ Convenções deste documento:
 | Slide | `Shift` enquanto corre | No chão, correndo | *Proposta* |
 | Mergulho do Mace (perk) | `Shift` no ar | Perk do combo de Mace ativo | Definido |
 | Finisher | Botão esquerdo (ataque) | Alvo marcado para finisher (§7) | Definido |
+| Arremessar gadget | `Z` | Bolsa de Combate na barra ou na outra mão (§3.11) | Definido *(1.1.0)* |
+| Próximo gadget | `H` | Bolsa de Combate na barra ou na outra mão | Definido *(1.1.0)* |
 
 Todas as teclas próprias do mod (Heavy Attack, Dash, Slide) aparecem em **Opções → Controles** e podem ser trocadas.
 
@@ -205,7 +207,7 @@ Cada item especial é feito num **ritual** no **seu altar**: segurando o catalis
 
 ### 3.11 Battle Gadgets *(1.1.0)*
 
-Detalhes, decisões e testes no documento da [v1.1.0](atualizacoes/v1.1.0_Battle_Gadgets.md). Itens de apoio feitos com materiais vanilla, cada um com **uma jogada**. Os arremessáveis vão com o botão direito, como bola de neve. Os de efeito dividem uma **recarga de 1,5 s** (usar um escurece todos); os Dardos têm a sua. Chefes e mobs grandes não são presos nem cegados. Nada coloca ou quebra blocos.
+Detalhes, decisões e testes no documento da [v1.1.0](atualizacoes/v1.1.0_Battle_Gadgets.md). Itens de apoio feitos com materiais vanilla, cada um com **uma jogada**. Os arremessáveis vão com o botão direito, como bola de neve. Os de efeito (as duas Bolsas, o Novelo, os Estilhaços e o Frasco de Mel) dividem uma **recarga de 1,5 s** (usar um escurece todos); os Dardos têm a sua. Chefes e mobs grandes não são presos nem cegados. Nada coloca ou quebra blocos.
 
 | Gadget | Receita | Jogada |
 |---|---|---|
@@ -216,14 +218,19 @@ Detalhes, decisões e testes no documento da [v1.1.0](atualizacoes/v1.1.0_Battle
 | **Bolsa de Tinta Brilhante** | papel + linha + bolsa de tinta brilhante → 2 | Brilho 8 s (raio 4), acaba com a Furtividade e a Invisibilidade, apaga a tinta |
 | **Estilhaços de Espeleotema** | sílex + espeleotema pontudo → 4 | Campo 3 × 3 por 30 s: 1 de dano/s e lentidão; correndo ou de Slide, sangra; agachado passa |
 | **Revestimentos de Lâmina** (Incendiário, Venenoso, Gélido, Serrilhado) | ingrediente de poção + frasco | Os próximos 5 golpes da arma põem fogo, veneno, lentidão com gelo ou Sangramento |
+| **Frasco de Mel** | garrafa de mel + pólvora → 1 | Poça 3 × 3 por 8 s: quem está nela fica **Grudado** (−60% de velocidade, metade do pulo, sem Dash, Double Jump e Slide) até sair; um golpe **não** solta. No máximo 2 poças por jogador |
+| **Pedra de Amolar** | arenito + sílex → 1 | Afia a arma da outra mão: **+1,5 de dano** nos próximos 10 golpes. Não é gasta: tem 16 usos, como uma ferramenta. Soma com o Revestimento |
+| **Bolsa de Combate** | couro ×3 + linha + lingote de ferro → 1 | Guarda 3 pilhas de gadgets arremessáveis. Na barra ou na outra mão: `Z` arremessa o escolhido sem tirar a arma da mão, `H` escolhe o próximo. Enche como a trouxa vanilla |
 
-**Combinações pensadas:** Novelo + Estilhaços (o dano dos estilhaços não solta o Enredado); Tinta + adaga (sumir na nuvem); Tinta Brilhante contra as duas. A aba **Project Weaponry** do criativo tem todos os itens do mod.
+**Combinações pensadas:** Novelo + Estilhaços (o dano dos estilhaços não solta o Enredado); Mel + Estilhaços (Grudado, sai devagar do campo); Tinta + adaga (sumir na nuvem); Tinta Brilhante contra as duas; Bolsa de Combate + qualquer arma (arremessar sem trocar de mão). A aba **Project Weaponry** do criativo tem todos os itens do mod.
 
 ---
 
 ## 4. Movimentação
 
 Todas as habilidades de movimento funcionam sem encantamento; os encantamentos de armadura só as melhoram.
+
+**Bloqueios *(1.1.0)*:** Dash, Double Jump e Slide não saem enquanto o jogador está **Enredado** (Novelo de Teia), **Grudado** (Frasco de Mel) ou **Atordoado** (Quebra-Guarda, Arpão, Abalo; `movement.stunBlocksMovement`, ligado por padrão).
 
 ### 4.1 Dash
 
@@ -904,6 +911,12 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Loot:** `loot/AddGadgetModifier` (um item sorteado de uma lista, `min`–`max`, chance da config ou do arquivo) e `loot_modifiers/gadgets_*.json`.
 - **Texturas:** `tools/textures/gadgets.py` desenha os ícones com as paletas vanilla (flecha, sílex, linha, tinta, espeleotema) e o dardo cravado.
 - **Testes:** os que arremessam algo usam `tickingTest`, que força o carregamento da área do teste (o GameTest só faz as entidades andarem no chunk do próprio teste) e espera ela ficar ativa.
+- **Grudado** (`HoneyPuddle`): anexo `STICKY_UNTIL` sincronizado, como o Enredado. A poça o renova enquanto alguém está nela, alguns ticks à frente e só quando está perto de acabar (não sincroniza a cada tick); some ~6 ticks depois de sair. Lentidão e meio pulo por modificadores de atributo. Sem regra de golpe: só sai andando.
+- **Pedra de Amolar:** componente `betterpvp:sharpened` (golpes restantes) na arma, separado do `blade_coating`. O dano extra entra em `LivingIncomingDamageEvent` e o golpe é gasto em `LivingDamageEvent.Post`, só para golpes corpo a corpo com a mão principal. A pedra tem durabilidade (16).
+- **Bolsa de Combate:** componente `betterpvp:combat_bag` (lista de `ItemStackTemplate`, até 3, e o índice escolhido). Só entra o que está na tag `#betterpvp:combat_bag_gadgets` e implementa `BagGadget` (`throwFrom`: o mesmo arremesso do botão direito, sem mexer nas mãos). As teclas mandam `CombatActionPayload` `BAG_THROW`/`BAG_CYCLE` (fora do liga/desliga das armas, dentro do dos gadgets); o servidor acha a bolsa (outra mão, depois a barra da esquerda para a direita), confere a recarga do gadget e gasta um. HUD à direita da barra (`client/CombatBagClient`).
+- **Atordoado:** `STUNNED_UNTIL` passou a ser sincronizado (1.1.0), para o `MovementRules` recusar Dash/Double Jump/Slide também no cliente.
+- **Túnel dos altares subterrâneos** (`altar/AltarTunnel`): uma feature (`betterpvp:altar_tunnel`) que um biome modifier põe na Escuridão Profunda e nas Cavernas de Espeleotema, no passo `underground_decoration`, logo depois dos altares. No chunk onde começa um Altar do Ceifador ou do Eco, ela procura a caverna de verdade mais perto da câmara (até 20 blocos de lado, só onde a feature pode escrever, ignorando os 3 blocos em volta, que podem ser o alisamento do terreno) e cava um túnel de 2 × 3 até lá, sem mexer em líquidos, blocos inquebráveis ou com block entity.
+- **Rede:** `PROTOCOL_VERSION` 9 (ações novas no `CombatActionPayload`, componentes e anexos sincronizados novos).
 
 ### 10.14 Ordem sugerida de implementação
 
@@ -916,7 +929,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 7. ✅ Polimento de animações e câmeras (testado; tremor da câmera corrigido).
 8. ✅ Lança: combos Perfuração e Lunge e finisher testados (Lunge corrigido e com metade da fome no perk).
 9. ✅ Parry (com hitstop + impact frame), corda do Grappling Hook e sons próprios (testados).
-10. ✅ GameTests: 209 testes automáticos passando (02/12).
+10. ✅ GameTests: 218 testes automáticos passando (02/12), um arquivo por assunto em `gametest/`.
 
 ---
 

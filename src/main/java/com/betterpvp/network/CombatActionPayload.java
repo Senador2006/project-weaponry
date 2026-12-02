@@ -24,7 +24,11 @@ public record CombatActionPayload(Action action) implements CustomPacketPayload 
         /** Glove: right click Soco Pesado (v0.3.0). */
         HEAVY_PUNCH,
         /** Martelo do Trovão: right click Raio (v0.4.0). */
-        THUNDER_STRIKE
+        THUNDER_STRIKE,
+        /** Bolsa de Combate: throw the selected gadget (v1.1.0). */
+        BAG_THROW,
+        /** Bolsa de Combate: select the next gadget (v1.1.0). */
+        BAG_CYCLE
     }
 
     public static final Type<CombatActionPayload> TYPE =

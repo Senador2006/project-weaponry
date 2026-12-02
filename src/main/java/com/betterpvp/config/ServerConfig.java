@@ -84,9 +84,17 @@ public final class ServerConfig {
             .comment("Horizontal speed at the end of the slide, in blocks per tick")
             .defineInRange("endSpeed", 0.25, 0.0, 2.0);
 
+    static {
+        BUILDER.pop();
+    }
+
+    public static final ModConfigSpec.BooleanValue STUN_BLOCKS_MOVEMENT = BUILDER
+            .comment("Stunned (Quebra-Guarda, Arpão, Abalo) also blocks Dash, Double Jump and Slide, like Entangled and Sticky")
+            .define("stunBlocksMovement", true);
+
     // ---------------------------------------------------------------- weapons
     static {
-        BUILDER.pop(2);
+        BUILDER.pop();
         BUILDER.comment("Weapon actions. Times are in ticks (20 ticks = 1 second).").push("weapons");
         BUILDER.push("stab");
     }
@@ -796,7 +804,7 @@ public final class ServerConfig {
             .define("gadgetsEnabled", true);
 
     public static final ModConfigSpec.IntValue GADGET_THROW_COOLDOWN = BUILDER
-            .comment("Recharge shared by the effect throwables (ink pouches, web ball, dripstone shards)")
+            .comment("Recharge shared by the effect throwables (ink pouches, web ball, dripstone shards, honey flask)")
             .defineInRange("throwCooldownTicks", 30, 0, 1200);
 
     public static final ModConfigSpec.IntValue WEB_TICKS = BUILDER
@@ -862,6 +870,26 @@ public final class ServerConfig {
     public static final ModConfigSpec.IntValue DART_COOLDOWN = BUILDER
             .comment("Recharge between two Flint Darts (their own, not the shared one)")
             .defineInRange("dartCooldownTicks", 8, 0, 200);
+
+    public static final ModConfigSpec.IntValue HONEY_TICKS = BUILDER
+            .comment("Honey Flask: how long a honey puddle stays on the ground")
+            .defineInRange("honeyTicks", 160, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue HONEY_SPEED_PENALTY = BUILDER
+            .comment("Honey Flask: speed lost while Sticky (0.6 = 60% slower). Sticky also halves the jump and blocks Dash, Double Jump and Slide")
+            .defineInRange("honeySpeedPenalty", 0.6, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue HONEY_MAX_PUDDLES = BUILDER
+            .comment("Honey Flask: puddles one player can have at once (a new one removes the oldest)")
+            .defineInRange("honeyMaxPuddles", 2, 1, 20);
+
+    public static final ModConfigSpec.DoubleValue WHETSTONE_DAMAGE = BUILDER
+            .comment("Whetstone: extra damage of each hit with a sharpened weapon")
+            .defineInRange("whetstoneDamage", 1.5, 0.0, 20.0);
+
+    public static final ModConfigSpec.IntValue WHETSTONE_HITS = BUILDER
+            .comment("Whetstone: hits a sharpening lasts")
+            .defineInRange("whetstoneHits", 10, 1, 100);
 
     static {
         BUILDER.pop();

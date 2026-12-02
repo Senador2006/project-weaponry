@@ -13,7 +13,6 @@ import com.mojang.serialization.JsonOps;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -70,20 +69,14 @@ public final class AltarRituals {
 
     @SubscribeEvent
     static void onAddReloadListeners(AddServerReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath(BetterPvP.MODID, "altar_rituals"), new Loader(event.getRegistryAccess()));
+        event.addListener(Identifier.fromNamespaceAndPath(BetterPvP.MODID, "altar_rituals"), new Loader());
     }
 
     private static final class Loader extends SimplePreparableReloadListener<Map<Identifier, AltarRitual>> {
-        private final HolderLookup.Provider registries;
-
-        Loader(HolderLookup.Provider registries) {
-            this.registries = registries;
-        }
-
         @Override
         protected Map<Identifier, AltarRitual> prepare(ResourceManager manager, ProfilerFiller profiler) {
             Map<Identifier, AltarRitual> result = new HashMap<>();
-            SimpleJsonResourceReloadListener.scanDirectory(manager, LISTER, registries.createSerializationContext(JsonOps.INSTANCE),
+            SimpleJsonResourceReloadListener.scanDirectory(manager, LISTER, getRegistryLookup().createSerializationContext(JsonOps.INSTANCE),
                     AltarRitual.CODEC, result);
             return result;
         }

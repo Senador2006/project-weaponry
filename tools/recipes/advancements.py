@@ -18,6 +18,9 @@ OUT = DATA / "advancement/recipes"
 OVERRIDES = {
     "bandage": ["minecraft:paper", "#minecraft:wool"],
     "training_dummy": ["minecraft:armor_stand"],
+    "honey_flask": ["minecraft:honey_bottle"],
+    "whetstone": ["minecraft:flint"],
+    "combat_bag": ["minecraft:leather"],
 }
 
 

@@ -12,7 +12,6 @@ import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -69,20 +68,14 @@ public final class ReaperInversions {
 
     @SubscribeEvent
     static void onAddReloadListeners(AddServerReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath(BetterPvP.MODID, "reaper_inversions"), new Loader(event.getRegistryAccess()));
+        event.addListener(Identifier.fromNamespaceAndPath(BetterPvP.MODID, "reaper_inversions"), new Loader());
     }
 
     private static final class Loader extends SimplePreparableReloadListener<Map<Identifier, Entry>> {
-        private final HolderLookup.Provider registries;
-
-        Loader(HolderLookup.Provider registries) {
-            this.registries = registries;
-        }
-
         @Override
         protected Map<Identifier, Entry> prepare(ResourceManager manager, ProfilerFiller profiler) {
             Map<Identifier, Entry> result = new HashMap<>();
-            SimpleJsonResourceReloadListener.scanDirectory(manager, LISTER, registries.createSerializationContext(JsonOps.INSTANCE),
+            SimpleJsonResourceReloadListener.scanDirectory(manager, LISTER, getRegistryLookup().createSerializationContext(JsonOps.INSTANCE),
                     Entry.CODEC, result);
             return result;
         }

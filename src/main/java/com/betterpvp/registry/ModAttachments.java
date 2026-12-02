@@ -76,9 +76,23 @@ public final class ModAttachments {
                     .sync((holder, to) -> holder == to, com.betterpvp.swap.SwapData.STREAM_CODEC)
                     .build());
 
-    /** Quick Swap stun (Quebra-Guarda, Arpão): game time until which this entity is stunned (server only). */
+    /**
+     * Quick Swap stun (Quebra-Guarda, Arpão, Abalo): game time until which this entity is stunned.
+     * Synced (v1.1.0): the player's own client predicts Dash/Double Jump/Slide and must refuse them too.
+     */
     public static final Supplier<AttachmentType<Long>> STUNNED_UNTIL = ATTACHMENTS.register("stunned_until",
-            () -> AttachmentType.builder(() -> 0L).build());
+            () -> AttachmentType.builder(() -> 0L)
+                    .sync(ByteBufCodecs.VAR_LONG)
+                    .build());
+
+    /**
+     * Grudado (Frasco de Mel, v1.1.0): game time until which this entity is stuck in honey. Renewed
+     * every tick it stands in a puddle, so it ends right after leaving. Synced, like the Enredado.
+     */
+    public static final Supplier<AttachmentType<Long>> STICKY_UNTIL = ATTACHMENTS.register("sticky_until",
+            () -> AttachmentType.builder(() -> 0L)
+                    .sync(ByteBufCodecs.VAR_LONG)
+                    .build());
 
     /**
      * Game time until which this entity is Enredado (Novelo de Teia, v1.1.0). Synced to everyone:

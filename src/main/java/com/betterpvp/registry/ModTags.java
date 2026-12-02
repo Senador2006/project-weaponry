@@ -24,6 +24,9 @@ public final class ModTags {
     public static final TagKey<net.minecraft.world.entity.EntityType<?>> GADGET_IMMUNE =
             TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(BetterPvP.MODID, "gadget_immune"));
 
+    /** Bolsa de Combate (v1.1.0): the gadgets a bag holds (thrown with the key). */
+    public static final TagKey<Item> COMBAT_BAG_GADGETS = item("combat_bag_gadgets");
+
     private static TagKey<Item> item(String name) {
         return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(BetterPvP.MODID, name));
     }

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:honey_bottle",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "betterpvp:honey_flask",
+    "count": 1
+  }
+}

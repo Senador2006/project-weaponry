@@ -23,6 +23,8 @@ public final class MovementRules {
     private static boolean canUseAbilities(Player player) {
         return isEnabled()
                 && !com.betterpvp.gadget.Entangle.isEntangled(player) // Novelo de Teia
+                && !com.betterpvp.gadget.HoneyPuddle.isSticky(player) // Frasco de Mel
+                && !(ServerConfig.STUN_BLOCKS_MOVEMENT.getAsBoolean() && com.betterpvp.combat.Stun.isStunned(player))
                 && !player.isSpectator()
                 && !player.isPassenger()
                 && !player.isSleeping()

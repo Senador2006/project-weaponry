@@ -25,7 +25,7 @@ import net.minecraft.world.level.Level;
  * from behind it makes the target bleed ({@link FlintDart}). Its own short recharge
  * ({@code dartCooldownTicks}), not the one the effect throwables share.
  */
-public class FlintDartItem extends Item {
+public class FlintDartItem extends Item implements BagGadget {
     public FlintDartItem(Properties properties) {
         super(properties);
     }
@@ -36,23 +36,34 @@ public class FlintDartItem extends Item {
         if (Gadgets.refuseIfDisabled(player)) {
             return InteractionResult.FAIL;
         }
+        if (level instanceof ServerLevel serverLevel) {
+            throwFrom(serverLevel, player, stack);
+        } else {
+            startCooldown(player, stack);
+        }
+        stack.consume(1, player);
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void throwFrom(ServerLevel level, Player player, ItemStack stack) {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS,
                 0.5F, 1.6F + level.getRandom().nextFloat() * 0.2F);
-        if (level instanceof ServerLevel serverLevel) {
-            FlintDart dart = new FlintDart(serverLevel, player, stack.copyWithCount(1));
-            if (player.hasInfiniteMaterials()) {
-                dart.pickup = AbstractArrow.Pickup.CREATIVE_ONLY; // creative: no free stacks on the ground
-            }
-            dart.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, FlintDart.SPEED, 0.5F);
-            serverLevel.addFreshEntity(dart);
+        FlintDart dart = new FlintDart(level, player, stack.copyWithCount(1));
+        if (player.hasInfiniteMaterials()) {
+            dart.pickup = AbstractArrow.Pickup.CREATIVE_ONLY; // creative: no free stacks on the ground
         }
+        dart.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, FlintDart.SPEED, 0.5F);
+        level.addFreshEntity(dart);
+        startCooldown(player, stack);
+        player.awardStat(Stats.ITEM_USED.get(this));
+    }
+
+    private static void startCooldown(Player player, ItemStack stack) {
         int cooldown = ServerConfig.SPEC.isLoaded() ? ServerConfig.DART_COOLDOWN.getAsInt() : 8;
         if (cooldown > 0) {
             player.getCooldowns().addCooldown(stack, cooldown);
         }
-        player.awardStat(Stats.ITEM_USED.get(this));
-        stack.consume(1, player);
-        return InteractionResult.SUCCESS;
     }
 
     @Override

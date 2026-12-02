@@ -35,6 +35,14 @@ public final class ModKeyMappings {
     public static final KeyMapping BACK_SLOT = new KeyMapping(
             "key.betterpvp.back_slot", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY);
 
+    /** Bolsa de Combate (v1.1.0): throw the selected gadget without taking it in hand. */
+    public static final KeyMapping GADGET_THROW = new KeyMapping(
+            "key.betterpvp.gadget_throw", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, CATEGORY);
+
+    /** Bolsa de Combate (v1.1.0): select the bag's next gadget. */
+    public static final KeyMapping GADGET_CYCLE = new KeyMapping(
+            "key.betterpvp.gadget_cycle", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
+
     @SubscribeEvent
     static void register(RegisterKeyMappingsEvent event) {
         event.registerCategory(CATEGORY);
@@ -42,6 +50,8 @@ public final class ModKeyMappings {
         event.register(HEAVY_ATTACK);
         event.register(PARRY);
         event.register(BACK_SLOT);
+        event.register(GADGET_THROW);
+        event.register(GADGET_CYCLE);
     }
 
     private ModKeyMappings() {}

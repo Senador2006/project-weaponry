@@ -26,6 +26,18 @@ public final class ModDataComponents {
                     .persistent(com.betterpvp.gadget.BladeCoating.CODEC)
                     .networkSynchronized(com.betterpvp.gadget.BladeCoating.STREAM_CODEC));
 
+    /** Pedra de Amolar on a weapon (v1.1.0): the sharpened hits left. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> SHARPENED =
+            COMPONENTS.registerComponentType("sharpened", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.intRange(1, 1000))
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
+    /** Bolsa de Combate (v1.1.0): the gadgets inside and which one the key throws. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.betterpvp.gadget.CombatBag>> COMBAT_BAG =
+            COMPONENTS.registerComponentType("combat_bag", builder -> builder
+                    .persistent(com.betterpvp.gadget.CombatBag.CODEC)
+                    .networkSynchronized(com.betterpvp.gadget.CombatBag.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }
