@@ -25,7 +25,7 @@ O mod precisa estar no **cliente e no servidor**, na mesma versão.
 ./gradlew build                # gera o jar
 ```
 
-O build fica **fora** da pasta do projeto, em `~/.gradle-builds/better-pvp/`, porque o OneDrive atrapalha o Gradle (veja o `build.gradle`).
+O build fica **fora** da pasta do projeto, em `~/.gradle-builds/project-weaponry/`, porque o OneDrive atrapalha o Gradle (veja o `build.gradle`).
 
 | Pasta | O que tem |
 |---|---|

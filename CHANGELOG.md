@@ -24,7 +24,7 @@ Regras:
 1. Atualize `mod_version` no `gradle.properties`.
 2. Escreva a seção da versão neste arquivo (Adicionado / Alterado / Balanceamento / Corrigido / Desempenho).
 3. Rode os testes: `./gradlew runGameTestServer` (todos precisam passar).
-4. Gere o jar: `./gradlew build` (fica em `~/.gradle-builds/better-pvp/libs/`).
+4. Gere o jar: `./gradlew build` (fica em `~/.gradle-builds/project-weaponry/libs/`).
 5. Faça o commit, a tag `vX.Y.Z` e o push (`git push --follow-tags`).
 
 ---
