@@ -1,0 +1,51 @@
+package com.betterpvp.trim;
+
+import com.betterpvp.config.ServerConfig;
+
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * The active ability of one trim pattern (v1.3.0). The server calls {@link #activate} when the
+ * player presses the key with a full set; an ability with a duration then gets {@link #tick} every
+ * tick and {@link #end} once (time up, a piece taken off, death, the config switched off). The
+ * recharge starts when it ends.
+ */
+public interface TrimAbility {
+    /** Tier I to V (Comum to Lendário): only for the tooltip and the guide. */
+    int tier();
+
+    /** The trim's own switch and recharge in the config. */
+    ServerConfig.TrimToggle config();
+
+    /**
+     * Uses the ability. Returns false when it couldn't happen (no room, no target...): then nothing
+     * starts and the recharge isn't spent.
+     */
+    boolean activate(ServerPlayer player, TrimState state);
+
+    /** How long it lasts, in ticks; 0 = instant (the recharge starts right away). */
+    default int durationTicks() {
+        return 0;
+    }
+
+    /** Every tick while it lasts; {@code age} counts from 0 (the activation tick). */
+    default void tick(ServerPlayer player, TrimState state, int age) {
+    }
+
+    /** Once, when it ends for any reason: take back what it gave. */
+    default void end(ServerPlayer player, TrimState state) {
+    }
+
+    default boolean isEnabled() {
+        return !ServerConfig.SPEC.isLoaded() || config().enabled.getAsBoolean();
+    }
+
+    default int cooldownTicks() {
+        return ServerConfig.SPEC.isLoaded() ? config().cooldownTicks.getAsInt() : 900;
+    }
+
+    /** Whether the movement rules (Stunned, Entangled...) block it: only the abilities that move the player. */
+    default boolean isMovement() {
+        return false;
+    }
+}

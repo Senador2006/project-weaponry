@@ -20,7 +20,8 @@ public final class MovementRules {
         return ServerConfig.SPEC.isLoaded() && ServerConfig.MOVEMENT_ENABLED.getAsBoolean();
     }
 
-    private static boolean canUseAbilities(Player player) {
+    /** Whether nothing holds the player (Stunned, Entangled, Sticky...): also checked by the trim abilities that move it (v1.3.0). */
+    public static boolean canUseAbilities(Player player) {
         return isEnabled()
                 && !com.betterpvp.gadget.Entangle.isEntangled(player) // Novelo de Teia
                 && !com.betterpvp.gadget.HoneyPuddle.isSticky(player) // Frasco de Mel

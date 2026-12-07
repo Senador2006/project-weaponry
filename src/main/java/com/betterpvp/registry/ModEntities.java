@@ -65,6 +65,11 @@ public final class ModEntities {
             "thrown_shuriken", com.betterpvp.throwing.ThrownBlade::new, MobCategory.MISC,
             builder -> builder.noLootTable().sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
 
+    /** The Costa trim's wave (v1.3.0): invisible (only particles), rolls along the ground. Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.trim.CoastWave>> COAST_WAVE = ENTITIES.registerEntityType(
+            "coast_wave", com.betterpvp.trim.CoastWave::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20).noSave().noSummon().fireImmune());
+
     /** Training dummy (v0.2.0): player-sized, so reach and hit boxes feel like PvP. */
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.registerEntityType(
             "training_dummy", TrainingDummy::new, MobCategory.MISC,

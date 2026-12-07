@@ -34,7 +34,9 @@ public record CombatActionPayload(Action action) implements CustomPacketPayload 
         /** Bastão: right click Varredura (v1.2.0). */
         STAFF_SWEEP,
         /** Katana Atômica: right click Corte duplo (v1.2.0). */
-        ATOMIC_SLASH
+        ATOMIC_SLASH,
+        /** Trims for the Win: the ability of the full trim set (v1.3.0). */
+        TRIM_ABILITY
     }
 
     public static final Type<CombatActionPayload> TYPE =

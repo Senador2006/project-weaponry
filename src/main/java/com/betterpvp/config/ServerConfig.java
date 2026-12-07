@@ -1086,6 +1086,132 @@ public final class ServerConfig {
             .comment("Whetstone: hits a sharpening lasts")
             .defineInRange("whetstoneHits", 10, 1, 100);
 
+    // ---------------------------------------------------------------- trims (v1.3.0)
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Trims for the Win (v1.3.0): an active ability for a full set of armor with the same trim pattern.",
+                "Times are in ticks (20 ticks = 1 second). The recharge starts when the ability ends.").push("trims");
+    }
+
+    public static final ModConfigSpec.BooleanValue TRIMS_ENABLED = BUILDER
+            .comment("Enable the trim abilities (off: the key does nothing)")
+            .define("trimAbilitiesEnabled", true);
+
+    public static final ModConfigSpec.IntValue TRIM_WARMUP = BUILDER
+            .comment("After completing a set (the 4th piece), ticks before its ability can be used. Stops swapping sets mid-fight")
+            .defineInRange("warmupTicks", 200, 0, 2400);
+
+    static {
+        BUILDER.comment("Costa (Coast, tier I): a wave that slows whoever it hits").push("coast");
+    }
+
+    public static final TrimToggle COAST = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.IntValue COAST_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of a wave hit; it drops one level every third of the time (III -> II -> I)")
+            .defineInRange("slownessLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue COAST_SLOWNESS_TICKS = BUILDER
+            .comment("How long the Slowness lasts in all")
+            .defineInRange("slownessTicks", 100, 3, 1200);
+
+    public static final ModConfigSpec.DoubleValue COAST_RANGE = BUILDER
+            .comment("How far the wave travels (blocks); it stops at a wall")
+            .defineInRange("range", 12.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue COAST_SPEED = BUILDER
+            .comment("Wave speed (blocks per tick)")
+            .defineInRange("speed", 0.8, 0.1, 4.0);
+
+    public static final ModConfigSpec.DoubleValue COAST_PUSH = BUILDER
+            .comment("How hard the wave pushes whoever it hits")
+            .defineInRange("push", 0.6, 0.0, 4.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Sentinela (Sentry, tier I): enemies around glow through walls and lose Stealth and Invisibility").push("sentry");
+    }
+
+    public static final TrimToggle SENTRY = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.DoubleValue SENTRY_RADIUS = BUILDER
+            .comment("Radius of the reveal (blocks)")
+            .defineInRange("radius", 24.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.IntValue SENTRY_GLOW_TICKS = BUILDER
+            .comment("How long the enemies glow")
+            .defineInRange("glowTicks", 200, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue SENTRY_PROJECTILE_BONUS = BUILDER
+            .comment("Extra damage of the player's arrows and bolts on whoever it made glow (0.2 = +20%)")
+            .defineInRange("projectileBonus", 0.2, 0.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Selvagem (Wild, tier I): climb walls like a spider, Jump Boost and Regeneration").push("wild");
+    }
+
+    public static final TrimToggle WILD = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.IntValue WILD_DURATION = BUILDER
+            .comment("How long the ability lasts")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.IntValue WILD_JUMP_LEVEL = BUILDER
+            .comment("Jump Boost level (0 = none)")
+            .defineInRange("jumpLevel", 2, 0, 10);
+
+    public static final ModConfigSpec.IntValue WILD_REGEN_LEVEL = BUILDER
+            .comment("Regeneration level (0 = none)")
+            .defineInRange("regenLevel", 1, 0, 10);
+
+    public static final ModConfigSpec.DoubleValue WILD_CLIMB_SPEED = BUILDER
+            .comment("How fast the player climbs a wall (blocks per tick) while pushing against it")
+            .defineInRange("climbSpeed", 0.15, 0.05, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Duna (Dune, tier I): a sandstorm around the player that slows enemies and stops projectiles").push("dune");
+    }
+
+    public static final TrimToggle DUNE = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.IntValue DUNE_DURATION = BUILDER
+            .comment("How long the sandstorm lasts")
+            .defineInRange("durationTicks", 160, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue DUNE_RADIUS = BUILDER
+            .comment("Radius of the sandstorm (blocks); it moves with the player")
+            .defineInRange("radius", 4.0, 1.0, 16.0);
+
+    public static final ModConfigSpec.IntValue DUNE_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of the enemies inside (0 = none)")
+            .defineInRange("slownessLevel", 2, 0, 10);
+
+    public static final ModConfigSpec.DoubleValue DUNE_DAMAGE = BUILDER
+            .comment("Damage per second to the enemies inside")
+            .defineInRange("damagePerSecond", 1.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.DoubleValue DUNE_PROJECTILE_SLOWDOWN = BUILDER
+            .comment("Speed a projectile from outside loses when it enters the sandstorm (0.7 = 70%)")
+            .defineInRange("projectileSlowdown", 0.7, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+    }
+
+    /** The two values every trim has: its own switch and its recharge (by its tier). */
+    public static final class TrimToggle {
+        public final ModConfigSpec.BooleanValue enabled;
+        public final ModConfigSpec.IntValue cooldownTicks;
+
+        TrimToggle(ModConfigSpec.Builder builder, int cooldown) {
+            this.enabled = builder.comment("Enable this trim's ability").define("enabled", true);
+            this.cooldownTicks = builder.comment("Recharge after the ability ends")
+                    .defineInRange("cooldownTicks", cooldown, 0, 72000);
+        }
+    }
+
     static {
         BUILDER.pop();
     }
