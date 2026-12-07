@@ -43,7 +43,7 @@ public class BackSlotLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
     /** Resolved items for one frame, plus how far out from the body they sit. */
     public record Carried(ItemStackRenderState back1, ItemStackRenderState back2, ItemStackRenderState waist,
-                          ItemStackRenderState shield, float out) {}
+                          ItemStackRenderState shield, float out, boolean upright) {}
 
     private static final float PX = 1.0F / 16.0F;
     /** The back of the body is 2 px behind the neck pivot. */
@@ -71,6 +71,9 @@ public class BackSlotLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             poseStack.pushPose();
             this.getParentModel().body.translateAndRotate(poseStack);
             poseStack.translate(0.0F, 6.0F * PX, z);
+            if (carried.upright()) {
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-45.0F)); // the staff (v1.2.0): standing straight up
+            }
             poseStack.scale(WEAPON_SCALE, WEAPON_SCALE, WEAPON_SCALE);
             carried.back1().submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, outline);
             poseStack.popPose();
@@ -152,7 +155,7 @@ public class BackSlotLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
                 out += 1.5F * PX;
             }
             return new Carried(resolve(items.back1(), player), resolve(items.back2(), player), resolve(items.waist(), player),
-                    resolve(items.shield(), player), out);
+                    resolve(items.shield(), player), out, com.betterpvp.combat.WeaponRules.isStaff(items.back1()));
         }
 
         private static ItemStackRenderState resolve(ItemStack stack, Player player) {

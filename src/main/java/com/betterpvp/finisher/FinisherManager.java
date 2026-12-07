@@ -132,6 +132,12 @@ public final class FinisherManager {
         if (com.betterpvp.combat.Gladiator.isGladiator(attacker)) {
             return Combos.isPerkActive(attacker, ComboType.GLADIATOR) ? FinisherType.SWORD : null; // the sword's finisher
         }
+        if (WeaponRules.isKatana(attacker.getMainHandItem())) {
+            return Combos.isPerkActive(attacker, ComboType.KATANA) ? FinisherType.KATANA : null;
+        }
+        if (WeaponRules.isStaff(attacker.getMainHandItem())) {
+            return Combos.isPerkActive(attacker, ComboType.STAFF) ? FinisherType.STAFF : null;
+        }
         if (WeaponRules.isSword(attacker.getMainHandItem())) {
             return Combos.isPerkActive(attacker, ComboType.SWORD) ? FinisherType.SWORD : null;
         }
@@ -373,6 +379,25 @@ public final class FinisherManager {
             return false;
         }
         start(attacker, target, FinisherType.SCYTHE, null);
+        return true;
+    }
+
+    /** The katana's Corte (a mod action) on a finishable target starts the katana finisher. */
+    public static boolean tryKatanaFinisher(ServerPlayer attacker, LivingEntity target) {
+        return tryActionFinisher(attacker, target, FinisherType.KATANA);
+    }
+
+    /** The staff's Varredura (a mod action) on a finishable target starts the staff finisher. */
+    public static boolean tryStaffFinisher(ServerPlayer attacker, LivingEntity target) {
+        return tryActionFinisher(attacker, target, FinisherType.STAFF);
+    }
+
+    private static boolean tryActionFinisher(ServerPlayer attacker, LivingEntity target, FinisherType type) {
+        if (involved(attacker) || involved(target) || attacker.level() != target.level()
+                || availableFinisher(attacker, target) != type) {
+            return false;
+        }
+        start(attacker, target, type, null);
         return true;
     }
 

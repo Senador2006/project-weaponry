@@ -49,6 +49,10 @@ public final class ModBlocks {
     public static final DeferredBlock<AltarBlock> DRAGON_ALTAR = altar("dragon_altar", AltarBlock.Kind.DRAGON,
             MapColor.COLOR_PURPLE, SoundType.STONE, 11);
 
+    /** Altar do Vento (v1.2.0): the Katana Atômica, on the terrace of the Torre do Vento. */
+    public static final DeferredBlock<AltarBlock> WIND_ALTAR = altar("wind_altar", AltarBlock.Kind.WIND,
+            MapColor.COLOR_LIGHT_GREEN, SoundType.BAMBOO_WOOD, 9);
+
     private static DeferredBlock<AltarBlock> altar(String name, AltarBlock.Kind kind, MapColor color, SoundType sound, int light) {
         return BLOCKS.registerBlock(name, properties -> new AltarBlock(kind, properties),
                 properties -> properties.mapColor(color)

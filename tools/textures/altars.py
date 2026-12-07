@@ -15,6 +15,8 @@ shape (block model parent) with its own side, top and bottom:
                 a sculk catalyst eye pulsing cyan.
   dragon_altar  Altar do Dragão (Alabarda do Dragão): end stone bricks under a purpur band with magenta
                 glints; the basin is a void pool with an egg-shaped glint.
+  wind_altar    Altar do Vento (Katana Atômica, v1.2.0): bamboo mosaic with jade wind swirls and a
+                lacquered red band; the basin is a pale green vortex with cherry petals.
 
 (The Altar de Sangue itself, the Tridente de Sangue's, is in blood_altar.py.)
 
@@ -321,6 +323,44 @@ def dragon_bottom():
     return plain(random.Random(73), ENDSTONE)
 
 
+# ------------------------------------------------------------------ Altar do Vento (v1.2.0)
+BAMBOO = (rgba(150, 132, 52), rgba(196, 178, 78), rgba(214, 196, 92), rgba(180, 162, 66), rgba(228, 212, 110))
+BAMBOO_MORTAR = rgba(118, 100, 36)
+JADE = (rgba(40, 110, 84), rgba(96, 196, 150), rgba(190, 248, 220))
+LACQUER = (rgba(120, 22, 20), rgba(176, 40, 32))
+PETAL = rgba(250, 186, 210)
+
+
+def wind_side():
+    rng = random.Random(81)
+    img = bricks(rng, BAMBOO, BAMBOO_MORTAR, rows=((0, 4, 0), (4, 10, 2), (10, 16, 6)), width=4)
+    for x in range(16):  # red lacquer band under the basin
+        img.putpixel((x, 3), LACQUER[1] if x % 5 else LACQUER[0])
+    # two wind swirls curling up the side
+    vein(img, [(3, 14), (4, 13), (5, 13), (6, 12), (6, 11), (5, 10), (4, 10), (4, 11)], JADE)
+    vein(img, [(13, 13), (12, 12), (11, 12), (10, 11), (10, 9), (11, 8), (12, 8), (12, 9)], JADE)
+    return img
+
+
+def wind_top():
+    rng = random.Random(82)
+
+    def pool(d, x, y):
+        if (x, y) in ((6, 5), (10, 9), (5, 9)):
+            return PETAL  # cherry petals caught in the wind
+        import math
+        a = math.atan2(y - 7.5, x - 7.5) + d * 0.9  # a spiral
+        return JADE[2] if d < 1.5 else JADE[1] if math.sin(a * 2) > 0 else JADE[0]
+    img = basin(rng, BAMBOO, BAMBOO_MORTAR, pool)
+    for x, y in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        img.putpixel((x, y), LACQUER[1])
+    return img
+
+
+def wind_bottom():
+    return plain(random.Random(83), BAMBOO)
+
+
 def main():
     os.makedirs(BLOCKS, exist_ok=True)
     out = {}
@@ -330,7 +370,8 @@ def main():
                                     ("earth_altar", earth_side, earth_top, earth_bottom),
                                     ("thunder_altar", thunder_side, thunder_top, thunder_bottom),
                                     ("echo_altar", echo_side, echo_top, echo_bottom),
-                                    ("dragon_altar", dragon_side, dragon_top, dragon_bottom)):
+                                    ("dragon_altar", dragon_side, dragon_top, dragon_bottom),
+                                    ("wind_altar", wind_side, wind_top, wind_bottom)):
         out[name + "_side"] = side()
         out[name + "_top"] = top()
         out[name + "_bottom"] = bottom()

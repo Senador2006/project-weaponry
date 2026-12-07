@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "betterpvp:web_ball"
+  ],
+  "result": {
+    "id": "betterpvp:web_paper",
+    "count": 2
+  }
+}

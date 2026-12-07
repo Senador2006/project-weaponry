@@ -55,6 +55,16 @@ public final class ModEntities {
             "honey_puddle", com.betterpvp.gadget.HoneyPuddle::new, MobCategory.MISC,
             builder -> builder.noLootTable().sized(3.0F, 0.3F).clientTrackingRange(6).updateInterval(40).noSave().noSummon());
 
+    /** A thrown kunai (v1.2.0): small, saved while it lies on the ground (it is a charge to pick up). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.throwing.ThrownBlade>> THROWN_KUNAI = ENTITIES.registerEntityType(
+            "thrown_kunai", com.betterpvp.throwing.ThrownBlade::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
+
+    /** A thrown shuriken (v1.2.0). */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.throwing.ThrownBlade>> THROWN_SHURIKEN = ENTITIES.registerEntityType(
+            "thrown_shuriken", com.betterpvp.throwing.ThrownBlade::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.3F, 0.3F).clientTrackingRange(4).updateInterval(10));
+
     /** Training dummy (v0.2.0): player-sized, so reach and hit boxes feel like PvP. */
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.registerEntityType(
             "training_dummy", TrainingDummy::new, MobCategory.MISC,

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "betterpvp:ink_pouch"
+  ],
+  "result": {
+    "id": "betterpvp:ink_paper",
+    "count": 2
+  }
+}

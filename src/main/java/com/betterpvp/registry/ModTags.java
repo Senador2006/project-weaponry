@@ -15,6 +15,10 @@ public final class ModTags {
     public static final TagKey<Item> SCYTHES = item("scythes");
     /** Every glove tier. */
     public static final TagKey<Item> GLOVES = item("gloves");
+    /** Every katana tier (v1.2.0); not the Katana Atômica. */
+    public static final TagKey<Item> KATANAS = item("katanas");
+    /** Every staff tier (v1.2.0). */
+    public static final TagKey<Item> STAFFS = item("staffs");
 
     /** Damage the Alabarda do Dragão (as an item on the ground) doesn't take: fire, explosions, cactus, lightning... */
     public static final TagKey<net.minecraft.world.damagesource.DamageType> DRAGON_HALBERD_RESISTS =

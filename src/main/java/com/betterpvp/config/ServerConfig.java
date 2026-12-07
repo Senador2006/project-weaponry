@@ -726,6 +726,201 @@ public final class ServerConfig {
             .comment("Width of the cone behind a target that counts as \"in the back\", in degrees (uses the target's body, not its head)")
             .defineInRange("backstabAngle", 120, 10, 360);
 
+    // ---------------------------------------------------------------- Samurais e Ninjas (v1.2.0)
+    public static final ModConfigSpec.BooleanValue MOB_SPAWN_KATANA_STAFF = BUILDER
+            .comment("The katana and the staff join the mobs' spawn weapon lists too (same weight as a sword; needs mobSpawnWeapons)")
+            .define("mobSpawnKatanaStaff", true);
+
+    public static final ModConfigSpec.IntValue THROW_DESPAWN_TICKS = BUILDER
+            .comment("Kunai and shuriken: how long a thrown one waits on the ground to be picked up (an arrow: 1200)")
+            .defineInRange("throwDespawnTicks", 1200, 20, 72000);
+
+    public static final ModConfigSpec.DoubleValue THROW_DROP_BLOCKS = BUILDER
+            .comment("Kunai and shuriken: with nothing to hit, they fall after flying this far (blocks)")
+            .defineInRange("throwDropBlocks", 12.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.IntValue PAPER_THROWS = BUILDER
+            .comment("Throwing papers: throws each paper lasts on a kunai or shuriken")
+            .defineInRange("paperThrows", 3, 1, 64);
+
+    public static final ModConfigSpec.DoubleValue PAPER_EXPLOSION_RADIUS = BUILDER
+            .comment("Explosive Paper: radius of the burst (blocks). It never breaks blocks nor lights fire")
+            .defineInRange("paperExplosionRadius", 1.5, 0.5, 6.0);
+
+    public static final ModConfigSpec.DoubleValue PAPER_EXPLOSION_DAMAGE = BUILDER
+            .comment("Explosive Paper: damage at the centre, falling off to 0 at the edge (the thrower takes it too)")
+            .defineInRange("paperExplosionDamage", 3.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.DoubleValue PAPER_INK_RADIUS = BUILDER
+            .comment("Ink Paper: radius of its ink cloud (the Ink Pouch's is inkRadius)")
+            .defineInRange("paperInkRadius", 2.0, 0.5, 10.0);
+
+    public static final ModConfigSpec.IntValue PAPER_INK_TICKS = BUILDER
+            .comment("Ink Paper: how long its cloud lasts")
+            .defineInRange("paperInkTicks", 60, 10, 1200);
+
+    public static final ModConfigSpec.IntValue PAPER_WEB_TICKS = BUILDER
+            .comment("Web Paper: how long the target hit stays Entangled")
+            .defineInRange("paperWebTicks", 20, 1, 400);
+
+    public static final ModConfigSpec.IntValue AUGMENT_MAX_HITS = BUILDER
+            .comment("Augment (shuriken): how many shurikens of one throw can hit the same target")
+            .defineInRange("augmentMaxHits", 3, 1, 6);
+
+    static {
+        BUILDER.comment("Katana (v1.2.0). Damage is at the iron tier; the other tiers add their material bonus like the sword.",
+                "Its combo (Iaido) is in combos.katana.").push("katana");
+    }
+
+    public static final ModConfigSpec.DoubleValue KATANA_DAMAGE = BUILDER
+            .comment("Attack damage of the iron katana (sword: 6)")
+            .defineInRange("damage", 5.0, 1.0, 50.0);
+
+    public static final ModConfigSpec.DoubleValue KATANA_ATTACK_SPEED = BUILDER
+            .comment("Attacks per second (sword: 1.6)")
+            .defineInRange("attackSpeed", 2.0, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue KATANA_REACH = BUILDER
+            .comment("Attack reach in blocks (sword: 3)")
+            .defineInRange("reach", 3.0, 1.0, 6.0);
+
+    public static final ModConfigSpec.IntValue KATANA_SLASH_COOLDOWN = BUILDER
+            .comment("Slash (right click): cooldown; the target stays immune to the katana this long too. Halved by the Iaido perk")
+            .defineInRange("slashCooldownTicks", 12, 1, 200);
+
+    public static final ModConfigSpec.DoubleValue KATANA_SLASH_DAMAGE = BUILDER
+            .comment("Slash damage as a fraction of a full-strength hit (+15% per level of the Slash enchantment)")
+            .defineInRange("slashDamage", 0.8, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue KATANA_SLASH_STEP = BUILDER
+            .comment("Slash: how far the player steps forward, in blocks (+0.25 per level of the Slash enchantment)")
+            .defineInRange("slashStep", 2.0, 0.0, 6.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Staff (v1.2.0). Damage is at the iron tier. Its combo (Dispersão) is in combos.staff.").push("staff");
+    }
+
+    public static final ModConfigSpec.DoubleValue STAFF_DAMAGE = BUILDER
+            .comment("Attack damage of the iron staff (sword: 6)")
+            .defineInRange("damage", 4.0, 1.0, 50.0);
+
+    public static final ModConfigSpec.DoubleValue STAFF_ATTACK_SPEED = BUILDER
+            .comment("Attacks per second (sword: 1.6)")
+            .defineInRange("attackSpeed", 1.6, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue STAFF_REACH = BUILDER
+            .comment("Attack reach in blocks (sword: 3); the sweep reaches this far too")
+            .defineInRange("reach", 4.0, 1.0, 6.0);
+
+    public static final ModConfigSpec.IntValue STAFF_SWEEP_COOLDOWN = BUILDER
+            .comment("Sweep (right click): cooldown")
+            .defineInRange("sweepCooldownTicks", 16, 1, 400);
+
+    public static final ModConfigSpec.DoubleValue STAFF_SWEEP_DAMAGE = BUILDER
+            .comment("Sweep damage as a fraction of a full-strength hit (+15% per level of the Posture enchantment)")
+            .defineInRange("sweepDamage", 0.7, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue STAFF_SWEEP_ARC = BUILDER
+            .comment("Sweep: width of the arc in front of the player, in degrees")
+            .defineInRange("sweepArc", 120, 10, 360);
+
+    public static final ModConfigSpec.DoubleValue STAFF_SWEEP_KNOCKBACK = BUILDER
+            .comment("Sweep: knockback strength (away, never up); doubled by the Dispersão perk")
+            .defineInRange("sweepKnockback", 1.2, 0.0, 5.0);
+
+    public static final ModConfigSpec.IntValue STAFF_SHIELD_TICKS = BUILDER
+            .comment("Dispersão perk: how long the sweep keeps a raised shield down")
+            .defineInRange("perkShieldTicks", 40, 0, 400);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Kunai (v1.2.0): a throwing knife with charges; thrown ones are picked up again.").push("kunai");
+    }
+
+    public static final ModConfigSpec.DoubleValue KUNAI_DAMAGE = BUILDER
+            .comment("Damage of a kunai hit")
+            .defineInRange("damage", 3.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue KUNAI_CHARGES = BUILDER
+            .comment("Charges of a kunai")
+            .defineInRange("charges", 5, 1, 64);
+
+    public static final ModConfigSpec.IntValue KUNAI_COOLDOWN = BUILDER
+            .comment("Recharge between two throws (its own, not the gadgets')")
+            .defineInRange("cooldownTicks", 10, 0, 200);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Shuriken (v1.2.0): a throwing star with charges; thrown ones are picked up again.").push("shuriken");
+    }
+
+    public static final ModConfigSpec.DoubleValue SHURIKEN_DAMAGE = BUILDER
+            .comment("Damage of a shuriken hit")
+            .defineInRange("damage", 2.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue SHURIKEN_CHARGES = BUILDER
+            .comment("Charges of a shuriken")
+            .defineInRange("charges", 10, 1, 64);
+
+    public static final ModConfigSpec.IntValue SHURIKEN_COOLDOWN = BUILDER
+            .comment("Recharge between two throws (its own, not the gadgets')")
+            .defineInRange("cooldownTicks", 6, 0, 200);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Katana Atômica (v1.2.0): the altar katana of the Torre do Vento. Its combo (Átomo) is in combos.atomicKatana.")
+                .push("atomic");
+    }
+
+    public static final ModConfigSpec.DoubleValue ATOMIC_DAMAGE = BUILDER
+            .comment("Attack damage")
+            .defineInRange("damage", 8.0, 1.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue ATOMIC_ATTACK_SPEED = BUILDER
+            .comment("Attacks per second")
+            .defineInRange("attackSpeed", 1.6, 0.5, 10.0);
+
+    public static final ModConfigSpec.DoubleValue ATOMIC_SLASH_STEP = BUILDER
+            .comment("Double slash: how far the way out goes, in blocks")
+            .defineInRange("slashStep", 3.0, 0.0, 8.0);
+
+    public static final ModConfigSpec.IntValue ATOMIC_RETURN_DELAY = BUILDER
+            .comment("Double slash: ticks between the cut out and the cut back")
+            .defineInRange("returnDelayTicks", 4, 1, 40);
+
+    public static final ModConfigSpec.IntValue ATOMIC_RETURN_COOLDOWN = BUILDER
+            .comment("Double slash: cooldown, counted from the end of the cut back")
+            .defineInRange("returnCooldownTicks", 24, 1, 400);
+
+    public static final ModConfigSpec.DoubleValue ATOMIC_ZONE_RADIUS = BUILDER
+            .comment("Átomo: radius of the circle (blocks); no creature inside can walk out of it")
+            .defineInRange("zoneRadius", 5.0, 1.0, 10.0);
+
+    public static final ModConfigSpec.IntValue ATOMIC_ZONE_TICKS = BUILDER
+            .comment("Átomo: how long the circle lasts")
+            .defineInRange("zoneTicks", 100, 20, 1200);
+
+    public static final ModConfigSpec.IntValue ATOMIC_ZONE_WINDUP = BUILDER
+            .comment("Átomo: ticks at the start with no damage")
+            .defineInRange("zoneWindupTicks", 10, 0, 200);
+
+    public static final ModConfigSpec.DoubleValue ATOMIC_ZONE_HIT_DAMAGE = BUILDER
+            .comment("Átomo: damage of each cut of the barrage (armor counts)")
+            .defineInRange("zoneHitDamage", 2.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue ATOMIC_ZONE_HIT_INTERVAL = BUILDER
+            .comment("Átomo: ticks between two cuts")
+            .defineInRange("zoneHitInterval", 5, 1, 100);
+
+    public static final ModConfigSpec.IntValue ATOMIC_ZONE_MAX_HITS = BUILDER
+            .comment("Átomo: most cuts one target can take from one circle")
+            .defineInRange("zoneMaxHits", 12, 1, 200);
+
+    static {
+        BUILDER.pop();
+    }
+
     // ---------------------------------------------------------------- enchantments
     static {
         BUILDER.pop();

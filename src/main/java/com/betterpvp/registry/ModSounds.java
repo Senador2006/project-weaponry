@@ -68,6 +68,9 @@ public final class ModSounds {
     public static final Supplier<SoundEvent> DAGGER_BACKSTAB = register("dagger.backstab");
     // Scythe (v0.3.0)
     public static final Supplier<SoundEvent> SCYTHE_UPPERCUT = register("scythe.uppercut");
+    // Katana (v1.2.0): the Corte and the click of the sheath (the finisher's iai and sheathe, played lighter)
+    public static final Supplier<SoundEvent> KATANA_SLASH = register("katana.slash");
+    public static final Supplier<SoundEvent> KATANA_SHEATHE = register("katana.sheathe");
     // Glove (v0.3.0)
     public static final Supplier<SoundEvent> GLOVE_JAB = register("glove.jab");
     public static final Supplier<SoundEvent> GLOVE_HEAVY = register("glove.heavy");

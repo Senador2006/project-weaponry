@@ -99,6 +99,9 @@ public final class ServerCombat {
             case UPPERCUT -> Uppercut.perform(player, GRACE_TICKS);
             case HEAVY_PUNCH -> HeavyPunch.perform(player, GRACE_TICKS);
             case THUNDER_STRIKE -> ThunderHammer.strike(player);
+            case KATANA_SLASH -> KatanaSlash.perform(player, GRACE_TICKS);
+            case STAFF_SWEEP -> StaffSweep.perform(player, GRACE_TICKS);
+            case ATOMIC_SLASH -> AtomicKatana.perform(player, GRACE_TICKS);
             case BAG_THROW, BAG_CYCLE -> {
             }
         }

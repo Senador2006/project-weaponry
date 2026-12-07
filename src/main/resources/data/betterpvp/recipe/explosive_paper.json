@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:gunpowder"
+  ],
+  "result": {
+    "id": "betterpvp:explosive_paper",
+    "count": 2
+  }
+}

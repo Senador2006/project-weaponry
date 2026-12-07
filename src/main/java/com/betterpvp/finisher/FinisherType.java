@@ -31,7 +31,11 @@ public enum FinisherType {
     /** Scythe (v0.3.0): a scythe hit or uppercut with the Colheita perk. */
     SCYTHE(ComboType.SCYTHE),
     /** Glove (v0.3.0): a punch or Soco Pesado with the Barragem perk. */
-    GLOVE(ComboType.GLOVE);
+    GLOVE(ComboType.GLOVE),
+    /** Katana (v1.2.0): a hit or Corte with the Iaido perk; the damage waits for the sheath. */
+    KATANA(ComboType.KATANA),
+    /** Bastão (v1.2.0): a hit or Varredura with the Dispersão perk. */
+    STAFF(ComboType.STAFF);
 
     public final ComboType combo;
     /** Started by an arrow hitting the target instead of a melee hit. */

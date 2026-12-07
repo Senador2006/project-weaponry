@@ -179,6 +179,15 @@ public final class ComboHud {
         if (com.betterpvp.combat.DragonHalberd.isDragonHalberd(main)) {
             return ComboType.DRAGON_HALBERD;
         }
+        if (com.betterpvp.combat.AtomicKatana.isAtomicKatana(main)) {
+            return ComboType.ATOMIC;
+        }
+        if (WeaponRules.isKatana(main)) {
+            return ComboType.KATANA;
+        }
+        if (WeaponRules.isStaff(main)) {
+            return ComboType.STAFF;
+        }
         if (WeaponRules.isSword(main)) {
             return ComboType.SWORD;
         }

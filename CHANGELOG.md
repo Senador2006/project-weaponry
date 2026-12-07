@@ -29,6 +29,35 @@ Regras:
 
 ---
 
+## [1.2.0] — 2026-12-05 — Samurais e Ninjas
+
+Armas orientais, arremessáveis com cargas, uma estrutura nova e a Katana Atômica. Plano e testes: [v1.2.0_Samurai_and_Ninjas.md](docs/atualizacoes/v1.2.0_Samurai_and_Ninjas.md).
+
+### Adicionado
+- **Comando `/projectweaponry`** e o **livro-guia** (`/projectweaponry guide`, para qualquer jogador; não dá um segundo guia). O texto do guia vem das traduções, então ele se atualiza junto com o mod. O guia também fica na aba do mod e num atril da Torre do Vento.
+- **Katana** (7 tiers): rápida e leve (ferro: 5 de dano, 2,0 golpes/s). Botão direito: **Corte**, que avança até 2 blocos e corta o primeiro alvo à frente; recarga de 0,6 s. Combo **Iaido** (5 acertos): o Corte recarrega na metade do tempo por 10 s. Finisher próprio: o saque atravessa o alvo, e ele só cai quando a lâmina volta para a bainha. Na cintura, aparece embainhada.
+- **Bastão** (7 tiers): alcance de 4 blocos (ferro: 4 de dano, 1,6 golpes/s). Botão direito: **Varrida**, que acerta todos num arco de 120° e empurra para longe (nunca para cima). Combo **Dispersão** (5): a próxima Varrida empurra o dobro e derruba escudos erguidos por 2 s. Finisher próprio: quatro golpes e uma varrida baixa. Segurado como a lança, nas costas na diagonal.
+- **Kunai** (5 cargas, 3 de dano) e **Shuriken** (10 cargas, 2 de dano): arremessados com o botão direito, cada arremesso gasta uma carga. Atravessam o primeiro alvo, caem no chão e devolvem a carga a quem passa por cima. Em 0 cargas o item fica no slot, escurecido. Arremessos no criativo não deixam nada no chão.
+- **Papéis de arremesso** (papel + pólvora / bolsa de tinta / Novelo de Teia → 2), enrolados na kunai ou na shuriken por 3 arremessos: **Explosivo** (só kunai; estouro pequeno que não quebra blocos), **Tinta** (nuvem de tinta menor) e **Teia** (Enredado por 1 s).
+- **Encantamentos:** **Slash** (katana, III), **Posture** (bastão, III) e **Augment** (shuriken, V: um shuriken a mais por nível, em leque; o mesmo alvo leva no máximo 3 de um arremesso; só na Torre do Vento).
+- **Torre do Vento:** pagode de bambu nas selvas de bambu, com baús de papéis, kunais e shurikens; no terraço, o **Altar do Vento**, um baú com papéis explosivos e um livro de Augment, e um atril com o guia. A **Bússola do Vento** sai nos baús de templo da selva (20%).
+- **Katana Atômica** (ritual no Altar do Vento: katana de netherite + estrela do Nether, 4 fragmentos de eco, 8 cargas de vento, 4 blocos de ametista, 8 pólvoras; 5 corações; à noite). 8 de dano, 1,6 golpes/s. Botão direito: **Corte Duplo**, que atravessa o alvo e volta cortando de novo. Combo **Átomo** (5): a volta seguinte abre um círculo de 5 blocos de raio por 5 s em que o dono some e fica preso, e todos os outros lá dentro também ficam presos (andar para fora puxa de volta) e levam uma barragem de cortes (máx. 12 por alvo); só um empurrão tira alguém de lá, e um empurrão que tira o dono acaba com o círculo. Um Corte Duplo que erra volta à pose normal em vez de ficar parado no fim do corte. É um item especial (anunciado, cai na morte).
+- Mobs que nascem com espada podem nascer com katana ou bastão (`mobSpawnKatanaStaff`); katana e bastão aceitam Revestimentos e a Pedra de Amolar.
+- Animações novas (`tools/animations/samurai.py`) e texturas novas (`tools/textures/samurai.py`, Altar do Vento em `altars.py`, Torre em `tools/structures/wind_tower.py`).
+- Visual: katanas curvas desenhadas à mão (empunhadura trançada, tsuba oval, habaki; a de madeira é um bokken), bainha laqueada com boca e ponteira do tier; bastão de bambu com nós e ponteiras do tier, com textura própria na mão (como as lanças vanilla); kunai em folha com nervura, cabo de cordão e argola.
+- **Katana Atômica em 3D** (`tools/textures/atomic_katana.py`): lâmina curva de "aço do vazio" com estrelas, sulco violeta e hamon que brilham no escuro, fio de plasma ciano; tsuba octogonal com anel brilhante e um átomo em cada face; bainha branca com faixas ciano na cintura.
+- 32 GameTests novos (250 no total).
+
+### Alterado
+- `/betterpvp` continua funcionando nesta versão, mas o comando agora se chama `/projectweaponry`.
+- `PROTOCOL_VERSION` 10 (pacotes de ação novos): cliente e servidor precisam estar na 1.2.0.
+
+### Observações
+- Receitas da kunai (ferro + sílex + linha) e da shuriken (ferro + pepita) mudaram em relação ao plano, porque ferro + sílex já é o isqueiro e um lingote sozinho já vira pepitas.
+- Os sons do Corte e da bainha reaproveitam os do finisher da espada, com outro tom.
+
+---
+
 ## [1.1.0] — 2026-12-02 — Battle Gadgets
 
 Itens de combate de apoio feitos com materiais vanilla. Plano e testes: [v1.1.0_Battle_Gadgets.md](docs/atualizacoes/v1.1.0_Battle_Gadgets.md).

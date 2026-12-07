@@ -1,0 +1,29 @@
+{
+  "altar": "betterpvp:wind_altar",
+  "catalyst": "betterpvp:netherite_katana",
+  "offerings": [
+    {
+      "item": "minecraft:nether_star",
+      "count": 1
+    },
+    {
+      "item": "minecraft:echo_shard",
+      "count": 4
+    },
+    {
+      "item": "minecraft:wind_charge",
+      "count": 8
+    },
+    {
+      "item": "minecraft:amethyst_block",
+      "count": 4
+    },
+    {
+      "item": "minecraft:gunpowder",
+      "count": 8
+    }
+  ],
+  "result": "betterpvp:atomic_katana",
+  "health_cost": 10.0,
+  "night_only": true
+}

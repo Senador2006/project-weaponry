@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "betterpvp:sonic_wave"
+    "betterpvp:sonic_wave",
+    "betterpvp:atomic_cut"
   ]
 }

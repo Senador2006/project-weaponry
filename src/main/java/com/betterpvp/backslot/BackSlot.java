@@ -52,6 +52,12 @@ public final class BackSlot {
         if (WeaponRules.isSword(stack) || WeaponRules.isDagger(stack)) {
             return Place.WAIST;
         }
+        if (WeaponRules.isKatana(stack) || com.betterpvp.combat.AtomicKatana.isAtomicKatana(stack)) {
+            return Place.WAIST; // sheathed at the hip (v1.2.0: its model shows the scabbard when carried)
+        }
+        if (WeaponRules.isStaff(stack)) {
+            return Place.BACK; // upright on the back (v1.2.0, BackSlotLayer)
+        }
         if (com.betterpvp.combat.AbyssBlade.isAbyssBlade(stack)) {
             return Place.BACK; // it guards like a shield, but it's a greatsword
         }

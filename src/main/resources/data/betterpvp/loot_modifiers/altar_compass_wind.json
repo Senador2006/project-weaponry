@@ -1,0 +1,11 @@
+{
+  "type": "betterpvp:add_altar_compass",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/jungle_temple"
+    }
+  ],
+  "altar": "wind",
+  "chance": 0.2
+}

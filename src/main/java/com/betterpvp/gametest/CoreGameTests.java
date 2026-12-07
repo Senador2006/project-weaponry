@@ -246,7 +246,9 @@ final class CoreGameTests {
             helper.assertTrue(seen.contains(com.betterpvp.registry.ModItems.IRON_DAGGER.get())
                     && seen.contains(com.betterpvp.registry.ModItems.IRON_SCYTHE.get())
                     && seen.contains(com.betterpvp.registry.ModItems.IRON_GLOVE.get()), "the iron dagger, scythe and glove join it: " + seen);
-            helper.assertTrue(seen.size() == 4, "and nothing else comes out of a sword: " + seen);
+            helper.assertTrue(seen.contains(com.betterpvp.registry.ModItems.IRON_KATANA.get())
+                    && seen.contains(com.betterpvp.registry.ModItems.IRON_STAFF.get()), "and the iron katana and staff (v1.2.0): " + seen);
+            helper.assertTrue(seen.size() == 6, "and nothing else comes out of a sword: " + seen);
             zombie.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
             helper.assertFalse(com.betterpvp.combat.MobSpawnWeapons.roll(zombie, random), "a zombie without a weapon stays without one");
             zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
@@ -264,6 +266,9 @@ final class CoreGameTests {
                 }
                 if (id.getPath().endsWith("_altar")) {
                     continue; // the ritual altars: only found in the world (their structures)
+                }
+                if (item == com.betterpvp.registry.ModItems.GUIDE.get()) {
+                    continue; // from /projectweaponry guide, the creative tab and the Torre do Vento (v1.2.0)
                 }
                 if (item == com.betterpvp.registry.ModItems.ALTAR_COMPASS.get()) {
                     continue; // only in structure chests, never crafted (altar_compass_not_craftable)

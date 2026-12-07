@@ -50,10 +50,14 @@ public final class Entangle {
      * can't be held (a boss, a spectator, dead).
      */
     public static boolean apply(LivingEntity target, @Nullable Entity cause) {
+        return apply(target, cause, ServerConfig.SPEC.isLoaded() ? ServerConfig.WEB_TICKS.getAsInt() : 40);
+    }
+
+    /** Entangles {@code target} for {@code ticks} (the Papel de Teia's short hold, v1.2.0). */
+    public static boolean apply(LivingEntity target, @Nullable Entity cause, int ticks) {
         if (!(target.level() instanceof ServerLevel level) || Gadgets.isImmune(target) || target.isSpectator() || !target.isAlive()) {
             return false;
         }
-        int ticks = ServerConfig.SPEC.isLoaded() ? ServerConfig.WEB_TICKS.getAsInt() : 40;
         long until = level.getGameTime() + ticks;
         long current = target.hasData(ModAttachments.ENTANGLED_UNTIL) ? target.getData(ModAttachments.ENTANGLED_UNTIL) : 0L;
         target.setData(ModAttachments.ENTANGLED_UNTIL, Math.max(current, until));

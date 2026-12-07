@@ -17,6 +17,7 @@ public final class BetterPvPGameTests {
         SpecialWeaponGameTests.register();
         AltarGameTests.register();
         GadgetGameTests.register();
+        SamuraiGameTests.register();
         GameTestSupport.FUNCTIONS.register(modBus);
         modBus.addListener(GameTestSupport::registerTests);
     }

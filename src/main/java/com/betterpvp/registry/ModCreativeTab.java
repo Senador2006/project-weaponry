@@ -37,9 +37,15 @@ public final class ModCreativeTab {
                 ModItems.DAGGERS.forEach(item -> output.accept(item.get()));
                 ModItems.SCYTHES.forEach(item -> output.accept(item.get()));
                 ModItems.GLOVES.forEach(item -> output.accept(item.get()));
+                ModItems.KATANAS.forEach(item -> output.accept(item.get()));
+                ModItems.STAFFS.forEach(item -> output.accept(item.get()));
+                // throwing weapons and their papers (v1.2.0)
+                output.accept(ModItems.KUNAI.get());
+                output.accept(ModItems.SHURIKEN.get());
+                ModItems.PAPERS.forEach(item -> output.accept(item.get()));
                 // special weapons (made at the altars) and the Crown
                 for (DeferredItem<?> item : List.of(ModItems.GRIM_REAPER, ModItems.BLOOD_TRIDENT, ModItems.ABYSS_BLADE,
-                        ModItems.EARTHBREAKER, ModItems.THUNDER_HAMMER, ModItems.SONIC_CROSSBOW, ModItems.DRAGON_HALBERD, ModItems.CROWN)) {
+                        ModItems.EARTHBREAKER, ModItems.THUNDER_HAMMER, ModItems.SONIC_CROSSBOW, ModItems.DRAGON_HALBERD, ModItems.ATOMIC_KATANA, ModItems.CROWN)) {
                     output.accept(item.get());
                 }
                 // each altar, then the compass that finds it
@@ -56,6 +62,7 @@ public final class ModCreativeTab {
                 // support
                 output.accept(ModItems.BANDAGE.get());
                 output.accept(ModItems.TRAINING_DUMMY.get());
+                output.accept(ModItems.GUIDE.get());
                 // the mod's enchantments as books, every level (like the vanilla books)
                 parameters.holders().lookupOrThrow(Registries.ENCHANTMENT).listElements()
                         .filter(enchantment -> enchantment.key().identifier().getNamespace().equals(BetterPvP.MODID))

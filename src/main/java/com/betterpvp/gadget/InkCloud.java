@@ -73,14 +73,19 @@ public class InkCloud extends Entity {
 
     /** Bursts a cloud at {@code at}. */
     public static InkCloud burst(ServerLevel level, Vec3 at) {
+        return burst(level, at, ServerConfig.SPEC.isLoaded() ? ServerConfig.INK_RADIUS.get() : 3.5,
+                ServerConfig.SPEC.isLoaded() ? ServerConfig.INK_TICKS.getAsInt() : 120);
+    }
+
+    /** Bursts a cloud of {@code radius} that lasts {@code ticks} at {@code at} (the Papel de Tinta's smaller one, v1.2.0). */
+    public static InkCloud burst(ServerLevel level, Vec3 at, double radius, int ticks) {
         InkCloud cloud = new InkCloud(ModEntities.INK_CLOUD.get(), level);
         cloud.setPos(at);
-        double radius = ServerConfig.SPEC.isLoaded() ? ServerConfig.INK_RADIUS.get() : 3.5;
         if (level.getFluidState(cloud.blockPosition()).is(FluidTags.WATER)) {
             radius *= ServerConfig.SPEC.isLoaded() ? ServerConfig.INK_WATER_MULTIPLIER.get() : 1.5;
         }
         cloud.radius = radius;
-        cloud.lifetime = ServerConfig.SPEC.isLoaded() ? ServerConfig.INK_TICKS.getAsInt() : 120;
+        cloud.lifetime = ticks;
         level.addFreshEntity(cloud);
         ACTIVE.add(cloud);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SQUID_SQUIRT, SoundSource.PLAYERS, 1.2F, 0.8F);

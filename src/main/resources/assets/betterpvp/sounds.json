@@ -277,5 +277,25 @@
     "sounds": [
       "betterpvp:bandage/use"
     ]
+  },
+  "katana.slash": {
+    "subtitle": "subtitles.betterpvp.katana.slash",
+    "sounds": [
+      {
+        "name": "betterpvp:finisher/iai",
+        "volume": 0.6,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "katana.sheathe": {
+    "subtitle": "subtitles.betterpvp.katana.sheathe",
+    "sounds": [
+      {
+        "name": "betterpvp:finisher/sheathe",
+        "volume": 0.9,
+        "pitch": 1.1
+      }
+    ]
   }
 }

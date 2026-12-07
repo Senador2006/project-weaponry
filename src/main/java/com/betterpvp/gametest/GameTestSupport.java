@@ -176,6 +176,7 @@ final class GameTestSupport {
         ALTAR_STRUCTURES.put("thunder_altar", () -> com.betterpvp.registry.ModBlocks.THUNDER_ALTAR.get());
         ALTAR_STRUCTURES.put("echo_altar", () -> com.betterpvp.registry.ModBlocks.ECHO_ALTAR.get());
         ALTAR_STRUCTURES.put("dragon_altar", () -> com.betterpvp.registry.ModBlocks.DRAGON_ALTAR.get());
+        ALTAR_STRUCTURES.put("wind_tower", () -> com.betterpvp.registry.ModBlocks.WIND_ALTAR.get());
     }
 
     static Identifier id(String path) {

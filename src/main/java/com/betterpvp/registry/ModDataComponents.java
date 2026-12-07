@@ -38,6 +38,18 @@ public final class ModDataComponents {
                     .persistent(com.betterpvp.gadget.CombatBag.CODEC)
                     .networkSynchronized(com.betterpvp.gadget.CombatBag.STREAM_CODEC));
 
+    /** Kunai and shuriken (v1.2.0): the throws left, out of the maximum. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.betterpvp.throwing.Charges>> CHARGES =
+            COMPONENTS.registerComponentType("charges", builder -> builder
+                    .persistent(com.betterpvp.throwing.Charges.CODEC)
+                    .networkSynchronized(com.betterpvp.throwing.Charges.STREAM_CODEC));
+
+    /** A paper on a kunai or shuriken (v1.2.0): its kind and the throws left. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.betterpvp.throwing.ThrowPaper>> THROW_PAPER =
+            COMPONENTS.registerComponentType("throw_paper", builder -> builder
+                    .persistent(com.betterpvp.throwing.ThrowPaper.CODEC)
+                    .networkSynchronized(com.betterpvp.throwing.ThrowPaper.STREAM_CODEC));
+
     public static void register(IEventBus modBus) {
         COMPONENTS.register(modBus);
     }

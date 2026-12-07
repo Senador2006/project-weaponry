@@ -18,6 +18,7 @@ estes scripts a partir de poses-chave. Edite as poses aqui e gere de novo; não 
 | `abyss_blade.py` | `abyss_blade_hold`, `abyss_blade_swing`, `abyss_blade_guard` (camada própria, abaixo da principal: ver `AbyssBladeClient`); `abyss_blade_charge`, `abyss_blade_spin` (Giro) e `abyss_blade_fury` (começo da Fúria), na camada principal |
 | `earthbreaker.py` | `earthbreaker_hold`, `earthbreaker_swing` (camada de duas mãos, a mesma da Lâmina); `earthbreaker_charge` e `earthbreaker_quake` (Terremoto), na camada principal |
 | `ranged.py` | `finisher_bow_draw`, `finisher_trident_pull`, `finisher_trident_letgo`, `finisher_trident_catch` |
+| `samurai.py` | `katana_slash`, `atomic_slash`, `atomic_return` (Corte Duplo), `staff_sweep`; `finisher_katana_through`, `finisher_katana_wait`, `finisher_katana_sheathe`, `finisher_staff_strikes`, `finisher_staff_sweep` (os tempos batem com `KatanaFinisherTimeline` e `StaffFinisherTimeline`; a katana usa o rig da espada, o cajado o da lança) |
 
 Feitos à mão (não gerados): `finisher_crossbow_aim`, `finisher_crossbow_reload` e `slide`.
 

@@ -49,6 +49,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <li>Altar do Trovão: Martelo do Trovão.</li>
  * <li>Altar do Eco: Besta Sônica.</li>
  * <li>Altar do Dragão: Alabarda do Dragão.</li>
+ * <li>Altar do Vento: Katana Atômica (v1.2.0, on top of the Torre do Vento).</li>
  * </ul>
  *
  * Use it holding a ritual's catalyst with the offerings dropped on top; with an empty hand it lists
@@ -64,7 +65,9 @@ public class AltarBlock extends Block {
         EARTH(ChatFormatting.YELLOW, 0xB8823A, () -> ParticleTypes.DUST_PLUME),
         THUNDER(ChatFormatting.AQUA, 0x57D6FF, () -> ParticleTypes.ELECTRIC_SPARK),
         ECHO(ChatFormatting.DARK_AQUA, 0x18A89A, () -> ParticleTypes.SCULK_CHARGE_POP),
-        DRAGON(ChatFormatting.LIGHT_PURPLE, 0xE46FD6, () -> ParticleTypes.REVERSE_PORTAL);
+        DRAGON(ChatFormatting.LIGHT_PURPLE, 0xE46FD6, () -> ParticleTypes.REVERSE_PORTAL),
+        /** v1.2.0: on the terrace of the Torre do Vento. */
+        WIND(ChatFormatting.GREEN, 0x9CE8C0, () -> ParticleTypes.CHERRY_LEAVES);
 
         public static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
         public static final StreamCodec<ByteBuf, Kind> STREAM_CODEC =
@@ -91,9 +94,10 @@ public class AltarBlock extends Block {
             return name().toLowerCase(java.util.Locale.ROOT);
         }
 
-        /** The altar's structure: {@code betterpvp:<kind>_altar}. */
+        /** The altar's structure: {@code betterpvp:<kind>_altar}; the Altar do Vento's is the Torre do Vento. */
         public ResourceKey<Structure> structure() {
-            return ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(BetterPvP.MODID, getSerializedName() + "_altar"));
+            String path = this == WIND ? "wind_tower" : getSerializedName() + "_altar";
+            return ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(BetterPvP.MODID, path));
         }
 
         /** The altar block's name ("Altar de Sangue"). */

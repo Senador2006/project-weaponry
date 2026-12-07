@@ -68,7 +68,7 @@ public final class WeaponRules {
     public static boolean isSpecialWeapon(ItemStack stack) {
         return GrimReaper.isGrimReaper(stack) || BloodTrident.isBloodTrident(stack) || AbyssBlade.isAbyssBlade(stack)
                 || Earthbreaker.isEarthbreaker(stack) || ThunderHammer.isThunderHammer(stack) || SonicCrossbow.isSonicCrossbow(stack)
-                || DragonHalberd.isDragonHalberd(stack);
+                || DragonHalberd.isDragonHalberd(stack) || AtomicKatana.isAtomicKatana(stack);
     }
 
     /** Held with both hands (Lâmina do Abismo, Rompe-Terra): the off hand stays empty while it's in the main hand. */
@@ -103,6 +103,16 @@ public final class WeaponRules {
     /** Dupla "Brigão" (v0.3.0): a glove in the main hand, a shield in the off hand. */
     public static boolean isBrawler(Player player) {
         return isGlove(player.getMainHandItem()) && hasShieldInOffhand(player);
+    }
+
+    /** Any katana (the {@code betterpvp:katanas} tag, v1.2.0); not the Katana Atômica, which is an altar weapon. */
+    public static boolean isKatana(ItemStack stack) {
+        return stack.is(ModTags.KATANAS);
+    }
+
+    /** Any staff (the {@code betterpvp:staffs} tag, v1.2.0). */
+    public static boolean isStaff(ItemStack stack) {
+        return stack.is(ModTags.STAFFS);
     }
 
     /** Any scythe (the {@code betterpvp:scythes} tag, v0.3.0). */

@@ -103,6 +103,15 @@ public final class ModAttachments {
                     .sync(ByteBufCodecs.VAR_LONG)
                     .build());
 
+    /**
+     * Katana Atômica (v1.2.0): the Átomo's circle around its owner (center and times). Synced to
+     * everyone: the owner's own client refuses Dash/Double Jump/Slide in it, and everyone hides the owner.
+     */
+    public static final Supplier<AttachmentType<com.betterpvp.combat.AtomicZone>> ATOMIC_ZONE = ATTACHMENTS.register("atomic_zone",
+            () -> AttachmentType.builder(() -> com.betterpvp.combat.AtomicZone.NONE)
+                    .sync(com.betterpvp.combat.AtomicZone.STREAM_CODEC)
+                    .build());
+
     /** BackSlot: the weapons shown on a player's body. Picked by the server, synced to everyone (the owner too). */
     public static final Supplier<AttachmentType<com.betterpvp.backslot.BackItems>> BACK_ITEMS = ATTACHMENTS.register("back_items",
             () -> AttachmentType.builder(() -> com.betterpvp.backslot.BackItems.EMPTY)

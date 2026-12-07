@@ -24,6 +24,7 @@ public final class MovementRules {
         return isEnabled()
                 && !com.betterpvp.gadget.Entangle.isEntangled(player) // Novelo de Teia
                 && !com.betterpvp.gadget.HoneyPuddle.isSticky(player) // Frasco de Mel
+                && !com.betterpvp.combat.AtomicKatana.inOwnZone(player) // Átomo: the owner can't leave its circle
                 && !(ServerConfig.STUN_BLOCKS_MOVEMENT.getAsBoolean() && com.betterpvp.combat.Stun.isStunned(player))
                 && !player.isSpectator()
                 && !player.isPassenger()

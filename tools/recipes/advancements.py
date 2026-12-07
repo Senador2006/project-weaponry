@@ -21,6 +21,8 @@ OVERRIDES = {
     "honey_flask": ["minecraft:honey_bottle"],
     "whetstone": ["minecraft:flint"],
     "combat_bag": ["minecraft:leather"],
+    "kunai": ["minecraft:iron_ingot"],
+    "shuriken": ["minecraft:iron_ingot"],
 }
 
 

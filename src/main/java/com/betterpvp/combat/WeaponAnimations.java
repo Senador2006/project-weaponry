@@ -78,6 +78,20 @@ public final class WeaponAnimations {
     // Glove finisher cutscene
     public static final Identifier FINISHER_GLOVE_BARRAGE = id("finisher_glove_barrage");
     public static final Identifier FINISHER_GLOVE_FINAL = id("finisher_glove_final");
+    // Katana, Bastão and Katana Atômica (v1.2.0, tools/animations/samurai.py)
+    public static final Identifier KATANA_SLASH = id("katana_slash");
+    public static final Identifier STAFF_SWEEP = id("staff_sweep");
+    public static final Identifier ATOMIC_SLASH = id("atomic_slash");
+    public static final Identifier ATOMIC_RETURN = id("atomic_return");
+    /** Corte Duplo that missed: from the slash's held pose back to holding (no way back). */
+    public static final Identifier ATOMIC_MISS = id("atomic_miss");
+    // Katana finisher cutscene: the step through, the wait with the blade out, the blade back in its sheath
+    public static final Identifier FINISHER_KATANA_THROUGH = id("finisher_katana_through");
+    public static final Identifier FINISHER_KATANA_WAIT = id("finisher_katana_wait");
+    public static final Identifier FINISHER_KATANA_SHEATHE = id("finisher_katana_sheathe");
+    // Staff finisher cutscene: the strikes on the body, then the sweep that sends it away
+    public static final Identifier FINISHER_STAFF_STRIKES = id("finisher_staff_strikes");
+    public static final Identifier FINISHER_STAFF_SWEEP = id("finisher_staff_sweep");
 
     /**
      * The heavy attack charge for what {@code player} holds (the Lâmina do Abismo has its own Giro,

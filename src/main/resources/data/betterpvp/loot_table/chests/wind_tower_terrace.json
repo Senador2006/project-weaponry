@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item", "name": "betterpvp:explosive_paper",
+          "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 4 } }]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item", "name": "minecraft:book",
+          "functions": [{
+            "function": "minecraft:set_enchantments",
+            "enchantments": { "betterpvp:augment": { "type": "minecraft:uniform", "min": 1, "max": 3 } }
+          }]
+        }
+      ]
+    },
+    {
+      "rolls": { "type": "minecraft:uniform", "min": 1, "max": 2 },
+      "entries": [
+        { "type": "minecraft:item", "name": "betterpvp:kunai", "weight": 1 },
+        { "type": "minecraft:item", "name": "betterpvp:shuriken", "weight": 1 },
+        {
+          "type": "minecraft:item", "name": "minecraft:wind_charge", "weight": 2,
+          "functions": [{ "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 2, "max": 6 } }]
+        },
+        {
+          "type": "minecraft:item", "name": "minecraft:golden_apple", "weight": 1
+        }
+      ]
+    }
+  ]
+}

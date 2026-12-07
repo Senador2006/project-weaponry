@@ -87,7 +87,8 @@ public record BladeCoating(Kind kind, int hits) {
             return false;
         }
         return WeaponRules.isSword(stack) || WeaponRules.isAxe(stack) || WeaponRules.isMace(stack) || WeaponRules.isSpear(stack)
-                || WeaponRules.isDagger(stack) || WeaponRules.isScythe(stack) || WeaponRules.isGlove(stack) || stack.is(Items.TRIDENT);
+                || WeaponRules.isDagger(stack) || WeaponRules.isScythe(stack) || WeaponRules.isGlove(stack) || stack.is(Items.TRIDENT)
+                || WeaponRules.isKatana(stack) || WeaponRules.isStaff(stack); // v1.2.0 (not the kunai and shuriken: they aren't melee)
     }
 
     /** What a hit with this coating does to {@code target}. */

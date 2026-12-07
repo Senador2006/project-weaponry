@@ -27,6 +27,12 @@ public final class ModEnchantments {
     public static final ResourceKey<Enchantment> UPPERCUT = key("uppercut");
     // Glove (v0.3.0)
     public static final ResourceKey<Enchantment> BOXING = key("boxing");
+    // Katana (v1.2.0): the Corte reaches further and hits harder
+    public static final ResourceKey<Enchantment> SLASH = key("slash");
+    // Staff (v1.2.0): the Varredura hits harder and pushes further
+    public static final ResourceKey<Enchantment> POSTURE = key("posture");
+    // Shuriken (v1.2.0, treasure, Torre do Vento only): more shurikens per throw
+    public static final ResourceKey<Enchantment> AUGMENT = key("augment");
     // Axe
     public static final ResourceKey<Enchantment> HEAVY_SLASH = key("heavy_slash");
     // Mace

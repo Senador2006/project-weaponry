@@ -105,7 +105,22 @@ public enum ComboType {
      * interruptible. Perk "Asas do Dragão" (40 s): elytra wings over the armor, a glide that keeps
      * its speed and a Dash that shoots forward while gliding. No finisher.
      */
-    DRAGON_HALBERD("dragonHalberd", false, 5, 300, 800, 0, 1200, 0xFFB040E0);
+    DRAGON_HALBERD("dragonHalberd", false, 5, 300, 800, 0, 1200, 0xFFB040E0),
+    /**
+     * Katana "Iaido" (v1.2.0): hits and slashes with the katana. Perk (10 s): the slash recharges in
+     * half the time. Its finisher waits for the blade to go back into the sheath.
+     */
+    KATANA("katana", true, 5, 60, 200, 0, 900, 0xFFE8E4DA),
+    /**
+     * Staff "Dispersão" (v1.2.0): hits and sweeps with the staff. Perk (one use, 10 s at most): the
+     * next sweep knocks raised shields down for 2 s and pushes twice as hard.
+     */
+    STAFF("staff", true, 5, 60, 200, 1, 800, 0xFF9CC76A),
+    /**
+     * Katana Atômica "Átomo" (v1.2.0): hits and double slashes with it. Perk (one use, 10 s at most):
+     * the next double slash that lands opens the circle of cuts. No finisher.
+     */
+    ATOMIC("atomicKatana", true, 5, 60, 200, 1, 900, 0xFF7FE8FF);
 
     /** The dupla combos (shown with their name on the HUD). */
     public boolean isDupla() {

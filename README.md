@@ -2,7 +2,7 @@
 
 Mod para Minecraft (NeoForge) que deixa o PvP e o PvE mais dinâmicos: novas ações para cada arma, Dash, Double Jump e Slide, encantamentos, combos, finishers em cutscene, parry, duplas de armas, armas especiais feitas em altares raros e gadgets de combate com materiais vanilla (dardos, novelo de teia, bolsas de tinta, estilhaços, revestimentos de lâmina, frasco de mel, pedra de amolar e a bolsa de combate). É **simples de entender e divertido de dominar**.
 
-**Versão atual:** 1.1.0 · [Changelog](CHANGELOG.md) · [Documento de design](docs/DESIGN.md)
+**Versão atual:** 1.2.0 · [Changelog](CHANGELOG.md) · [Documento de design](docs/DESIGN.md)
 
 > Antes se chamava **Better PvP**. O ID do mod continua `betterpvp` (itens, blocos, encantamentos e configs), então mundos e configs antigos continuam funcionando.
 

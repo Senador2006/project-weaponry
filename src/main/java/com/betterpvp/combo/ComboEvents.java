@@ -117,6 +117,15 @@ public final class ComboEvents {
             return ComboType.TWINS; // only hits in the back count (checked by the caller)
         }
         ItemStack main = attacker.getMainHandItem();
+        if (com.betterpvp.combat.AtomicKatana.isAtomicKatana(main)) {
+            return ComboType.ATOMIC; // Átomo: hits and double slashes
+        }
+        if (WeaponRules.isKatana(main)) {
+            return ComboType.KATANA; // Iaido: hits and Cortes
+        }
+        if (WeaponRules.isStaff(main)) {
+            return ComboType.STAFF; // Dispersão: hits and Varreduras
+        }
         if (WeaponRules.isSword(main)) {
             return ComboType.SWORD;
         }

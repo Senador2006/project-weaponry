@@ -6,6 +6,7 @@
     "betterpvp:grappling_hook",
     "betterpvp:double_arrow",
     "betterpvp:backstabbing",
-    "betterpvp:silent"
+    "betterpvp:silent",
+    "betterpvp:augment"
   ]
 }

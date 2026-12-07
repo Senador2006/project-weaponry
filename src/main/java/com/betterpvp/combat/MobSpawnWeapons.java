@@ -38,6 +38,8 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
  * <li>Zombified Piglin, Piglin (its melee half; the crossbow stays 50%): golden sword, spear + golden trio.</li>
  * <li>Piglin Brute: golden axe + golden trio. Wither Skeleton: stone sword + stone trio.
  * Vindicator: iron axe + iron trio.</li>
+ * <li>v1.2.0: the katana and the staff of the same material join each list too, as equal entries
+ * ({@code mobSpawnKatanaStaff}).</li>
  * </ul>
  * The spawn marks the mob (FinalizeSpawnEvent runs before vanilla picks the equipment) and the
  * roll happens when it joins the level, so mobs placed by world generation get it too.
@@ -46,7 +48,32 @@ import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
 public final class MobSpawnWeapons {
     private static final String ROLL_TAG = BetterPvP.MODID + ":roll_spawn_weapon";
 
-    private record Pool(List<Item> vanilla, List<Supplier<? extends Item>> added) {}
+    private record Pool(List<Item> vanilla, List<Supplier<? extends Item>> added, List<Supplier<? extends Item>> samurai) {
+        Pool(List<Item> vanilla, List<Supplier<? extends Item>> added) {
+            this(vanilla, added, samuraiOf(added));
+        }
+
+        /** The new weapons in play: the trio, plus the katana and staff of the same material (v1.2.0, {@code mobSpawnKatanaStaff}). */
+        List<Supplier<? extends Item>> all() {
+            if (!ServerConfig.SPEC.isLoaded() || !ServerConfig.MOB_SPAWN_KATANA_STAFF.getAsBoolean()) {
+                return added;
+            }
+            List<Supplier<? extends Item>> all = new java.util.ArrayList<>(added);
+            all.addAll(samurai);
+            return all;
+        }
+    }
+
+    private static List<Supplier<? extends Item>> samuraiOf(List<Supplier<? extends Item>> trio) {
+        Supplier<? extends Item> first = trio.get(0);
+        if (first == ModItems.IRON_DAGGER) {
+            return List.of(ModItems.IRON_KATANA, ModItems.IRON_STAFF);
+        }
+        if (first == ModItems.GOLDEN_DAGGER) {
+            return List.of(ModItems.GOLDEN_KATANA, ModItems.GOLDEN_STAFF);
+        }
+        return List.of(ModItems.STONE_KATANA, ModItems.STONE_STAFF);
+    }
 
     private static final List<Supplier<? extends Item>> IRON = List.of(ModItems.IRON_DAGGER, ModItems.IRON_SCYTHE, ModItems.IRON_GLOVE);
     private static final List<Supplier<? extends Item>> GOLD = List.of(ModItems.GOLDEN_DAGGER, ModItems.GOLDEN_SCYTHE, ModItems.GOLDEN_GLOVE);
@@ -96,11 +123,12 @@ public final class MobSpawnWeapons {
         if (pool == null || !pool.vanilla().contains(held.getItem())) {
             return false;
         }
-        int pick = random.nextInt(pool.vanilla().size() + pool.added().size());
+        List<Supplier<? extends Item>> added = pool.all();
+        int pick = random.nextInt(pool.vanilla().size() + added.size());
         if (pick < pool.vanilla().size()) {
             return false; // a vanilla entry of the list: it stays as vanilla rolled it
         }
-        ItemStack weapon = new ItemStack(pool.added().get(pick - pool.vanilla().size()).get());
+        ItemStack weapon = new ItemStack(added.get(pick - pool.vanilla().size()).get());
         ItemEnchantments enchantments = held.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
         for (var entry : enchantments.entrySet()) {
             Holder<Enchantment> enchantment = entry.getKey();

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_ingot",
+    "minecraft:flint",
+    "minecraft:string"
+  ],
+  "result": {
+    "id": "betterpvp:kunai"
+  }
+}

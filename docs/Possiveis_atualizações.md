@@ -493,6 +493,7 @@ Esforço: **P** = pequeno (poucos dias), **M** = médio, **G** = grande.
 | **v0.3.0** | [Armas novas](atualizacoes/v0.3.0_Armas_Novas.md) | Itens próprios, Adaga, Foice, Luva, Sangramento, Bandagem, Silencioso, e as duplas Main-gauche, Gêmeas, Brigão e Ceifa |
 | **v0.4.0** | [Armas especiais](atualizacoes/v0.4.0_Armas_Especiais.md) | Ceifadora, Tridente de Sangue, Rompe-Terra, Lâmina do Abismo e Coroa, cada um feito no ritual do seu altar (estruturas raras); caem ao morrer e avisos no chat. A "uma por mundo" e a Caçada saíram na revisão |
 | **v1.1.0** | [Battle Gadgets](atualizacoes/v1.1.0_Battle_Gadgets.md) | Bússola do Altar, Bolsas de Tinta (normal e brilhante), Novelo de Teia, Dardos de Sílex, Estilhaços de Espeleotema, Revestimentos de Lâmina, Frasco de Mel, Pedra de Amolar e Bolsa de Combate, tudo com materiais vanilla. A Bomba de fumaça virou a Bolsa de Tinta |
+| **v1.2.0** | [Samurais e Ninjas](atualizacoes/v1.2.0_Samurai_and_Ninjas.md) | Rascunho. Katana, Bastão, Kunai, Shuriken, papéis, o encantamento Aumentar, a Torre do Vento, a Katana Atômica e o livro-guia em `/projectweaponry guide` |
 
 **Ainda sem versão** (§5): Peso da armadura, Medidor de estilo, Finishers do ambiente, Wall jump, Escalar bordas, Parkour, Ricochete, Mobs que usam as mecânicas, Kill feed, Duelos.
 

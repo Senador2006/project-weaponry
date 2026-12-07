@@ -69,6 +69,21 @@ public final class ClientCombat {
                 handleThunderStrike(event, minecraft, player);
             } else if (WeaponRules.isMace(player.getMainHandItem())) {
                 handleMaceThrow(event, minecraft, player);
+            } else if (com.betterpvp.combat.AtomicKatana.holds(player)) {
+                handleSlashAction(event, minecraft, player, Action.ATOMIC_SLASH,
+                        com.betterpvp.combat.AtomicKatana.canSlash(player, state, 0), 0, WeaponAnimations.ATOMIC_SLASH);
+            } else if (WeaponRules.isKatana(player.getMainHandItem())) {
+                boolean ready = com.betterpvp.combat.KatanaSlash.canSlash(player, state, 0);
+                int cooldown = com.betterpvp.combat.KatanaSlash.cooldownTicks(player);
+                if (handleSlashAction(event, minecraft, player, Action.KATANA_SLASH, ready, cooldown, WeaponAnimations.KATANA_SLASH)) {
+                    state.katanaSlashReadyAt = player.level().getGameTime() + cooldown;
+                }
+            } else if (WeaponRules.isStaff(player.getMainHandItem())) {
+                boolean ready = com.betterpvp.combat.StaffSweep.canSweep(player, state, 0);
+                int cooldown = com.betterpvp.combat.StaffSweep.cooldownTicks();
+                if (handleSlashAction(event, minecraft, player, Action.STAFF_SWEEP, ready, cooldown, WeaponAnimations.STAFF_SWEEP)) {
+                    state.staffSweepReadyAt = player.level().getGameTime() + cooldown;
+                }
             } else if (WeaponRules.isScythe(player.getMainHandItem())) {
                 handleUppercut(event, minecraft, player, state);
             } else if (WeaponRules.isGlove(player.getMainHandItem())) {
@@ -131,6 +146,33 @@ public final class ClientCombat {
         player.getCooldowns().addCooldown(player.getMainHandItem(), cooldown);
         ModAnimations.play(player, WeaponAnimations.SCYTHE_UPPERCUT, ANIMATION_FADE_TICKS, UPPERCUT_FIRST_PERSON_TICKS);
         ClientPacketDistributor.sendToServer(new CombatActionPayload(Action.UPPERCUT));
+    }
+
+    /**
+     * Right click with a katana (Corte), a staff (Varredura) or the Katana Atômica (Corte duplo): a
+     * shield in the off hand still blocks unless sneaking. Predicts the cooldown ({@code cooldown} 0 =
+     * the server sets it) and the animation; true when the action was sent.
+     */
+    private static boolean handleSlashAction(InputEvent.InteractionKeyMappingTriggered event, Minecraft minecraft, LocalPlayer player,
+                                             Action action, boolean ready, int cooldown, net.minecraft.resources.Identifier animation) {
+        if (WeaponRules.hasShieldInOffhand(player) && !player.isShiftKeyDown()) {
+            return false;
+        }
+        if (minecraft.hitResult instanceof BlockHitResult blockHit && blockHit.getType() == HitResult.Type.BLOCK
+                && isInteractiveBlock(minecraft, blockHit.getBlockPos())) {
+            return false;
+        }
+        event.setCanceled(true);
+        event.setSwingHand(false);
+        if (!ready || player.getCooldowns().isOnCooldown(player.getMainHandItem())) {
+            return false;
+        }
+        if (cooldown > 0) {
+            player.getCooldowns().addCooldown(player.getMainHandItem(), cooldown);
+        }
+        ModAnimations.play(player, animation, ANIMATION_FADE_TICKS, UPPERCUT_FIRST_PERSON_TICKS);
+        ClientPacketDistributor.sendToServer(new CombatActionPayload(action));
+        return true;
     }
 
     /** Right click with a glove = Soco Pesado (a shield in the off hand still blocks unless sneaking). */

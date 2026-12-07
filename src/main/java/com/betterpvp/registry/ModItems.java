@@ -169,6 +169,68 @@ public final class ModItems {
         com.betterpvp.gadget.Gadgets.sharesCooldown(HONEY_FLASK);
     }
 
+    // ------------------------------------------------------------------ v1.2.0: Samurais e Ninjas
+    /** Livro-guia: the text comes from the translations; from {@code /projectweaponry guide}, the creative tab and the Torre do Vento. */
+    public static final DeferredItem<com.betterpvp.item.GuideItem> GUIDE = ITEMS.registerItem("guide",
+            com.betterpvp.item.GuideItem::new, com.betterpvp.item.GuideItem::properties);
+
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> WOODEN_KATANA = katana("wooden_katana", ToolMaterial.WOOD, false);
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> STONE_KATANA = katana("stone_katana", ToolMaterial.STONE, false);
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> COPPER_KATANA = katana("copper_katana", ToolMaterial.COPPER, false);
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> IRON_KATANA = katana("iron_katana", ToolMaterial.IRON, false);
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> GOLDEN_KATANA = katana("golden_katana", ToolMaterial.GOLD, false);
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> DIAMOND_KATANA = katana("diamond_katana", ToolMaterial.DIAMOND, false);
+    /** Upgraded from the diamond katana at the smithing table; the Katana Atômica's catalyst. */
+    public static final DeferredItem<com.betterpvp.item.KatanaItem> NETHERITE_KATANA = katana("netherite_katana", ToolMaterial.NETHERITE, true);
+
+    public static final List<DeferredItem<com.betterpvp.item.KatanaItem>> KATANAS =
+            List.of(WOODEN_KATANA, STONE_KATANA, COPPER_KATANA, IRON_KATANA, GOLDEN_KATANA, DIAMOND_KATANA, NETHERITE_KATANA);
+
+    public static final DeferredItem<com.betterpvp.item.StaffItem> WOODEN_STAFF = staff("wooden_staff", ToolMaterial.WOOD, false);
+    public static final DeferredItem<com.betterpvp.item.StaffItem> STONE_STAFF = staff("stone_staff", ToolMaterial.STONE, false);
+    public static final DeferredItem<com.betterpvp.item.StaffItem> COPPER_STAFF = staff("copper_staff", ToolMaterial.COPPER, false);
+    public static final DeferredItem<com.betterpvp.item.StaffItem> IRON_STAFF = staff("iron_staff", ToolMaterial.IRON, false);
+    public static final DeferredItem<com.betterpvp.item.StaffItem> GOLDEN_STAFF = staff("golden_staff", ToolMaterial.GOLD, false);
+    public static final DeferredItem<com.betterpvp.item.StaffItem> DIAMOND_STAFF = staff("diamond_staff", ToolMaterial.DIAMOND, false);
+    public static final DeferredItem<com.betterpvp.item.StaffItem> NETHERITE_STAFF = staff("netherite_staff", ToolMaterial.NETHERITE, true);
+
+    public static final List<DeferredItem<com.betterpvp.item.StaffItem>> STAFFS =
+            List.of(WOODEN_STAFF, STONE_STAFF, COPPER_STAFF, IRON_STAFF, GOLDEN_STAFF, DIAMOND_STAFF, NETHERITE_STAFF);
+
+    /** Kunai (v1.2.0): 5 charges, thrown with the right button. */
+    public static final DeferredItem<com.betterpvp.throwing.ThrowingWeaponItem> KUNAI = ITEMS.registerItem("kunai",
+            properties -> new com.betterpvp.throwing.ThrowingWeaponItem(com.betterpvp.throwing.ThrowingWeaponItem.Kind.KUNAI, properties),
+            properties -> com.betterpvp.throwing.ThrowingWeaponItem.properties(com.betterpvp.throwing.ThrowingWeaponItem.Kind.KUNAI, properties));
+
+    /** Shuriken (v1.2.0): 10 charges, takes the Aumentar. */
+    public static final DeferredItem<com.betterpvp.throwing.ThrowingWeaponItem> SHURIKEN = ITEMS.registerItem("shuriken",
+            properties -> new com.betterpvp.throwing.ThrowingWeaponItem(com.betterpvp.throwing.ThrowingWeaponItem.Kind.SHURIKEN, properties),
+            properties -> com.betterpvp.throwing.ThrowingWeaponItem.properties(com.betterpvp.throwing.ThrowingWeaponItem.Kind.SHURIKEN, properties));
+
+    public static final DeferredItem<com.betterpvp.throwing.ThrowPaperItem> EXPLOSIVE_PAPER = paper("explosive_paper", com.betterpvp.throwing.ThrowPaper.Kind.EXPLOSIVE);
+    public static final DeferredItem<com.betterpvp.throwing.ThrowPaperItem> INK_PAPER = paper("ink_paper", com.betterpvp.throwing.ThrowPaper.Kind.INK);
+    public static final DeferredItem<com.betterpvp.throwing.ThrowPaperItem> WEB_PAPER = paper("web_paper", com.betterpvp.throwing.ThrowPaper.Kind.WEB);
+
+    public static final List<DeferredItem<com.betterpvp.throwing.ThrowPaperItem>> PAPERS = List.of(EXPLOSIVE_PAPER, INK_PAPER, WEB_PAPER);
+
+    /** Katana Atômica (v1.2.0): made at the Altar do Vento from a netherite katana. */
+    public static final DeferredItem<com.betterpvp.item.AtomicKatanaItem> ATOMIC_KATANA = ITEMS.registerItem("atomic_katana",
+            com.betterpvp.item.AtomicKatanaItem::new, com.betterpvp.item.AtomicKatanaItem::properties);
+
+    private static DeferredItem<com.betterpvp.throwing.ThrowPaperItem> paper(String name, com.betterpvp.throwing.ThrowPaper.Kind kind) {
+        return ITEMS.registerItem(name, properties -> new com.betterpvp.throwing.ThrowPaperItem(kind, properties), properties -> properties.stacksTo(16));
+    }
+
+    private static DeferredItem<com.betterpvp.item.KatanaItem> katana(String name, ToolMaterial material, boolean fireResistant) {
+        return ITEMS.registerItem(name, properties -> new com.betterpvp.item.KatanaItem(material, properties),
+                properties -> fireResistant ? properties.fireResistant() : properties);
+    }
+
+    private static DeferredItem<com.betterpvp.item.StaffItem> staff(String name, ToolMaterial material, boolean fireResistant) {
+        return ITEMS.registerItem(name, properties -> new com.betterpvp.item.StaffItem(material, properties),
+                properties -> fireResistant ? properties.fireResistant() : properties);
+    }
+
     /** Bússola do Altar: not craftable, only in vanilla structure chests (one per altar kind, a data component). */
     public static final DeferredItem<com.betterpvp.item.AltarCompassItem> ALTAR_COMPASS = ITEMS.registerItem("altar_compass",
             com.betterpvp.item.AltarCompassItem::new, properties -> properties.stacksTo(1).rarity(Rarity.RARE));
@@ -181,6 +243,7 @@ public final class ModItems {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> THUNDER_ALTAR = altar("thunder_altar", ModBlocks.THUNDER_ALTAR);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> ECHO_ALTAR = altar("echo_altar", ModBlocks.ECHO_ALTAR);
     public static final DeferredItem<net.minecraft.world.item.BlockItem> DRAGON_ALTAR = altar("dragon_altar", ModBlocks.DRAGON_ALTAR);
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> WIND_ALTAR = altar("wind_altar", ModBlocks.WIND_ALTAR);
 
     private static DeferredItem<net.minecraft.world.item.BlockItem> altar(String name,
             net.neoforged.neoforge.registries.DeferredBlock<com.betterpvp.altar.AltarBlock> block) {
@@ -217,6 +280,7 @@ public final class ModItems {
             case THUNDER -> THUNDER_ALTAR.get();
             case ECHO -> ECHO_ALTAR.get();
             case DRAGON -> DRAGON_ALTAR.get();
+            case WIND -> WIND_ALTAR.get();
         };
     }
 

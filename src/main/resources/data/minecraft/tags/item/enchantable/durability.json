@@ -8,6 +8,9 @@
     "betterpvp:earthbreaker",
     "betterpvp:thunder_hammer",
     "betterpvp:sonic_crossbow",
-    "betterpvp:dragon_halberd"
+    "betterpvp:dragon_halberd",
+    "#betterpvp:katanas",
+    "#betterpvp:staffs",
+    "betterpvp:atomic_katana"
   ]
 }

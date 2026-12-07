@@ -192,6 +192,8 @@ public interface FinisherTimeline {
             case DAGGER -> new DaggerFinisherTimeline(anchor, forwardYaw, targetPos);
             case SCYTHE -> new ScytheFinisherTimeline(anchor, forwardYaw, targetPos);
             case GLOVE -> new GloveFinisherTimeline(anchor, forwardYaw, targetPos);
+            case KATANA -> new KatanaFinisherTimeline(anchor, forwardYaw, targetPos);
+            case STAFF -> new StaffFinisherTimeline(anchor, forwardYaw, targetPos);
         };
     }
 

@@ -18,6 +18,16 @@ public final class CombatState {
 
     // ---- scythe uppercut ----
     public long uppercutReadyAt;
+    /** Katana (v1.2.0): when the Corte is ready again; true while it deals its damage. */
+    public long katanaSlashReadyAt;
+    public boolean katanaSlashing;
+    /** Bastão (v1.2.0): when the Varredura is ready again; true while it deals its damage. */
+    public long staffSweepReadyAt;
+    public boolean staffSweeping;
+    /** Katana Atômica (v1.2.0): when the Corte duplo is ready again (set when the return ends). */
+    public long atomicReadyAt;
+    /** Katana Atômica: true while a double slash is under way (between the cut out and the return). */
+    public boolean atomicSlashing;
     /** Server: an uppercut hit is being dealt right now. */
     public boolean uppercutting;
     /** Server: the last entity an uppercut launched, and when (Ceifa opens from it). */

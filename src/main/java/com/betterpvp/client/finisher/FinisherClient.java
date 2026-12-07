@@ -26,6 +26,8 @@ import com.betterpvp.finisher.MaceChainFinisherTimeline;
 import com.betterpvp.finisher.DaggerFinisherTimeline;
 import com.betterpvp.finisher.ScytheFinisherTimeline;
 import com.betterpvp.finisher.GloveFinisherTimeline;
+import com.betterpvp.finisher.KatanaFinisherTimeline;
+import com.betterpvp.finisher.StaffFinisherTimeline;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -292,6 +294,8 @@ public final class FinisherClient {
             case DAGGER -> daggerEvent(level, active, tick, attacker, target);
             case SCYTHE -> scytheEvent(level, active, tick, attacker, target);
             case GLOVE -> gloveEvent(level, active, tick, attacker, target);
+            case KATANA -> katanaEvent(level, active, tick, attacker, target);
+            case STAFF -> staffEvent(level, active, tick, attacker, target);
         }
     }
 
@@ -1139,6 +1143,92 @@ public final class FinisherClient {
                 if (target != null) {
                     soundAt(level, target.position(), SoundEvents.PLAYER_BIG_FALL, 1.1F, 0.7F);
                     ring(level, target.position(), ParticleTypes.CLOUD, 12, 0.08);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** Katana (v1.2.0): through the enemy in a streak, a long wait with the blade out, the sheath, and only then the cut. */
+    private static void katanaEvent(ClientLevel level, Active active, int tick, Entity attacker, Entity target) {
+        KatanaFinisherTimeline katana = (KatanaFinisherTimeline) active.timeline;
+        switch (tick) {
+            case KatanaFinisherTimeline.DRAW -> {
+                if (attacker instanceof Player p) {
+                    ModAnimations.play(p, WeaponAnimations.FINISHER_KATANA_THROUGH, 1);
+                }
+                sound(level, attacker, ModSounds.IAI.get(), 1.0F, 1.0F);
+            }
+            case KatanaFinisherTimeline.THROUGH -> {
+                sound(level, target, ModSounds.FINISHER_WHOOSH.get(), 1.0F, 1.3F);
+                if (target != null) {
+                    Vec3 chest = target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
+                    level.addParticle(ParticleTypes.SWEEP_ATTACK, chest.x, chest.y, chest.z, 0.0, 0.0, 0.0);
+                    level.addParticle(ParticleTypes.END_ROD, chest.x, chest.y, chest.z, 0.0, 0.0, 0.0);
+                }
+            }
+            case KatanaFinisherTimeline.ARRIVED -> {
+                if (attacker instanceof Player p) {
+                    ModAnimations.play(p, WeaponAnimations.FINISHER_KATANA_WAIT, 3);
+                }
+            }
+            case KatanaFinisherTimeline.BEHIND + 4, KatanaFinisherTimeline.BEHIND + 12, KatanaFinisherTimeline.BEHIND + 20 ->
+                    sound(level, attacker, ModSounds.FINISHER_HEARTBEAT.get(), 1.0F, 0.75F);
+            case KatanaFinisherTimeline.SHEATHE_START -> {
+                if (attacker instanceof Player p) {
+                    ModAnimations.play(p, WeaponAnimations.FINISHER_KATANA_SHEATHE, 2);
+                }
+                sound(level, attacker, ModSounds.SHEATHE.get(), 1.0F, 1.0F);
+            }
+            case KatanaFinisherTimeline.SHEATHE -> {
+                Vec3 at = katana.targetPos();
+                soundAt(level, at, ModSounds.FINISHER_SLASH.get(), 1.2F, 1.1F);
+                soundAt(level, at, ModSounds.FINISHER_IMPACT.get(), 0.9F, 1.2F);
+                hitEffects(level, target, 0);
+                if (target != null) {
+                    Vec3 chest = target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
+                    for (int i = 0; i < 18; i++) {
+                        level.addParticle(blood(), chest.x, chest.y, chest.z, (level.getRandom().nextDouble() - 0.5) * 0.35,
+                                level.getRandom().nextDouble() * 0.2, (level.getRandom().nextDouble() - 0.5) * 0.35);
+                    }
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** Bastão (v1.2.0): four strikes on the body, then the sweep that sends it flying. */
+    private static void staffEvent(ClientLevel level, Active active, int tick, Entity attacker, Entity target) {
+        if (StaffFinisherTimeline.isStrike(tick)) {
+            sound(level, target, ModSounds.GLOVE_JAB.get(), 1.0F, 0.7F);
+            sound(level, target, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7F, 1.2F);
+            if (target != null) {
+                Vec3 at = target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
+                level.addParticle(ParticleTypes.CRIT, at.x, at.y, at.z, 0.0, 0.1, 0.0);
+                level.addParticle(ParticleTypes.SWEEP_ATTACK, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+            }
+        }
+        switch (tick) {
+            case StaffFinisherTimeline.STRIKES_ANIM -> {
+                if (attacker instanceof Player p) {
+                    ModAnimations.play(p, WeaponAnimations.FINISHER_STAFF_STRIKES, 2);
+                }
+            }
+            case StaffFinisherTimeline.SWEEP_ANIM -> {
+                if (attacker instanceof Player p) {
+                    ModAnimations.play(p, WeaponAnimations.FINISHER_STAFF_SWEEP, 2);
+                }
+                sound(level, attacker, ModSounds.HEAVY_SWING.get(), 1.0F, 0.9F);
+                sound(level, attacker, ModSounds.FINISHER_WHOOSH.get(), 0.9F, 0.8F);
+            }
+            case StaffFinisherTimeline.SWEEP -> {
+                sound(level, target, ModSounds.HEAVY_HIT.get(), 1.1F, 0.9F);
+                sound(level, target, ModSounds.FINISHER_IMPACT.get(), 1.0F, 1.0F);
+                hitEffects(level, target, 0);
+                if (target != null) {
+                    ring(level, target.position(), ParticleTypes.CLOUD, 12, 0.1);
                 }
             }
             default -> {

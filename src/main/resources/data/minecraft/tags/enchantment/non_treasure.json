@@ -12,6 +12,8 @@
     "betterpvp:dash",
     "betterpvp:slide",
     "betterpvp:uppercut",
-    "betterpvp:boxing"
+    "betterpvp:boxing",
+    "betterpvp:slash",
+    "betterpvp:posture"
   ]
 }

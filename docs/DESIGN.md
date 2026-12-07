@@ -2,7 +2,7 @@
 
 > Mod para Minecraft (NeoForge 26.2) que deixa o PvP e o PvE mais dinâmicos com novas mecânicas de armas, movimentação, encantamentos, combos e finishers — **simples de entender, divertido de dominar**.
 
-**Status:** rascunho v0.7 (mod 1.1.0: Battle Gadgets; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
+**Status:** rascunho v0.8 (mod 1.2.0: Samurais e Ninjas; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
 
 Convenções deste documento:
 - **Definido** = veio da ideia original ou foi decidido na revisão.
@@ -224,6 +224,25 @@ Detalhes, decisões e testes no documento da [v1.1.0](atualizacoes/v1.1.0_Battle
 
 **Combinações pensadas:** Novelo + Estilhaços (o dano dos estilhaços não solta o Enredado); Mel + Estilhaços (Grudado, sai devagar do campo); Tinta + adaga (sumir na nuvem); Tinta Brilhante contra as duas; Bolsa de Combate + qualquer arma (arremessar sem trocar de mão). A aba **Project Weaponry** do criativo tem todos os itens do mod.
 
+### 3.12 Samurais e Ninjas *(1.2.0)*
+
+Detalhes, decisões e testes no documento da [v1.2.0](atualizacoes/v1.2.0_Samurai_and_Ninjas.md). Todos os números ficam na config (`weapons.katana`, `weapons.staff`, `weapons.kunai`, `weapons.shuriken`, `weapons.atomic`, `gadgets.paper*`).
+
+| Arma | Receita | Números (ferro) | Botão direito | Combo |
+|---|---|---|---|---|
+| **Katana** (7 tiers, tag `betterpvp:katanas`) | 2 materiais na diagonal + graveto; netherite na ferraria | 5 de dano, 2,0 golpes/s, 3 blocos | **Corte**: avança até 2 blocos e corta o primeiro alvo à frente (80% de um golpe cheio); recarga 12 ticks, e o alvo fica imune a ela nesse tempo. Não avança contra um escudo erguido | **Iaido** (5): o Corte recarrega na metade do tempo por 10 s |
+| **Bastão** (7 tiers, tag `betterpvp:staffs`) | material + 2 bambus; netherite na ferraria | 4 de dano, 1,6 golpes/s, **4 blocos** | **Varrida**: acerta todos num arco de 120° à frente (70%) e empurra para longe, nunca para cima; recarga 16 ticks | **Dispersão** (5): a próxima Varrida empurra o dobro e derruba escudos erguidos por 2 s |
+| **Kunai** | lingote de ferro + sílex + linha | 3 de dano, **5 cargas**, recarga 10 ticks | Arremessa (gasta uma carga). Atravessa o primeiro alvo e cai no chão; passar por cima devolve a carga | — |
+| **Shuriken** | lingote de ferro + pepita de ferro | 2 de dano, **10 cargas**, recarga 6 ticks | Igual à kunai; aceita **Augment** (leque) | — |
+| **Katana Atômica** (altar) | Ritual no Altar do Vento | 8 de dano, 1,6 golpes/s, 2200 de durabilidade | **Corte Duplo**: atravessa o alvo (até 3 blocos) e, 4 ticks depois, volta cortando de novo; sem acerto na ida, não há volta. Recarga 24 ticks | **Átomo** (5): a próxima volta que acerta abre um círculo de 5 blocos de raio por 5 s; o dono fica preso nele (sem Dash nem pérola), e quem mais estiver (ou entrar) lá dentro também: sair andando puxa de volta à borda, e só um empurrão (repulsão, explosão, golpe) liberta. Todos lá dentro levam cortes de 2 a cada 5 ticks (máx. 12 por alvo). Um empurrão que tira o dono acaba com ele |
+
+- **Cargas:** a kunai e a shuriken não se gastam. Em 0, o item fica no slot (escurecido, com o número em vermelho) e não arremessa. O número de cargas aparece no ícone e na barra de durabilidade.
+- **Papéis** (papel + pólvora / bolsa de tinta / Novelo de Teia → 2): com o papel numa mão e a kunai ou shuriken na outra, o botão direito enrola o papel na arma, por 3 arremessos. **Explosivo** (só kunai): estouro de raio 1,5 e 3 de dano no centro, sem quebrar blocos. **Tinta**: nuvem de tinta menor (raio 2, 3 s). **Teia**: o alvo atingido fica Enredado por 1 s.
+- **Livro-guia:** `/projectweaponry guide` (qualquer jogador; não dá um segundo). O texto vem das traduções, então o guia se atualiza com o mod. `/betterpvp` continua funcionando nesta versão.
+- **Torre do Vento** (selva de bambu): pagode de bambu de 4 andares com baús de papéis, kunais e shurikens; no terraço, o **Altar do Vento**, um baú com papéis explosivos e um livro de **Augment**, e um atril com o guia. A **Bússola do Vento** sai nos baús de templo da selva.
+- **Ritual da Katana Atômica:** katana de netherite + estrela do Nether, 4 fragmentos de eco, 8 cargas de vento, 4 blocos de ametista, 8 pólvoras; 5 corações; à noite. Os encantamentos passam, menos o Slash.
+- Katana na cintura aparece **embainhada** (slot das costas); o bastão vai nas costas, na diagonal.
+
 ---
 
 ## 4. Movimentação
@@ -290,6 +309,9 @@ Todas as habilidades de movimento funcionam sem encantamento; os encantamentos d
 | Silencioso *(v0.3.0)* | Botas | I | Os passos não fazem som (andando, correndo e na furtividade) | **Cidades Antigas** |
 | Uppercut *(v0.3.0)* | Foice | III | +15% de dano e +0,3 bloco de altura por nível no uppercut | Mesa, aldeões |
 | Boxing *(v0.3.0)* | Luva | III | +0,5 de dano por nível em todo soco | Mesa, aldeões |
+| Slash *(1.2.0)* | Katana | III | O Corte avança +0,25 bloco e bate +15% por nível | Mesa, aldeões |
+| Posture *(1.2.0)* | Bastão | III | A Varrida bate +15% e empurra +10% por nível | Mesa, aldeões |
+| Augment *(1.2.0)* | Shuriken | V | +1 shuriken por nível, em leque de 8°; o mesmo alvo leva no máximo 3 de um arremesso | **Torre do Vento** (terraço) |
 
 ### 5.2 Obtenção
 
@@ -412,6 +434,9 @@ Todas as habilidades de movimento funcionam sem encantamento; os encantamentos d
 | Martelo do Trovão — Tempestade *(v0.4.0)* | 5 (golpes e Raios) | Não interrompível (janela 10 s) | Ira do Trovão: o próximo Raio vira uma barragem de 8 raios que segue o alvo e atravessa armadura | Até o Raio (máx. 15 s) | 45 s |
 | Besta Sônica — Eco *(v0.4.0)* | 5 (flechas e ondas) | Interrompível (errar a flecha também zera) | Leque Sônico: o próximo disparo solta 3 ondas | Até o disparo (máx. 15 s) | 45 s |
 | Alabarda do Dragão — Revoada *(v0.4.0)* | 5 ataques (estocadas e firmar) | Não interrompível (janela 15 s) | Asas do Dragão: elytra por cima da armadura, voo que segura a velocidade, Dash voando | 40 s | 60 s |
+| Katana — Iaido *(1.2.0)* | 5 (golpes e Cortes) | Interrompível | O Corte recarrega na metade do tempo | 10 s | 45 s |
+| Bastão — Dispersão *(1.2.0)* | 5 (golpes e Varridas) | Interrompível | A próxima Varrida empurra o dobro e derruba escudos | Até a Varrida (máx. 10 s) | 40 s |
+| Katana Atômica — Átomo *(1.2.0)* | 5 (golpes e Cortes Duplos) | Interrompível | A próxima volta do Corte Duplo abre o círculo de cortes | Até o Corte Duplo (máx. 10 s) | 45 s |
 
 \* = *proposta*.
 
@@ -475,6 +500,8 @@ Todas as habilidades de movimento funcionam sem encantamento; os encantamentos d
 | Arco | Tiro carregado à queima-roupa | Empurrado para longe |
 | Besta | Disparo duplo no peito | Cai de joelhos |
 | Tridente | Puxa o alvo e crava o tridente | Fica preso no chão |
+| Katana *(1.2.0)* | Saque (iai) atravessando o alvo; de costas, embainha devagar | Só cai quando a lâmina entra na bainha |
+| Bastão *(1.2.0)* | Quatro golpes (peito, joelhos, de cima, estocada) e uma varrida baixa | Recua a cada golpe e cai na varrida |
 
 ---
 
