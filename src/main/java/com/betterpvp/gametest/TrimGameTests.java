@@ -20,6 +20,8 @@ import com.betterpvp.trim.BoltAbility;
 import com.betterpvp.trim.FlowTornado;
 import com.betterpvp.trim.SnoutAbility;
 import com.betterpvp.trim.TideAbility;
+import com.betterpvp.trim.SpireAbility;
+import com.betterpvp.trim.WardDome;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -35,6 +37,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -46,9 +49,11 @@ import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 /**
@@ -716,6 +721,112 @@ final class TrimGameTests {
             FlowTornado own = (FlowTornado) level.getEntity(state.linked);
             ServerTrims.end(player);
             helper.assertTrue(own.isRemoved(), "gone when it ends");
+            helper.succeed();
+        });
+        // ---------------------------------------------------------------- tier IV
+
+        // Proteção: the owner inside has Resistance IV; the husk inside is pushed out and slowed;
+        // an enemy arrow coming in stops on the dome and wears it, the owner's going out doesn't;
+        // worn to nothing, it falls, the Resistance goes and the ability ends with its recharge.
+        test("ward_dome", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.WARD);
+            Vec3 center = helper.absoluteVec(new Vec3(5.5, 1.0, 5.5));
+            player.snapTo(center.x, center.y, center.z, 0.0F, 0.0F);
+            Husk inside = husk(helper);
+            inside.snapTo(center.x + 2.0, center.y, center.z, 0.0F, 0.0F);
+            inside.setDeltaMovement(Vec3.ZERO);
+            helper.assertTrue(ServerTrims.activate(player), "Proteção");
+            TrimState state = ServerTrims.state(player);
+            helper.assertTrue(level.getEntity(state.linked) instanceof WardDome, "the dome");
+            WardDome dome = (WardDome) level.getEntity(state.linked);
+            MobEffectInstance resistance = player.getEffect(MobEffects.RESISTANCE);
+            helper.assertTrue(resistance != null && resistance.getAmplifier() == ServerConfig.WARD_RESISTANCE_LEVEL.getAsInt() - 1,
+                    "Resistance IV inside");
+            helper.assertTrue(inside.getDeltaMovement().x > 0.5, "the husk inside is pushed out (" + inside.getDeltaMovement() + ")");
+            helper.assertTrue(slowness(inside) == ServerConfig.WARD_SLOWNESS_LEVEL.getAsInt() - 1, "and slowed (" + slowness(inside) + ")");
+
+            Husk shooter = helper.spawnWithNoFreeWill(EntityTypes.HUSK, 12, 1, 5);
+            shooter.snapTo(center.x + 8.0, center.y, center.z, 0.0F, 0.0F);
+            Arrow enemy = new Arrow(level, shooter, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            enemy.setPos(center.x + 7.0, center.y + 1.0, center.z);
+            enemy.setDeltaMovement(-4.0, 0.0, 0.0); // its next spot is 3.2 from the middle
+            Arrow own = new Arrow(level, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            own.setPos(center.x, center.y + 1.5, center.z);
+            own.setDeltaMovement(0.0, 0.0, 3.0);
+            level.addFreshEntity(enemy);
+            level.addFreshEntity(own);
+            float health = dome.health();
+            dome.guard(level);
+            helper.assertTrue(enemy.isRemoved(), "the enemy arrow stops on the dome");
+            helper.assertFalse(own.isRemoved(), "the owner's arrow going out doesn't");
+            own.discard();
+            helper.assertTrue(dome.health() < health, "the dome is worn (" + dome.health() + ")");
+
+            dome.absorb(dome.health());
+            helper.assertTrue(dome.isRemoved(), "worn to nothing: it falls");
+            helper.assertFalse(player.hasEffect(MobEffects.RESISTANCE), "the Resistance goes with it");
+            ServerTrims.tick(player);
+            helper.assertFalse(state.isActive(), "the ability ends with the dome");
+            helper.assertTrue(state.readyAt(id(TrimPatterns.WARD)) > level.getGameTime(), "the recharge started");
+            helper.succeed();
+        });
+
+        // Pináculo: nobody in range: nothing and no recharge; one pig in range: all 6 bullets chase
+        // it; a hit is 6 damage (3 hearts) and 2 s of Levitation, a boss only takes the damage, and the
+        // player's wolf lets the bullet through. (A short range, switched in the same tick: the
+        // tests next door stay out of it.)
+        test("spire_bullets", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.SPIRE);
+            String spire = id(TrimPatterns.SPIRE);
+            Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+            player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+            double range = ServerConfig.SPIRE_RANGE.get();
+            ServerConfig.SPIRE_RANGE.set(1.5); // the next test's husk can be 3 blocks away
+            java.util.List<ShulkerBullet> bullets;
+            Pig pig;
+            try {
+                helper.assertTrue(SpireAbility.targets(player).isEmpty(), "nobody in range (" + SpireAbility.targets(player).stream()
+                        .map(e -> e.getType().toShortString() + "@" + helper.relativeVec(e.position())).toList() + ")");
+                helper.assertFalse(ServerTrims.activate(player), "nobody in range");
+                helper.assertTrue(ServerTrims.state(player).readyAt(spire) == 0L, "no recharge spent");
+                pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 5);
+                pig.snapTo(spot.x, spot.y, spot.z + 1.2, 0.0F, 0.0F);
+                helper.assertTrue(ServerTrims.activate(player), "Pináculo");
+            } finally {
+                ServerConfig.SPIRE_RANGE.set(range);
+            }
+            bullets = level.getEntitiesOfClass(ShulkerBullet.class, player.getBoundingBox().inflate(4.0),
+                    b -> b.entityTags().contains(SpireAbility.TAG) && b.getOwner() == player);
+            try {
+                helper.assertTrue(bullets.size() == ServerConfig.SPIRE_BULLETS.getAsInt(), "6 bullets (" + bullets.size() + ")");
+                for (ShulkerBullet bullet : bullets) {
+                    helper.assertTrue(pig.getUUID().equals(SpireAbility.targetOf(bullet)), "all after the pig");
+                }
+                float health = pig.getHealth();
+                SpireAbility.strike(bullets.get(0), player, pig);
+                helper.assertTrue(Math.abs(health - pig.getHealth() - ServerConfig.SPIRE_DAMAGE.get()) < 1.0E-3, "6 damage");
+                MobEffectInstance levitation = pig.getEffect(MobEffects.LEVITATION);
+                helper.assertTrue(levitation != null && levitation.getDuration() == ServerConfig.SPIRE_LEVITATION_TICKS.getAsInt(),
+                        "2 s of Levitation");
+                helper.assertTrue(bullets.get(0).isRemoved(), "the bullet pops");
+
+                var ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, 6, 1, 6);
+                float ravagerHealth = ravager.getHealth();
+                SpireAbility.strike(bullets.get(1), player, ravager);
+                helper.assertTrue(ravager.getHealth() < ravagerHealth && !ravager.hasEffect(MobEffects.LEVITATION), "a boss: damage only");
+
+                var wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, 3, 1, 3);
+                wolf.tame(player);
+                float wolfHealth = wolf.getHealth();
+                ProjectileImpactEvent impact = new ProjectileImpactEvent(bullets.get(2), new EntityHitResult(wolf));
+                NeoForge.EVENT_BUS.post(impact);
+                helper.assertTrue(impact.isCanceled() && !bullets.get(2).isRemoved() && wolf.getHealth() == wolfHealth,
+                        "through the player's wolf");
+            } finally {
+                bullets.forEach(ShulkerBullet::discard);
+            }
             helper.succeed();
         });
     }

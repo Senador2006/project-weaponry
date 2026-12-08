@@ -80,6 +80,11 @@ public final class ModEntities {
             "flow_tornado", com.betterpvp.trim.FlowTornado::new, MobCategory.MISC,
             builder -> builder.noLootTable().sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(20).noSave().noSummon().fireImmune());
 
+    /** The Proteção trim's dome (v1.3.0): invisible (only particles), stands where it was raised. Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.trim.WardDome>> WARD_DOME = ENTITIES.registerEntityType(
+            "ward_dome", com.betterpvp.trim.WardDome::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(0.5F, 0.5F).clientTrackingRange(8).updateInterval(20).noSave().noSummon().fireImmune());
+
     /** Training dummy (v0.2.0): player-sized, so reach and hit boxes feel like PvP. */
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.registerEntityType(
             "training_dummy", TrainingDummy::new, MobCategory.MISC,

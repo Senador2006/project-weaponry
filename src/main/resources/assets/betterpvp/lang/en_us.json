@@ -766,5 +766,19 @@
   "entity.betterpvp.flow_tornado": "Whirlwind",
   "entity.betterpvp.coast_wave": "Wave",
   "betterpvp.configuration.landSpeedLevel": "Speed Level on Land",
-  "betterpvp.configuration.hitDamage": "Damage per Hit"
+  "betterpvp.configuration.hitDamage": "Damage per Hit",
+  "betterpvp.trim.ability.ward": "Ancient Aegis [%s]",
+  "betterpvp.trim.ability.ward.desc": "8 s: a dome around you keeps projectiles out; Resistance IV inside, enemies pushed back and slowed",
+  "betterpvp.trim.ability.spire": "Shulker Bullets [%s]",
+  "betterpvp.trim.ability.spire.desc": "6 bullets chase the enemies nearby: 3 hearts of damage and 2 s of Levitation each",
+  "betterpvp.trim.ward.hit": "Aegis: pushed back",
+  "betterpvp.trim.spire.hit": "Shulker Bullet: Levitation",
+  "betterpvp.trim.spire.no_target": "No enemy in range for the bullets",
+  "betterpvp.configuration.ward": "Ward",
+  "betterpvp.configuration.spire": "Spire",
+  "betterpvp.configuration.domeHealth": "Dome Health",
+  "betterpvp.configuration.resistanceLevel": "Resistance Level",
+  "betterpvp.configuration.bullets": "Bullets",
+  "betterpvp.configuration.levitationTicks": "Levitation (ticks)",
+  "entity.betterpvp.ward_dome": "Ancient Aegis"
 }

@@ -37,6 +37,9 @@ public final class TrimAbilities {
         register(TrimPatterns.RIB, new RibAbility());
         register(TrimPatterns.BOLT, new BoltAbility());
         register(TrimPatterns.FLOW, new FlowAbility());
+        // Tier IV — Épico
+        register(TrimPatterns.WARD, new WardAbility());
+        register(TrimPatterns.SPIRE, new SpireAbility());
     }
 
     public static void register(ResourceKey<TrimPattern> pattern, TrimAbility ability) {

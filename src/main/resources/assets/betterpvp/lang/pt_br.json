@@ -766,5 +766,19 @@
   "entity.betterpvp.flow_tornado": "Turbilhão",
   "entity.betterpvp.coast_wave": "Onda",
   "betterpvp.configuration.landSpeedLevel": "Nível de Velocidade na Terra",
-  "betterpvp.configuration.hitDamage": "Dano por Acerto"
+  "betterpvp.configuration.hitDamage": "Dano por Acerto",
+  "betterpvp.trim.ability.ward": "Égide Ancestral [%s]",
+  "betterpvp.trim.ability.ward.desc": "8 s: uma cúpula em volta de você barra projéteis; Resistência IV dentro, inimigos empurrados e lentos",
+  "betterpvp.trim.ability.spire": "Balas do Shulker [%s]",
+  "betterpvp.trim.ability.spire.desc": "6 balas perseguem os inimigos por perto: 3 corações de dano e 2 s de Levitação cada",
+  "betterpvp.trim.ward.hit": "Égide: empurrado",
+  "betterpvp.trim.spire.hit": "Bala do Shulker: Levitação",
+  "betterpvp.trim.spire.no_target": "Nenhum inimigo ao alcance das balas",
+  "betterpvp.configuration.ward": "Proteção",
+  "betterpvp.configuration.spire": "Pináculo",
+  "betterpvp.configuration.domeHealth": "Vida da Cúpula",
+  "betterpvp.configuration.resistanceLevel": "Nível de Resistência",
+  "betterpvp.configuration.bullets": "Balas",
+  "betterpvp.configuration.levitationTicks": "Levitação (ticks)",
+  "entity.betterpvp.ward_dome": "Égide Ancestral"
 }

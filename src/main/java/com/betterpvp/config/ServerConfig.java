@@ -1443,6 +1443,60 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Proteção (Ward, tier IV): a dome that keeps projectiles out and pushes enemies away").push("ward");
+    }
+
+    public static final TrimToggle WARD = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue WARD_DURATION = BUILDER
+            .comment("How long the dome stands")
+            .defineInRange("durationTicks", 160, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue WARD_RADIUS = BUILDER
+            .comment("Dome radius (blocks)")
+            .defineInRange("radius", 4.0, 2.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue WARD_HEALTH = BUILDER
+            .comment("Damage the dome takes from the projectiles it stops before it breaks")
+            .defineInRange("domeHealth", 40.0, 1.0, 1000.0);
+
+    public static final ModConfigSpec.IntValue WARD_RESISTANCE_LEVEL = BUILDER
+            .comment("Resistance level of the player while inside (0 = none)")
+            .defineInRange("resistanceLevel", 4, 0, 4);
+
+    public static final ModConfigSpec.IntValue WARD_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of enemies while inside (0 = none)")
+            .defineInRange("slownessLevel", 1, 0, 5);
+
+    public static final ModConfigSpec.DoubleValue WARD_PUSH = BUILDER
+            .comment("How hard an enemy is pushed out the first time it is inside")
+            .defineInRange("push", 0.8, 0.0, 3.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Pináculo (Spire, tier IV): shulker bullets that chase enemies and lift them").push("spire");
+    }
+
+    public static final TrimToggle SPIRE = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue SPIRE_BULLETS = BUILDER
+            .comment("How many bullets (shared among the enemies in range; all at one if it is alone)")
+            .defineInRange("bullets", 6, 1, 12);
+
+    public static final ModConfigSpec.DoubleValue SPIRE_RANGE = BUILDER
+            .comment("How far the enemies can be (blocks)")
+            .defineInRange("range", 16.0, 2.0, 48.0);
+
+    public static final ModConfigSpec.DoubleValue SPIRE_DAMAGE = BUILDER
+            .comment("Damage of each bullet (6 = 3 hearts)")
+            .defineInRange("hitDamage", 6.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue SPIRE_LEVITATION_TICKS = BUILDER
+            .comment("Levitation of each bullet (vanilla's is 200)")
+            .defineInRange("levitationTicks", 40, 0, 400);
+
+    static {
+        BUILDER.pop();
     }
 
     /** The two values every trim has: its own switch and its recharge (by its tier). */

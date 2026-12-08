@@ -38,6 +38,8 @@ public final class GadgetRenderers {
         event.registerEntityRenderer(ModEntities.CLAY_TOWER.get(), ClayTowerRenderer::new);
         // the Fluxo trim's tornado is only its particles (sent by the server)
         event.registerEntityRenderer(ModEntities.FLOW_TORNADO.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        // the Proteção trim's dome too
+        event.registerEntityRenderer(ModEntities.WARD_DOME.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
     /** The web on the ground: the vanilla cobweb sprite lying flat, a block wide, turned at random. */
