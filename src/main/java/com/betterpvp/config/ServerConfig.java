@@ -1497,6 +1497,33 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Silêncio (Silence, tier V): Strength, armor ignored in melee, Darkness on the enemies").push("silence");
+    }
+
+    public static final TrimToggle SILENCE = new TrimToggle(BUILDER, 3600);
+
+    public static final ModConfigSpec.IntValue SILENCE_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 400, 20, 2400);
+
+    public static final ModConfigSpec.IntValue SILENCE_STRENGTH_LEVEL = BUILDER
+            .comment("Strength level (0 = none); Strength III is +9 damage a hit")
+            .defineInRange("strengthLevel", 3, 0, 5);
+
+    public static final ModConfigSpec.DoubleValue SILENCE_ARMOR_PIERCE = BUILDER
+            .comment("Share of the target's armor the player's melee hits ignore (0.1 = 10%)")
+            .defineInRange("armorPierce", 0.1, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SILENCE_DARKNESS_RADIUS = BUILDER
+            .comment("Enemies this close when it starts get Darkness (blocks)")
+            .defineInRange("darknessRadius", 16.0, 0.0, 48.0);
+
+    public static final ModConfigSpec.IntValue SILENCE_DARKNESS_TICKS = BUILDER
+            .comment("How long the Darkness lasts (renewed on each enemy the player hits)")
+            .defineInRange("darknessTicks", 200, 20, 1200);
+
+    static {
+        BUILDER.pop();
     }
 
     /** The two values every trim has: its own switch and its recharge (by its tier). */

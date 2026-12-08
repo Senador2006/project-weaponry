@@ -40,6 +40,8 @@ public final class TrimAbilities {
         // Tier IV — Épico
         register(TrimPatterns.WARD, new WardAbility());
         register(TrimPatterns.SPIRE, new SpireAbility());
+        // Tier V — Lendário
+        register(TrimPatterns.SILENCE, new SilenceAbility());
     }
 
     public static void register(ResourceKey<TrimPattern> pattern, TrimAbility ability) {

@@ -829,6 +829,56 @@ final class TrimGameTests {
             }
             helper.succeed();
         });
+        // ---------------------------------------------------------------- tier V
+
+        // Silêncio: Strength III; Darkness on the near pig when it starts, not the far one (a short
+        // radius, switched in the same tick); a melee hit ignores 10% of the armor and darkens,
+        // an arrow darkens without the pierce, a boss gets no Darkness; the Strength goes at the end.
+        test("silence_buffs_and_darkness", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.SILENCE);
+            Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+            player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+            Pig near = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 3);
+            near.snapTo(spot.x, spot.y, spot.z + 1.2, 0.0F, 0.0F);
+            Pig far = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 5);
+            far.snapTo(spot.x, spot.y, spot.z + 2.4, 0.0F, 0.0F);
+            double radius = ServerConfig.SILENCE_DARKNESS_RADIUS.get();
+            ServerConfig.SILENCE_DARKNESS_RADIUS.set(1.5); // the next test's husk can be 3 blocks away
+            try {
+                helper.assertTrue(ServerTrims.activate(player), "Silêncio");
+            } finally {
+                ServerConfig.SILENCE_DARKNESS_RADIUS.set(radius);
+            }
+            MobEffectInstance strength = player.getEffect(MobEffects.STRENGTH);
+            helper.assertTrue(strength != null && strength.getAmplifier() == ServerConfig.SILENCE_STRENGTH_LEVEL.getAsInt() - 1, "Strength III");
+            helper.assertTrue(near.hasEffect(MobEffects.DARKNESS), "Darkness on the near pig");
+            helper.assertFalse(far.hasEffect(MobEffects.DARKNESS), "not on the far one");
+
+            DamageContainer melee = new DamageContainer(player.damageSources().playerAttack(player), 10.0F);
+            NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(far, melee));
+            melee.setReduction(DamageContainer.Reduction.ARMOR, 10.0F);
+            double kept = 10.0 * (1.0 - ServerConfig.SILENCE_ARMOR_PIERCE.get());
+            helper.assertTrue(Math.abs(melee.getReduction(DamageContainer.Reduction.ARMOR) - kept) < 1.0E-3, "a melee hit ignores 10% of the armor ("
+                    + melee.getReduction(DamageContainer.Reduction.ARMOR) + ")");
+            helper.assertTrue(far.hasEffect(MobEffects.DARKNESS), "the one hit gets Darkness");
+
+            Pig shot = helper.spawnWithNoFreeWill(EntityTypes.PIG, 4, 1, 5);
+            Arrow arrow = new Arrow(level, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            DamageContainer ranged = new DamageContainer(player.damageSources().arrow(arrow, player), 10.0F);
+            NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(shot, ranged));
+            ranged.setReduction(DamageContainer.Reduction.ARMOR, 10.0F);
+            helper.assertTrue(Math.abs(ranged.getReduction(DamageContainer.Reduction.ARMOR) - 10.0F) < 1.0E-3, "an arrow: no pierce");
+            helper.assertTrue(shot.hasEffect(MobEffects.DARKNESS), "but Darkness");
+
+            var ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, 6, 1, 6);
+            NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(ravager, new DamageContainer(player.damageSources().playerAttack(player), 4.0F)));
+            helper.assertFalse(ravager.hasEffect(MobEffects.DARKNESS), "a boss: no Darkness");
+
+            ServerTrims.end(player);
+            helper.assertFalse(player.hasEffect(MobEffects.STRENGTH), "the Strength goes at the end");
+            helper.succeed();
+        });
     }
 
     private static String blocking(net.minecraft.server.level.ServerLevel level, BlockPos base, int blocks) {

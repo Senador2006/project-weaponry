@@ -780,5 +780,13 @@
   "betterpvp.configuration.resistanceLevel": "Resistance Level",
   "betterpvp.configuration.bullets": "Bullets",
   "betterpvp.configuration.levitationTicks": "Levitation (ticks)",
-  "entity.betterpvp.ward_dome": "Ancient Aegis"
+  "entity.betterpvp.ward_dome": "Ancient Aegis",
+  "betterpvp.trim.ability.silence": "Silence of the Deep [%s]",
+  "betterpvp.trim.ability.silence.desc": "20 s: Strength III, melee hits ignore 10%% of armor; Darkness on enemies within 16 blocks and on each one you hit",
+  "betterpvp.trim.silence.hit": "Silence: Darkness",
+  "betterpvp.configuration.silence": "Silence",
+  "betterpvp.configuration.strengthLevel": "Strength Level",
+  "betterpvp.configuration.armorPierce": "Armor Ignored",
+  "betterpvp.configuration.darknessRadius": "Darkness Radius",
+  "betterpvp.configuration.darknessTicks": "Darkness Duration (ticks)"
 }

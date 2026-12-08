@@ -780,5 +780,13 @@
   "betterpvp.configuration.resistanceLevel": "Nível de Resistência",
   "betterpvp.configuration.bullets": "Balas",
   "betterpvp.configuration.levitationTicks": "Levitação (ticks)",
-  "entity.betterpvp.ward_dome": "Égide Ancestral"
+  "entity.betterpvp.ward_dome": "Égide Ancestral",
+  "betterpvp.trim.ability.silence": "Silêncio das Profundezas [%s]",
+  "betterpvp.trim.ability.silence.desc": "20 s: Força III, golpes corpo a corpo ignoram 10%% da armadura; Escuridão nos inimigos a 16 blocos e em cada um que você acertar",
+  "betterpvp.trim.silence.hit": "Silêncio: Escuridão",
+  "betterpvp.configuration.silence": "Silêncio",
+  "betterpvp.configuration.strengthLevel": "Nível de Força",
+  "betterpvp.configuration.armorPierce": "Armadura Ignorada",
+  "betterpvp.configuration.darknessRadius": "Raio da Escuridão",
+  "betterpvp.configuration.darknessTicks": "Duração da Escuridão (ticks)"
 }
