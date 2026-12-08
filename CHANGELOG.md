@@ -29,6 +29,53 @@ Regras:
 
 ---
 
+## [1.3.0] — 2026-12-07 — Trims for the Win
+
+Cada padrão de trim de armadura vanilla ganha uma habilidade ativa, com cara de magia. Plano e testes: [v1.3.0_Trims_for_the_Win.md](docs/atualizacoes/v1.3.0_Trims_for_the_Win.md).
+
+### Adicionado
+- **Habilidades de trim:** com as **4 peças** da armadura com o **mesmo padrão** de trim (qualquer material, qualquer armadura que aceita trim), a tecla **`Y`** usa a habilidade do conjunto. Um conjunto recém-completo aquece por **10 s**; tirar uma peça acaba com a habilidade. Cada padrão tem a sua **recarga**, que começa quando a habilidade termina e fica na morte. Sem alvo ou sem espaço, nada acontece e a recarga não é gasta.
+- Nenhuma habilidade dá buff a outro jogador; o time do placar e os próprios bichos domados não são acertados. Chefes levam dano, mas não controle. Nada quebra nem coloca bloco.
+- **Nível I — Comum (45 s):**
+  - **Costa:** uma onda de 5 × 3 que anda 12 blocos, empurra e dá Lentidão III que cai para II e I em 5 s.
+  - **Sentinela:** Brilho por 10 s nos inimigos a até 24 blocos, acaba com Furtividade e Invisibilidade; flechas e virotes do jogador causam +20% em quem brilha.
+  - **Selvagem:** 15 s escalando paredes, com Salto II e Regeneração I.
+  - **Duna:** tempestade de areia de raio 4 que anda junto por 8 s: Lentidão II e 1 de dano por segundo nos inimigos, e projéteis que entram perdem 70% da velocidade.
+- **Nível II — Incomum (60 s):**
+  - **Vex:** 4 vexes por 15 s, que atacam o alvo do jogador uma vez por segundo cada; metade do dano em jogadores.
+  - **Olho:** laser de 10 s (2 de dano por segundo, 16 blocos) que gasta 6 de durabilidade de cada peça do alvo por acerto (ou do escudo, se ele bloqueia de frente); o jogador fica com Lentidão VI.
+  - **Explorador:** teleporte de 8 blocos para onde olha, sem dano de queda, com **2 cargas**.
+  - **Moldador:** uma torre de terracota de 4 blocos sobe debaixo do jogador e o leva junto, por 12 s; as ameias param os projéteis vindos de baixo; 40 de vida. Precisa de espaço.
+  - **Ascendente:** lança 10 blocos para cima com Queda Lenta e joga para longe quem está a 3 blocos.
+  - **Anfitrião:** Regeneração III por 6 s (~5 corações).
+- **Nível III — Raro (90 s):**
+  - **Maré:** chove por 40 s (se o céu estava limpo); Velocidade II na terra e Graça do Golfinho na água.
+  - **Focinho:** investida de 8 blocos; quem está no caminho leva 6 de dano e é jogado para cima e para a frente; metade do dano recebido e nenhuma repulsão durante a investida.
+  - **Costela:** 15 s em que os golpes corpo a corpo dão Wither II por 4 s; imune a fogo e Wither.
+  - **Parafuso:** um raio que pula entre até 4 inimigos, 4 de dano cada, o dobro em quem está molhado.
+  - **Fluxo:** tornado de raio 3 por 6 s onde o jogador mira: puxa os inimigos para o meio, levanta, fere e joga os projéteis para fora.
+- **Nível IV — Épico (120 s):**
+  - **Proteção:** cúpula de raio 4 por 8 s; projéteis de fora não entram (ela aguenta 40 de dano), o jogador tem Resistência IV dentro, e inimigos que entram são empurrados e ficam lentos.
+  - **Pináculo:** 6 balas de shulker que perseguem os inimigos a até 16 blocos: 6 de dano e Levitação por 2 s cada.
+- **Nível V — Lendário (180 s):**
+  - **Silêncio:** 20 s de Força III, com os golpes corpo a corpo ignorando 10% da armadura; Escuridão por 10 s nos inimigos a até 16 blocos e em todo inimigo que o jogador acerta.
+- **HUD:** o ícone do molde à esquerda da barra, com a recarga, o aquecimento, a duração e as cargas do Explorador.
+- **Dica na armadura:** "Conjunto Costa (3/4) · Comum" e, com as 4 peças, a habilidade, a tecla e o que ela faz.
+- Círculo mágico de partículas na cor do material do trim do peitoral ao ativar; sons e partículas vanilla (Warden, Vex, Brisa, Shulker, Hoglin...).
+- **Livro-guia:** capítulo "Trims" com os níveis (páginas 12 a 15).
+- **Config:** seção `trims`, com o interruptor geral, o aquecimento e, por trim, liga/desliga, recarga e todos os números.
+- 25 GameTests novos (275 no total).
+
+### Alterado
+- `PROTOCOL_VERSION` 11 (ação nova `TRIM_ABILITY` e o anexo `betterpvp:trims`): cliente e servidor precisam estar na 1.3.0.
+
+### Observações
+- No 26.2 o clima é um só para o servidor: a chuva da Maré vale em todas as dimensões que têm clima. `trims.tide.changeWeather` desliga.
+- Ajustados durante a produção: Vex (4 vexes, um ataque por segundo), Proteção (Resistência IV, era II) e Pináculo (6 balas de 6 de dano, eram 5 de 4).
+- A animação de conjurar ainda não existe; a habilidade sai com o círculo mágico e o som.
+
+---
+
 ## [1.2.0] — 2026-12-05 — Samurais e Ninjas
 
 Armas orientais, arremessáveis com cargas, uma estrutura nova e a Katana Atômica. Plano e testes: [v1.2.0_Samurai_and_Ninjas.md](docs/atualizacoes/v1.2.0_Samurai_and_Ninjas.md).

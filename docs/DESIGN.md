@@ -2,7 +2,7 @@
 
 > Mod para Minecraft (NeoForge 26.2) que deixa o PvP e o PvE mais dinâmicos com novas mecânicas de armas, movimentação, encantamentos, combos e finishers — **simples de entender, divertido de dominar**.
 
-**Status:** rascunho v0.8 (mod 1.2.0: Samurais e Ninjas; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
+**Status:** rascunho v0.9 (mod 1.3.0: Trims for the Win; ver [CHANGELOG](../CHANGELOG.md)) · **Mod ID proposto:** `betterpvp`
 
 Convenções deste documento:
 - **Definido** = veio da ideia original ou foi decidido na revisão.
@@ -51,8 +51,9 @@ Convenções deste documento:
 | Finisher | Botão esquerdo (ataque) | Alvo marcado para finisher (§7) | Definido |
 | Arremessar gadget | `Z` | Bolsa de Combate na barra ou na outra mão (§3.11) | Definido *(1.1.0)* |
 | Próximo gadget | `H` | Bolsa de Combate na barra ou na outra mão | Definido *(1.1.0)* |
+| Habilidade do trim | `Y` | Conjunto completo: 4 peças com o mesmo padrão de trim (§3.13) | Definido *(1.3.0)* |
 
-Todas as teclas próprias do mod (Heavy Attack, Dash, Slide) aparecem em **Opções → Controles** e podem ser trocadas.
+Todas as teclas próprias do mod (Heavy Attack, Dash, Slide, gadgets, trim) aparecem em **Opções → Controles** e podem ser trocadas.
 
 ---
 
@@ -242,6 +243,40 @@ Detalhes, decisões e testes no documento da [v1.2.0](atualizacoes/v1.2.0_Samura
 - **Torre do Vento** (selva de bambu): pagode de bambu de 4 andares com baús de papéis, kunais e shurikens; no terraço, o **Altar do Vento**, um baú com papéis explosivos e um livro de **Augment**, e um atril com o guia. A **Bússola do Vento** sai nos baús de templo da selva.
 - **Ritual da Katana Atômica:** katana de netherite + estrela do Nether, 4 fragmentos de eco, 8 cargas de vento, 4 blocos de ametista, 8 pólvoras; 5 corações; à noite. Os encantamentos passam, menos o Slash.
 - Katana na cintura aparece **embainhada** (slot das costas); o bastão vai nas costas, na diagonal.
+
+### 3.13 Trims for the Win *(1.3.0)*
+
+Cada **padrão de trim** vanilla ganha uma **habilidade ativa**, com cara de magia. Detalhes, decisões e testes no documento da [v1.3.0](atualizacoes/v1.3.0_Trims_for_the_Win.md). Todos os números ficam na config (seção `trims`).
+
+- **Conjunto completo:** as 4 peças (capacete, peitoral, calças, botas) com o **mesmo padrão**. O material do trim não muda a força, só a cor do círculo mágico. Vale qualquer armadura que aceita trim; a Coroa não aceita.
+- **Tecla `Y`:** o cliente pede, o servidor confere o conjunto, a recarga e o estado. Completar um conjunto exige **10 s de aquecimento** (o conjunto vestido ao entrar no mundo já vem pronto). Tirar uma peça acaba com a habilidade na hora.
+- **Recarga por padrão**, guardada no jogador e mantida na morte; começa quando a habilidade **termina**. Sem alvo ou sem espaço (Parafuso, Pináculo, Moldador, Explorador), nada acontece e a recarga não é gasta.
+- **Aliados:** nenhuma habilidade dá buff a outro jogador. O time do placar e os próprios bichos domados só servem para **não** serem acertados. **Chefes** (`#betterpvp:gadget_immune`) levam dano, mas não controle.
+- **Nada quebra nem coloca bloco:** onda, torre, tornado e cúpula são entidades que somem sozinhas. A única mudança no mundo é a chuva da Maré.
+
+| Nível | Recarga | Trim (onde) | Habilidade |
+|---|---|---|---|
+| **I — Comum** | 45 s | **Costa** (naufrágio) | Onda de 5 × 3 que anda 12 blocos: empurra e dá Lentidão III → II → I em 5 s |
+| | | **Sentinela** (posto de saqueadores) | Brilho por 10 s nos inimigos a até 24 blocos; acaba com Furtividade e Invisibilidade; +20% de flecha em quem brilha |
+| | | **Selvagem** (templo da selva) | 15 s: escala paredes, Salto II e Regeneração I |
+| | | **Duna** (pirâmide) | Tempestade de raio 4 que anda junto por 8 s: Lentidão II e 1 de dano/s nos inimigos; projéteis perdem 70% da velocidade |
+| **II — Incomum** | 60 s | **Vex** (mansão) | 4 vexes por 15 s, um ataque por segundo cada, no alvo do jogador; metade do dano em jogadores |
+| | | **Olho** (fortaleza) | Laser de 10 s (2 de dano/s, 16 blocos) que gasta 6 de durabilidade de cada peça por acerto; o jogador fica com Lentidão VI |
+| | | **Explorador** (Ruínas de Trilha) | Teleporte de 8 blocos para onde olha, sem dano de queda; **2 cargas** |
+| | | **Moldador** (Ruínas de Trilha) | Torre de terracota de 4 blocos por 12 s, que leva o jogador; ameias param projéteis de baixo; 40 de vida |
+| | | **Ascendente** (Ruínas de Trilha) | Lança 10 blocos para cima com Queda Lenta; empurra quem está a 3 blocos |
+| | | **Anfitrião** (Ruínas de Trilha) | Regeneração III por 6 s (~5 corações) |
+| **III — Raro** | 90 s | **Maré** (Guardião Ancião) | Chuva por 40 s (se o céu estava limpo); Velocidade II na terra, Graça do Golfinho na água |
+| | | **Focinho** (bastião) | Investida de 8 blocos: 6 de dano e joga para cima e para a frente; metade do dano recebido, sem repulsão |
+| | | **Costela** (fortaleza do Nether) | 15 s: golpes dão Wither II por 4 s; imune a fogo e Wither |
+| | | **Parafuso** (Trial Chambers) | Raio que pula entre até 4 inimigos, 4 de dano cada, o dobro em quem está molhado |
+| | | **Fluxo** (cofre sinistro) | Tornado de raio 3 por 6 s onde o jogador mira: puxa, levanta, fere e devolve projéteis |
+| **IV — Épico** | 120 s | **Proteção** (Cidade Ancestral) | Cúpula de raio 4 por 8 s: projéteis de fora não entram (40 de vida), Resistência IV dentro, inimigos empurrados e lentos |
+| | | **Pináculo** (Cidade do End) | 6 balas de shulker nos inimigos a até 16 blocos: 6 de dano e Levitação por 2 s cada |
+| **V — Lendário** | 180 s | **Silêncio** (Cidade Ancestral) | 20 s de Força III, golpes ignoram 10% da armadura; Escuridão por 10 s nos inimigos a até 16 blocos e em quem leva golpe |
+
+- **HUD:** o ícone do molde à esquerda da barra, com a recarga (ou o aquecimento) e, ativa, a duração; o Explorador mostra as cargas prontas. **Dica na armadura:** "Conjunto Costa (3/4) · Comum" e, com 4/4, a habilidade, a tecla e o que ela faz.
+- **Livro-guia:** capítulo "Trims" (páginas 12 a 15), com os níveis.
 
 ---
 
@@ -514,6 +549,7 @@ Todas as habilidades de movimento funcionam sem encantamento; os encantamentos d
 - **Cooldowns de movimento** (Dash, Slide): ícones pequenos acima da hotbar, só enquanto em recarga.
 - **Carga do Heavy Attack:** barra que enche abaixo da mira.
 - **Marcador de finisher:** ícone acima do alvo finalizável.
+- **Trim** *(1.3.0)*: ícone do molde à esquerda da barra (a Bolsa de Combate fica à direita), com a recarga girando, a duração quando ativa e as cargas do Explorador. Some sem conjunto completo.
 
 ---
 
@@ -525,6 +561,7 @@ Arquivo de **config do servidor** (o servidor decide o balanceamento; o cliente 
 - Opção "combos só contam em PvP" / "só em PvE" / "ambos".
 - Chance de livros de encantamento nas estruturas.
 - Itens especiais *(v0.4.0)*: seções `bloodTrident`, `reaper`, `abyssBlade`, `earthbreaker`, `crown` (números e perks) e `specialItems` (cair ao morrer com `keepInventory`, avisos no chat). Os rituais ficam em JSON (`data/<namespace>/altar_ritual/`), a tabela de inversão da Ceifadora também (`reaper_inversion/`).
+- Trims *(1.3.0)*: seção `trims` com o interruptor geral (`trimAbilitiesEnabled`), o aquecimento (`warmupTicks`) e, por trim, `enabled`, `cooldownTicks` e os números da habilidade (tabela no documento da v1.3.0).
 
 Arquivo de **config do cliente**:
 - Posição e escala do HUD; esconder HUD de combo.
@@ -944,6 +981,19 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Atordoado:** `STUNNED_UNTIL` passou a ser sincronizado (1.1.0), para o `MovementRules` recusar Dash/Double Jump/Slide também no cliente.
 - **Túnel dos altares subterrâneos** (`altar/AltarTunnel`): uma feature (`betterpvp:altar_tunnel`) que um biome modifier põe na Escuridão Profunda e nas Cavernas de Espeleotema, no passo `underground_decoration`, logo depois dos altares. No chunk onde começa um Altar do Ceifador ou do Eco, ela procura a caverna de verdade mais perto da câmara (até 20 blocos de lado, só onde a feature pode escrever, ignorando os 3 blocos em volta, que podem ser o alisamento do terreno) e cava um túnel de 2 × 3 até lá, sem mexer em líquidos, blocos inquebráveis ou com block entity.
 - **Rede:** `PROTOCOL_VERSION` 9 (ações novas no `CombatActionPayload`, componentes e anexos sincronizados novos).
+
+### 10.25 Trims for the Win (1.3.0)
+
+- **Pacote `trim/`.** `TrimSets` lê `DataComponents.TRIM` das 4 peças na hora (sem cache) e devolve o padrão do conjunto. `TrimAbility` (`tier`, `activate`, `durationTicks`, `tick`, `end`, `charges`, `isMovement`) e o registro `TrimAbilities` (padrão → habilidade; padrão de outro mod não faz nada). `activate` devolve `false` quando não há alvo ou espaço, e a recarga não é gasta.
+- **Estado:** anexo `betterpvp:trims` (`TrimState`), sincronizado só com o dono e copiado na morte: recarga por padrão (`padrão#n` por carga), habilidade ativa, tick de fim, aquecimento, e dois campos para a habilidade: `linked` (o id da entidade dela: a onda, a torre, o tornado, a cúpula) e `finished` (acaba antes do tempo: a torre quebrada, a cúpula caída, os vexes mortos).
+- **Regras** em `ServerTrims` (tick do servidor): aquecimento, peça tirada, morte e saída acabam com a habilidade; a recarga começa no fim. Ação `TRIM_ABILITY` no `CombatActionPayload` (tecla `Y`); as de movimento respeitam `MovementRules.canUseAbilities`.
+- **Buffs** por `TrimEffects.give/takeBack`: se a habilidade acaba antes, o efeito só sai se ainda for o que ela deu (mesmo nível, sem mais tempo do que ela tinha), nunca o de uma poção.
+- **Alvos:** `TrimTargets.isEnemy` (não é o dono, nem pet dele, nem do mesmo time) e `resistsControl` (chefes, com a anotação no boneco).
+- **Entidades só de partículas, nunca salvas:** `CoastWave`, `FlowTornado`, `WardDome` (desenhadas por um renderer vazio) e `ClayTower`, que tem colisão e é desenhada no cliente com blocos de terracota (`ClayTowerRenderer`). Vexes e balas de shulker são vanilla, marcados por tag; os salvos no disco somem ao carregar.
+- **Eventos usados:** `LivingIncomingDamageEvent` (+20% da Sentinela, metade do dano no Focinho, armadura ignorada do Silêncio por `addReductionModifier(Reduction.ARMOR)`), `MobEffectEvent.Applicable` (Wither da Costela), `ProjectileImpactEvent` (balas do Pináculo), `EntityJoinLevelEvent` (vexes e balas órfãos).
+- **Clima:** no 26.2 ele é um só para o servidor (`MinecraftServer.setWeatherParameters`), então a chuva da Maré vale em todas as dimensões com clima.
+- **Cliente:** `client/TrimClient` desenha o ícone (o próprio molde vanilla, sem textura nova) e a dica da armadura (`ItemTooltipEvent`). Sons e partículas são todos vanilla.
+- **Rede:** `PROTOCOL_VERSION` 11.
 
 ### 10.14 Ordem sugerida de implementação
 
