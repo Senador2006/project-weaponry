@@ -44,6 +44,14 @@ public interface TrimAbility {
         return ServerConfig.SPEC.isLoaded() ? config().cooldownTicks.getAsInt() : 900;
     }
 
+    /**
+     * How many uses can be stored (the Explorador has 2): each one recharges on its own. Only for
+     * instant abilities ({@link #durationTicks} 0).
+     */
+    default int charges() {
+        return 1;
+    }
+
     /** Whether the movement rules (Stunned, Entangled...) block it: only the abilities that move the player. */
     default boolean isMovement() {
         return false;

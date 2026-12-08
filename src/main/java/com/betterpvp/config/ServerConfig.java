@@ -1198,6 +1198,132 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Olho (Eye, tier II): a laser that wears the target's armor down; the player is almost still").push("eye");
+    }
+
+    public static final TrimToggle EYE = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue EYE_DURATION = BUILDER
+            .comment("How long the laser lasts")
+            .defineInRange("durationTicks", 200, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue EYE_DAMAGE_PER_SECOND = BUILDER
+            .comment("Laser damage per second (dealt in two hits a second)")
+            .defineInRange("damagePerSecond", 2.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue EYE_DURABILITY_PER_HIT = BUILDER
+            .comment("Durability each laser hit takes from every armor piece of the target (or from its shield, if it blocks)")
+            .defineInRange("durabilityPerHit", 6, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue EYE_RANGE = BUILDER
+            .comment("Laser range (blocks); it stops at the first solid block")
+            .defineInRange("range", 16.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.IntValue EYE_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of the player while the laser lasts (0 = none)")
+            .defineInRange("slownessLevel", 6, 0, 10);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Anfitrião (Host, tier II): Regeneration for the player only").push("host");
+    }
+
+    public static final TrimToggle HOST = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue HOST_REGEN_LEVEL = BUILDER
+            .comment("Regeneration level")
+            .defineInRange("regenLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue HOST_REGEN_TICKS = BUILDER
+            .comment("How long the Regeneration lasts")
+            .defineInRange("regenTicks", 120, 20, 2400);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Explorador (Wayfinder, tier II): a short teleport where the player looks, with stored charges").push("wayfinder");
+    }
+
+    public static final TrimToggle WAYFINDER = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.DoubleValue WAYFINDER_DISTANCE = BUILDER
+            .comment("Teleport distance (blocks); it stops before a solid block")
+            .defineInRange("distance", 8.0, 2.0, 32.0);
+
+    public static final ModConfigSpec.IntValue WAYFINDER_CHARGES = BUILDER
+            .comment("Charges: each one recharges on its own")
+            .defineInRange("charges", 2, 1, 5);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Moldador (Shaper, tier II): a clay tower rises under the player and holds it up").push("shaper");
+    }
+
+    public static final TrimToggle SHAPER = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue SHAPER_DURATION = BUILDER
+            .comment("How long the tower stands")
+            .defineInRange("durationTicks", 240, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue SHAPER_TOWER_HEALTH = BUILDER
+            .comment("Damage the tower takes before it falls apart")
+            .defineInRange("towerHealth", 40.0, 1.0, 1000.0);
+
+    public static final ModConfigSpec.IntValue SHAPER_TOWER_HEIGHT = BUILDER
+            .comment("Tower height (blocks); it needs this + 2 free blocks above the ground")
+            .defineInRange("towerHeight", 4, 2, 8);
+
+    public static final ModConfigSpec.IntValue SHAPER_SLOW_FALL_TICKS = BUILDER
+            .comment("Slow Falling the player gets when the tower falls apart")
+            .defineInRange("slowFallTicks", 60, 0, 600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Ascendente (Raiser, tier II): the ground throws the player up and the enemies around away").push("raiser");
+    }
+
+    public static final TrimToggle RAISER = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.DoubleValue RAISER_HEIGHT = BUILDER
+            .comment("How high the player is thrown (blocks)")
+            .defineInRange("height", 10.0, 2.0, 40.0);
+
+    public static final ModConfigSpec.IntValue RAISER_SLOW_FALL_TICKS = BUILDER
+            .comment("Slow Falling after the throw")
+            .defineInRange("slowFallTicks", 120, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue RAISER_PUSH_RADIUS = BUILDER
+            .comment("Enemies this close to the launch spot are thrown away (blocks)")
+            .defineInRange("pushRadius", 3.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue RAISER_PUSH_STRENGTH = BUILDER
+            .comment("How hard they are thrown")
+            .defineInRange("pushStrength", 1.0, 0.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Vex (tier II): allied vexes that attack the player's target").push("vex");
+    }
+
+    public static final TrimToggle VEX = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue VEX_COUNT = BUILDER
+            .comment("How many vexes")
+            .defineInRange("count", 4, 1, 8);
+
+    public static final ModConfigSpec.IntValue VEX_DURATION = BUILDER
+            .comment("How long they stay")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue VEX_PLAYER_DAMAGE = BUILDER
+            .comment("Multiplier of a vex hit on a player (0.5 = half)")
+            .defineInRange("playerDamageMultiplier", 0.5, 0.0, 2.0);
+
+    public static final ModConfigSpec.IntValue VEX_ATTACK_INTERVAL = BUILDER
+            .comment("Ticks between two attacks of the same vex (vanilla vexes wait several seconds)")
+            .defineInRange("attackIntervalTicks", 20, 5, 200);
+
+    static {
+        BUILDER.pop();
     }
 
     /** The two values every trim has: its own switch and its recharge (by its tier). */

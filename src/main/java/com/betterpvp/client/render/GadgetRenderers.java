@@ -35,6 +35,7 @@ public final class GadgetRenderers {
         event.registerEntityRenderer(ModEntities.HONEY_PUDDLE.get(), HoneyPuddleRenderer::new);
         // the Costa trim's wave (v1.3.0) is only its particles (sent by the server)
         event.registerEntityRenderer(ModEntities.COAST_WAVE.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.CLAY_TOWER.get(), ClayTowerRenderer::new);
     }
 
     /** The web on the ground: the vanilla cobweb sprite lying flat, a block wide, turned at random. */

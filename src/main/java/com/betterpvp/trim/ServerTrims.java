@@ -63,14 +63,28 @@ public final class ServerTrims {
             refuse(player, Component.translatable("betterpvp.trim.warming_up", seconds(state.warmupEnd - now)));
             return false;
         }
-        if (now + MovementRules.SERVER_GRACE_TICKS < state.readyAt(id)) {
-            refuse(player, Component.translatable("betterpvp.trim.recharging", seconds(state.readyAt(id) - now)));
+        // the first ready charge (most abilities have one)
+        int charges = ability.durationTicks() > 0 ? 1 : Math.max(1, ability.charges());
+        String charge = null;
+        long soonest = Long.MAX_VALUE;
+        for (int i = 0; i < charges && charge == null; i++) {
+            String key = TrimState.chargeKey(id, i);
+            if (now + MovementRules.SERVER_GRACE_TICKS >= state.readyAt(key)) {
+                charge = key;
+            } else {
+                soonest = Math.min(soonest, state.readyAt(key));
+            }
+        }
+        if (charge == null) {
+            refuse(player, Component.translatable("betterpvp.trim.recharging", seconds(soonest - now)));
             return false;
         }
         if (ability.isMovement() && !MovementRules.canUseAbilities(player)) {
             return false;
         }
         state.touched.clear();
+        state.linked = -1;
+        state.finished = false;
         if (!ability.activate(player, state)) {
             return false;
         }
@@ -81,7 +95,7 @@ public final class ServerTrims {
             state.activeStart = now;
             state.activeEnd = now + duration;
         } else {
-            startCooldown(state, id, ability, now);
+            startCooldown(state, charge, ability, now);
         }
         player.syncData(ModAttachments.TRIMS);
         return true;
@@ -101,6 +115,8 @@ public final class ServerTrims {
             startCooldown(state, id, ability, player.level().getGameTime());
         }
         state.touched.clear();
+        state.linked = -1;
+        state.finished = false;
         player.syncData(ModAttachments.TRIMS);
     }
 
@@ -133,11 +149,14 @@ public final class ServerTrims {
         }
         TrimAbility ability = TrimAbilities.byId(state.active);
         if (ability == null || !TrimAbilities.isEnabled() || !ability.isEnabled() || !player.isAlive()
-                || !state.active.equals(state.lastSet) || now >= state.activeEnd) {
+                || !state.active.equals(state.lastSet) || now >= state.activeEnd || state.finished) {
             end(player);
             return;
         }
         ability.tick(player, state, (int) (now - state.activeStart));
+        if (state.finished) {
+            end(player);
+        }
     }
 
     /**

@@ -42,6 +42,38 @@ public final class TrimState {
     public boolean seen;
     /** Server only: what the running ability already handled (projectiles slowed, entities hit...). */
     public final Set<Integer> touched = new HashSet<>();
+    /** Server only: an entity the running ability keeps (the Moldador's tower), -1 = none. */
+    public int linked = -1;
+    /** Server only: the running ability asks to end (its tower fell...); the next tick ends it. */
+    public boolean finished;
+
+    /** The key of a pattern's {@code charge}-th recharge: the pattern id for the first, "id#1" for the second... */
+    public static String chargeKey(String pattern, int charge) {
+        return charge == 0 ? pattern : pattern + "#" + charge;
+    }
+
+    /** How many of a pattern's {@code charges} are ready at {@code now}. */
+    public int readyCharges(String pattern, int charges, long now) {
+        int ready = 0;
+        for (int i = 0; i < charges; i++) {
+            if (now >= readyAt(chargeKey(pattern, i))) {
+                ready++;
+            }
+        }
+        return ready;
+    }
+
+    /** The recharge that ends first among a pattern's {@code charges} (for the HUD with none ready). */
+    public Cooldown soonest(String pattern, int charges) {
+        Cooldown soonest = cooldown(pattern);
+        for (int i = 1; i < charges; i++) {
+            Cooldown other = cooldown(chargeKey(pattern, i));
+            if (other.readyAt() < soonest.readyAt()) {
+                soonest = other;
+            }
+        }
+        return soonest;
+    }
 
     public boolean isActive() {
         return !active.isEmpty();

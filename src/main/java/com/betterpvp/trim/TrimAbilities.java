@@ -24,6 +24,13 @@ public final class TrimAbilities {
         register(TrimPatterns.SENTRY, new SentryAbility());
         register(TrimPatterns.WILD, new WildAbility());
         register(TrimPatterns.DUNE, new DuneAbility());
+        // Tier II — Incomum
+        register(TrimPatterns.VEX, new VexAbility());
+        register(TrimPatterns.EYE, new EyeAbility());
+        register(TrimPatterns.WAYFINDER, new WayfinderAbility());
+        register(TrimPatterns.SHAPER, new ShaperAbility());
+        register(TrimPatterns.RAISER, new RaiserAbility());
+        register(TrimPatterns.HOST, new HostAbility());
     }
 
     public static void register(ResourceKey<TrimPattern> pattern, TrimAbility ability) {

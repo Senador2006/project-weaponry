@@ -27,7 +27,8 @@ public final class TrimTargets {
                 && !living.isSpectator()
                 && !(entity instanceof ArmorStand)
                 && !player.isAlliedTo(entity)
-                && !(entity instanceof OwnableEntity pet && pet.getOwner() == player);
+                && !(entity instanceof OwnableEntity pet && pet.getOwner() == player)
+                && !VexAbility.isSummonedBy(entity, player);
     }
 
     /** Bosses and big mobs: damage, but no slowness, glowing-control, pulling, blinding... */

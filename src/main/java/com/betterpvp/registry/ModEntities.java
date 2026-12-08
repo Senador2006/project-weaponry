@@ -70,6 +70,11 @@ public final class ModEntities {
             "coast_wave", com.betterpvp.trim.CoastWave::new, MobCategory.MISC,
             builder -> builder.noLootTable().sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(20).noSave().noSummon().fireImmune());
 
+    /** The Moldador trim's Torre de Barro (v1.3.0): solid, 3 wide; its height is synced (shaper.towerHeight). Never saved. */
+    public static final DeferredHolder<EntityType<?>, EntityType<com.betterpvp.trim.ClayTower>> CLAY_TOWER = ENTITIES.registerEntityType(
+            "clay_tower", com.betterpvp.trim.ClayTower::new, MobCategory.MISC,
+            builder -> builder.noLootTable().sized(3.0F, 4.0F).clientTrackingRange(8).updateInterval(1).noSave().noSummon().fireImmune());
+
     /** Training dummy (v0.2.0): player-sized, so reach and hit boxes feel like PvP. */
     public static final DeferredHolder<EntityType<?>, EntityType<TrainingDummy>> TRAINING_DUMMY = ENTITIES.registerEntityType(
             "training_dummy", TrainingDummy::new, MobCategory.MISC,

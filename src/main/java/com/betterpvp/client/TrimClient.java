@@ -106,12 +106,16 @@ public final class TrimClient {
             return;
         }
         ResourceKey<TrimPattern> set = TrimSets.fullSet(player);
-        if (TrimAbilities.get(set) == null) {
+        TrimAbility ability = TrimAbilities.get(set);
+        if (ability == null) {
             return;
         }
         String id = set.identifier().toString();
         TrimState state = player.getData(ModAttachments.TRIMS);
         long now = minecraft.level.getGameTime();
+        int charges = ability.durationTicks() > 0 ? 1 : Math.max(1, ability.charges());
+        int ready = state.readyCharges(id, charges, now);
+        TrimState.Cooldown next = state.soonest(id, charges);
         int x = graphics.guiWidth() / 2 - LEFT_OF_CENTER - SLOT;
         int y = graphics.guiHeight() - SLOT - 2;
 
@@ -127,12 +131,12 @@ public final class TrimClient {
             long total = Math.max(1L, state.activeEnd - state.activeStart);
             graphics.fill(x, y + SLOT, x + (int) (SLOT * left / total), y + SLOT + 2, COLOR_ACTIVE);
             label = seconds(left);
-        } else if (now < state.readyAt(id) || now < state.warmupEnd) {
+        } else if (ready == 0 || now < state.warmupEnd) {
             border = COLOR_WAITING;
-            long readyAt = Math.max(state.readyAt(id), state.warmupEnd);
-            long total = now < state.warmupEnd && state.warmupEnd >= state.readyAt(id)
+            long readyAt = ready == 0 ? Math.max(next.readyAt(), state.warmupEnd) : state.warmupEnd;
+            long total = now < state.warmupEnd && state.warmupEnd >= readyAt
                     ? Math.max(1, TrimAbilities.warmupTicks())
-                    : Math.max(1, state.cooldown(id).total());
+                    : Math.max(1, next.total());
             long left = readyAt - now;
             int shade = (int) Math.min(SLOT - 2, (SLOT - 2) * left / total);
             graphics.fill(x + 1, y + 1 + (SLOT - 2 - shade), x + SLOT - 1, y + SLOT - 1, COLOR_SHADE);
@@ -147,6 +151,10 @@ public final class TrimClient {
 
         if (label != null) {
             graphics.text(minecraft.font, label, x + SLOT - minecraft.font.width(label), y + SLOT - 8, 0xFFFFFFFF, true);
+        }
+        // stored charges (Explorador): how many are ready, top left
+        if (charges > 1 && !state.isActive(id)) {
+            graphics.text(minecraft.font, String.valueOf(ready), x + 2, y + 1, ready > 0 ? 0xFFFFFF55 : 0xFFAAAAAA, true);
         }
         // which key uses it, over the icon
         String key = ModKeyMappings.TRIM_ABILITY.getTranslatedKeyMessage().getString();
