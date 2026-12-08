@@ -76,6 +76,11 @@ public final class ServerCombat {
             com.betterpvp.gadget.CombatBagItem.cycle(player);
             return;
         }
+        // the trims have their own switch too (trims.trimAbilitiesEnabled)
+        if (payload.action() == CombatActionPayload.Action.TRIM_ABILITY) {
+            com.betterpvp.trim.ServerTrims.activate(player);
+            return;
+        }
         if (!WeaponRules.isEnabled()) {
             return;
         }
@@ -102,7 +107,7 @@ public final class ServerCombat {
             case KATANA_SLASH -> KatanaSlash.perform(player, GRACE_TICKS);
             case STAFF_SWEEP -> StaffSweep.perform(player, GRACE_TICKS);
             case ATOMIC_SLASH -> AtomicKatana.perform(player, GRACE_TICKS);
-            case BAG_THROW, BAG_CYCLE -> {
+            case BAG_THROW, BAG_CYCLE, TRIM_ABILITY -> {
             }
         }
     }
@@ -396,7 +401,7 @@ public final class ServerCombat {
     }
 
     /** {@code self}: also to the player itself, for animations its client can't predict (the Fúria starting). */
-    static void broadcastAnimation(ServerPlayer player, Identifier animation, boolean self) {
+    public static void broadcastAnimation(ServerPlayer player, Identifier animation, boolean self) {
         PlayAnimationPayload payload = new PlayAnimationPayload(player.getId(), Optional.ofNullable(animation));
         // Players without the mod's channel (no mod installed) are skipped instead of failing the send.
         for (ServerPlayer other : player.level().getChunkSource().chunkMap.getPlayers(player.chunkPosition(), false)) {

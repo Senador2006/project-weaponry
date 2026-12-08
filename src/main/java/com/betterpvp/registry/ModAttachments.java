@@ -146,6 +146,17 @@ public final class ModAttachments {
     public static final Supplier<AttachmentType<Long>> FROZEN_UNTIL = ATTACHMENTS.register("frozen_until",
             () -> AttachmentType.builder(() -> 0L).build());
 
+    /**
+     * Trims for the Win (v1.3.0): recharges by pattern, the running ability and the warm-up. Owned
+     * by the server, synced only to the owning player; the recharges are saved and kept on death.
+     */
+    public static final Supplier<AttachmentType<com.betterpvp.trim.TrimState>> TRIMS = ATTACHMENTS.register("trims",
+            () -> AttachmentType.builder(com.betterpvp.trim.TrimState::new)
+                    .serialize(com.betterpvp.trim.TrimState.SAVE_CODEC, state -> !state.cooldowns.isEmpty())
+                    .sync((holder, to) -> holder == to, com.betterpvp.trim.TrimState.STREAM_CODEC)
+                    .copyOnDeath()
+                    .build());
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENTS.register(modEventBus);
     }

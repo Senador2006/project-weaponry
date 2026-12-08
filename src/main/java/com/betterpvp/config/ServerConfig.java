@@ -1086,6 +1086,458 @@ public final class ServerConfig {
             .comment("Whetstone: hits a sharpening lasts")
             .defineInRange("whetstoneHits", 10, 1, 100);
 
+    // ---------------------------------------------------------------- trims (v1.3.0)
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Trims for the Win (v1.3.0): an active ability for a full set of armor with the same trim pattern.",
+                "Times are in ticks (20 ticks = 1 second). The recharge starts when the ability ends.").push("trims");
+    }
+
+    public static final ModConfigSpec.BooleanValue TRIMS_ENABLED = BUILDER
+            .comment("Enable the trim abilities (off: the key does nothing)")
+            .define("trimAbilitiesEnabled", true);
+
+    public static final ModConfigSpec.IntValue TRIM_WARMUP = BUILDER
+            .comment("After completing a set (the 4th piece), ticks before its ability can be used. Stops swapping sets mid-fight")
+            .defineInRange("warmupTicks", 200, 0, 2400);
+
+    static {
+        BUILDER.comment("Costa (Coast, tier I): a wave that slows whoever it hits").push("coast");
+    }
+
+    public static final TrimToggle COAST = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.IntValue COAST_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of a wave hit; it drops one level every third of the time (III -> II -> I)")
+            .defineInRange("slownessLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue COAST_SLOWNESS_TICKS = BUILDER
+            .comment("How long the Slowness lasts in all")
+            .defineInRange("slownessTicks", 100, 3, 1200);
+
+    public static final ModConfigSpec.DoubleValue COAST_RANGE = BUILDER
+            .comment("How far the wave travels (blocks); it stops at a wall")
+            .defineInRange("range", 12.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue COAST_SPEED = BUILDER
+            .comment("Wave speed (blocks per tick)")
+            .defineInRange("speed", 0.8, 0.1, 4.0);
+
+    public static final ModConfigSpec.DoubleValue COAST_PUSH = BUILDER
+            .comment("How hard the wave pushes whoever it hits")
+            .defineInRange("push", 0.6, 0.0, 4.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Sentinela (Sentry, tier I): enemies around glow through walls and lose Stealth and Invisibility").push("sentry");
+    }
+
+    public static final TrimToggle SENTRY = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.DoubleValue SENTRY_RADIUS = BUILDER
+            .comment("Radius of the reveal (blocks)")
+            .defineInRange("radius", 24.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.IntValue SENTRY_GLOW_TICKS = BUILDER
+            .comment("How long the enemies glow")
+            .defineInRange("glowTicks", 200, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue SENTRY_PROJECTILE_BONUS = BUILDER
+            .comment("Extra damage of the player's arrows and bolts on whoever it made glow (0.2 = +20%)")
+            .defineInRange("projectileBonus", 0.2, 0.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Selvagem (Wild, tier I): climb walls like a spider, Jump Boost and Regeneration").push("wild");
+    }
+
+    public static final TrimToggle WILD = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.IntValue WILD_DURATION = BUILDER
+            .comment("How long the ability lasts")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.IntValue WILD_JUMP_LEVEL = BUILDER
+            .comment("Jump Boost level (0 = none)")
+            .defineInRange("jumpLevel", 2, 0, 10);
+
+    public static final ModConfigSpec.IntValue WILD_REGEN_LEVEL = BUILDER
+            .comment("Regeneration level (0 = none)")
+            .defineInRange("regenLevel", 1, 0, 10);
+
+    public static final ModConfigSpec.DoubleValue WILD_CLIMB_SPEED = BUILDER
+            .comment("How fast the player climbs a wall (blocks per tick) while pushing against it")
+            .defineInRange("climbSpeed", 0.15, 0.05, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Duna (Dune, tier I): a sandstorm around the player that slows enemies and stops projectiles").push("dune");
+    }
+
+    public static final TrimToggle DUNE = new TrimToggle(BUILDER, 900);
+
+    public static final ModConfigSpec.IntValue DUNE_DURATION = BUILDER
+            .comment("How long the sandstorm lasts")
+            .defineInRange("durationTicks", 160, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue DUNE_RADIUS = BUILDER
+            .comment("Radius of the sandstorm (blocks); it moves with the player")
+            .defineInRange("radius", 4.0, 1.0, 16.0);
+
+    public static final ModConfigSpec.IntValue DUNE_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of the enemies inside (0 = none)")
+            .defineInRange("slownessLevel", 2, 0, 10);
+
+    public static final ModConfigSpec.DoubleValue DUNE_DAMAGE = BUILDER
+            .comment("Damage per second to the enemies inside")
+            .defineInRange("damagePerSecond", 1.0, 0.0, 20.0);
+
+    public static final ModConfigSpec.DoubleValue DUNE_PROJECTILE_SLOWDOWN = BUILDER
+            .comment("Speed a projectile from outside loses when it enters the sandstorm (0.7 = 70%)")
+            .defineInRange("projectileSlowdown", 0.7, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Olho (Eye, tier II): a laser that wears the target's armor down; the player is almost still").push("eye");
+    }
+
+    public static final TrimToggle EYE = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue EYE_DURATION = BUILDER
+            .comment("How long the laser lasts")
+            .defineInRange("durationTicks", 200, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue EYE_DAMAGE_PER_SECOND = BUILDER
+            .comment("Laser damage per second (dealt in two hits a second)")
+            .defineInRange("damagePerSecond", 2.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue EYE_DURABILITY_PER_HIT = BUILDER
+            .comment("Durability each laser hit takes from every armor piece of the target (or from its shield, if it blocks)")
+            .defineInRange("durabilityPerHit", 6, 0, 1000);
+
+    public static final ModConfigSpec.DoubleValue EYE_RANGE = BUILDER
+            .comment("Laser range (blocks); it stops at the first solid block")
+            .defineInRange("range", 16.0, 2.0, 64.0);
+
+    public static final ModConfigSpec.IntValue EYE_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of the player while the laser lasts (0 = none)")
+            .defineInRange("slownessLevel", 6, 0, 10);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Anfitrião (Host, tier II): Regeneration for the player only").push("host");
+    }
+
+    public static final TrimToggle HOST = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue HOST_REGEN_LEVEL = BUILDER
+            .comment("Regeneration level")
+            .defineInRange("regenLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue HOST_REGEN_TICKS = BUILDER
+            .comment("How long the Regeneration lasts")
+            .defineInRange("regenTicks", 120, 20, 2400);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Explorador (Wayfinder, tier II): a short teleport where the player looks, with stored charges").push("wayfinder");
+    }
+
+    public static final TrimToggle WAYFINDER = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.DoubleValue WAYFINDER_DISTANCE = BUILDER
+            .comment("Teleport distance (blocks); it stops before a solid block")
+            .defineInRange("distance", 8.0, 2.0, 32.0);
+
+    public static final ModConfigSpec.IntValue WAYFINDER_CHARGES = BUILDER
+            .comment("Charges: each one recharges on its own")
+            .defineInRange("charges", 2, 1, 5);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Moldador (Shaper, tier II): a clay tower rises under the player and holds it up").push("shaper");
+    }
+
+    public static final TrimToggle SHAPER = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue SHAPER_DURATION = BUILDER
+            .comment("How long the tower stands")
+            .defineInRange("durationTicks", 240, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue SHAPER_TOWER_HEALTH = BUILDER
+            .comment("Damage the tower takes before it falls apart")
+            .defineInRange("towerHealth", 40.0, 1.0, 1000.0);
+
+    public static final ModConfigSpec.IntValue SHAPER_TOWER_HEIGHT = BUILDER
+            .comment("Tower height (blocks); it needs this + 2 free blocks above the ground")
+            .defineInRange("towerHeight", 4, 2, 8);
+
+    public static final ModConfigSpec.IntValue SHAPER_SLOW_FALL_TICKS = BUILDER
+            .comment("Slow Falling the player gets when the tower falls apart")
+            .defineInRange("slowFallTicks", 60, 0, 600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Ascendente (Raiser, tier II): the ground throws the player up and the enemies around away").push("raiser");
+    }
+
+    public static final TrimToggle RAISER = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.DoubleValue RAISER_HEIGHT = BUILDER
+            .comment("How high the player is thrown (blocks)")
+            .defineInRange("height", 10.0, 2.0, 40.0);
+
+    public static final ModConfigSpec.IntValue RAISER_SLOW_FALL_TICKS = BUILDER
+            .comment("Slow Falling after the throw")
+            .defineInRange("slowFallTicks", 120, 0, 1200);
+
+    public static final ModConfigSpec.DoubleValue RAISER_PUSH_RADIUS = BUILDER
+            .comment("Enemies this close to the launch spot are thrown away (blocks)")
+            .defineInRange("pushRadius", 3.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue RAISER_PUSH_STRENGTH = BUILDER
+            .comment("How hard they are thrown")
+            .defineInRange("pushStrength", 1.0, 0.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Vex (tier II): allied vexes that attack the player's target").push("vex");
+    }
+
+    public static final TrimToggle VEX = new TrimToggle(BUILDER, 1200);
+
+    public static final ModConfigSpec.IntValue VEX_COUNT = BUILDER
+            .comment("How many vexes")
+            .defineInRange("count", 4, 1, 8);
+
+    public static final ModConfigSpec.IntValue VEX_DURATION = BUILDER
+            .comment("How long they stay")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue VEX_PLAYER_DAMAGE = BUILDER
+            .comment("Multiplier of a vex hit on a player (0.5 = half)")
+            .defineInRange("playerDamageMultiplier", 0.5, 0.0, 2.0);
+
+    public static final ModConfigSpec.IntValue VEX_ATTACK_INTERVAL = BUILDER
+            .comment("Ticks between two attacks of the same vex (vanilla vexes wait several seconds)")
+            .defineInRange("attackIntervalTicks", 20, 5, 200);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Maré (Tide, tier III): rain, Speed II on land and Dolphin's Grace in water").push("tide");
+    }
+
+    public static final TrimToggle TIDE = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue TIDE_DURATION = BUILDER
+            .comment("How long the buffs (and the rain it starts) last")
+            .defineInRange("durationTicks", 800, 20, 6000);
+
+    public static final ModConfigSpec.IntValue TIDE_SPEED_LEVEL = BUILDER
+            .comment("Speed level on land (0 = none)")
+            .defineInRange("landSpeedLevel", 2, 0, 5);
+
+    public static final ModConfigSpec.BooleanValue TIDE_CHANGE_WEATHER = BUILDER
+            .comment("Start the rain if the sky is clear (the server's weather, for everyone); it stops on its own after durationTicks")
+            .define("changeWeather", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Focinho (Snout, tier III): a hoglin charge forward that throws whoever is in the way").push("snout");
+    }
+
+    public static final TrimToggle SNOUT = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_DISTANCE = BUILDER
+            .comment("How far the charge goes (blocks); it stops at a wall")
+            .defineInRange("distance", 8.0, 2.0, 24.0);
+
+    public static final ModConfigSpec.IntValue SNOUT_TICKS = BUILDER
+            .comment("How long the charge takes")
+            .defineInRange("durationTicks", 10, 4, 40);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_DAMAGE = BUILDER
+            .comment("Damage to each one hit")
+            .defineInRange("hitDamage", 6.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_THROW = BUILDER
+            .comment("How hard the ones hit are thrown (up and away)")
+            .defineInRange("throwStrength", 1.0, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_DAMAGE_TAKEN = BUILDER
+            .comment("Damage the player takes while charging (0.5 = half)")
+            .defineInRange("damageTakenMultiplier", 0.5, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Costela (Rib, tier III): melee hits wither; immune to fire and Wither").push("rib");
+    }
+
+    public static final TrimToggle RIB = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue RIB_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.IntValue RIB_WITHER_LEVEL = BUILDER
+            .comment("Wither level each melee hit gives")
+            .defineInRange("witherLevel", 2, 1, 5);
+
+    public static final ModConfigSpec.IntValue RIB_WITHER_TICKS = BUILDER
+            .comment("How long that Wither lasts (renewed by each hit, never added up)")
+            .defineInRange("witherTicks", 80, 20, 600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Parafuso (Bolt, tier III): a bolt that jumps from enemy to enemy").push("bolt");
+    }
+
+    public static final TrimToggle BOLT = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue BOLT_TARGETS = BUILDER
+            .comment("How many enemies the bolt can hit")
+            .defineInRange("targets", 4, 1, 10);
+
+    public static final ModConfigSpec.DoubleValue BOLT_RANGE = BUILDER
+            .comment("How far the first target can be, in the aim (blocks)")
+            .defineInRange("range", 16.0, 2.0, 48.0);
+
+    public static final ModConfigSpec.DoubleValue BOLT_JUMP = BUILDER
+            .comment("How far it jumps from one enemy to the next (blocks)")
+            .defineInRange("jumpDistance", 8.0, 1.0, 24.0);
+
+    public static final ModConfigSpec.DoubleValue BOLT_DAMAGE = BUILDER
+            .comment("Damage to each enemy")
+            .defineInRange("hitDamage", 4.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.DoubleValue BOLT_WET_MULTIPLIER = BUILDER
+            .comment("Damage multiplier on wet enemies (in water or rain)")
+            .defineInRange("wetMultiplier", 2.0, 1.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Fluxo (Flow, tier III): a tornado where the player aims, pulling enemies in and throwing projectiles out").push("flow");
+    }
+
+    public static final TrimToggle FLOW = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue FLOW_DURATION = BUILDER
+            .comment("How long the tornado lasts")
+            .defineInRange("durationTicks", 120, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue FLOW_RANGE = BUILDER
+            .comment("How far away it can be placed (blocks)")
+            .defineInRange("range", 16.0, 2.0, 48.0);
+
+    public static final ModConfigSpec.DoubleValue FLOW_RADIUS = BUILDER
+            .comment("Tornado radius (blocks)")
+            .defineInRange("radius", 3.0, 1.0, 8.0);
+
+    public static final ModConfigSpec.DoubleValue FLOW_PULL = BUILDER
+            .comment("How hard it pulls enemies to its center, each tick")
+            .defineInRange("pull", 0.12, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue FLOW_DAMAGE = BUILDER
+            .comment("Damage every half second to each enemy inside")
+            .defineInRange("hitDamage", 1.0, 0.0, 20.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Proteção (Ward, tier IV): a dome that keeps projectiles out and pushes enemies away").push("ward");
+    }
+
+    public static final TrimToggle WARD = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue WARD_DURATION = BUILDER
+            .comment("How long the dome stands")
+            .defineInRange("durationTicks", 160, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue WARD_RADIUS = BUILDER
+            .comment("Dome radius (blocks)")
+            .defineInRange("radius", 4.0, 2.0, 10.0);
+
+    public static final ModConfigSpec.DoubleValue WARD_HEALTH = BUILDER
+            .comment("Damage the dome takes from the projectiles it stops before it breaks")
+            .defineInRange("domeHealth", 40.0, 1.0, 1000.0);
+
+    public static final ModConfigSpec.IntValue WARD_RESISTANCE_LEVEL = BUILDER
+            .comment("Resistance level of the player while inside (0 = none)")
+            .defineInRange("resistanceLevel", 4, 0, 4);
+
+    public static final ModConfigSpec.IntValue WARD_SLOWNESS_LEVEL = BUILDER
+            .comment("Slowness level of enemies while inside (0 = none)")
+            .defineInRange("slownessLevel", 1, 0, 5);
+
+    public static final ModConfigSpec.DoubleValue WARD_PUSH = BUILDER
+            .comment("How hard an enemy is pushed out the first time it is inside")
+            .defineInRange("push", 0.8, 0.0, 3.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Pináculo (Spire, tier IV): shulker bullets that chase enemies and lift them").push("spire");
+    }
+
+    public static final TrimToggle SPIRE = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue SPIRE_BULLETS = BUILDER
+            .comment("How many bullets (shared among the enemies in range; all at one if it is alone)")
+            .defineInRange("bullets", 6, 1, 12);
+
+    public static final ModConfigSpec.DoubleValue SPIRE_RANGE = BUILDER
+            .comment("How far the enemies can be (blocks)")
+            .defineInRange("range", 16.0, 2.0, 48.0);
+
+    public static final ModConfigSpec.DoubleValue SPIRE_DAMAGE = BUILDER
+            .comment("Damage of each bullet (6 = 3 hearts)")
+            .defineInRange("hitDamage", 6.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.IntValue SPIRE_LEVITATION_TICKS = BUILDER
+            .comment("Levitation of each bullet (vanilla's is 200)")
+            .defineInRange("levitationTicks", 40, 0, 400);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Silêncio (Silence, tier V): Strength, armor ignored in melee, Darkness on the enemies").push("silence");
+    }
+
+    public static final TrimToggle SILENCE = new TrimToggle(BUILDER, 3600);
+
+    public static final ModConfigSpec.IntValue SILENCE_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 400, 20, 2400);
+
+    public static final ModConfigSpec.IntValue SILENCE_STRENGTH_LEVEL = BUILDER
+            .comment("Strength level (0 = none); Strength III is +9 damage a hit")
+            .defineInRange("strengthLevel", 3, 0, 5);
+
+    public static final ModConfigSpec.DoubleValue SILENCE_ARMOR_PIERCE = BUILDER
+            .comment("Share of the target's armor the player's melee hits ignore (0.1 = 10%)")
+            .defineInRange("armorPierce", 0.1, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue SILENCE_DARKNESS_RADIUS = BUILDER
+            .comment("Enemies this close when it starts get Darkness (blocks)")
+            .defineInRange("darknessRadius", 16.0, 0.0, 48.0);
+
+    public static final ModConfigSpec.IntValue SILENCE_DARKNESS_TICKS = BUILDER
+            .comment("How long the Darkness lasts (renewed on each enemy the player hits)")
+            .defineInRange("darknessTicks", 200, 20, 1200);
+
+    static {
+        BUILDER.pop();
+    }
+
+    /** The two values every trim has: its own switch and its recharge (by its tier). */
+    public static final class TrimToggle {
+        public final ModConfigSpec.BooleanValue enabled;
+        public final ModConfigSpec.IntValue cooldownTicks;
+
+        TrimToggle(ModConfigSpec.Builder builder, int cooldown) {
+            this.enabled = builder.comment("Enable this trim's ability").define("enabled", true);
+            this.cooldownTicks = builder.comment("Recharge after the ability ends")
+                    .defineInRange("cooldownTicks", cooldown, 0, 72000);
+        }
+    }
+
     static {
         BUILDER.pop();
     }

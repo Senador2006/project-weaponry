@@ -43,8 +43,13 @@ public final class ModKeyMappings {
     public static final KeyMapping GADGET_CYCLE = new KeyMapping(
             "key.betterpvp.gadget_cycle", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_H, CATEGORY);
 
+    /** Trims for the Win (v1.3.0): the ability of the full trim set. */
+    public static final KeyMapping TRIM_ABILITY = new KeyMapping(
+            "key.betterpvp.trim_ability", KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Y, CATEGORY);
+
     @SubscribeEvent
     static void register(RegisterKeyMappingsEvent event) {
+        event.register(TRIM_ABILITY);
         event.registerCategory(CATEGORY);
         event.register(DASH);
         event.register(HEAVY_ATTACK);

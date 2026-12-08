@@ -35,7 +35,7 @@ import net.minecraft.world.level.Level;
  */
 public class GuideItem extends Item {
     /** Pages of the guide: {@code guide.betterpvp.page.1} to {@code .PAGES}. */
-    public static final int PAGES = 12;
+    public static final int PAGES = 16;
     public static final String TITLE = "Project Weaponry";
 
     /** Client hook: opens the book screen (set by the client setup, so this class never loads client code). */
