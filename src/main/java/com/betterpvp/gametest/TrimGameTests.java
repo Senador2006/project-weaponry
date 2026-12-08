@@ -16,6 +16,10 @@ import com.betterpvp.trim.TrimSets;
 import com.betterpvp.trim.TrimState;
 import com.betterpvp.trim.TrimTargets;
 import com.betterpvp.trim.VexAbility;
+import com.betterpvp.trim.BoltAbility;
+import com.betterpvp.trim.FlowTornado;
+import com.betterpvp.trim.SnoutAbility;
+import com.betterpvp.trim.TideAbility;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -494,6 +498,224 @@ final class TrimGameTests {
                 level.setBlockAndUpdate(ceiling, Blocks.AIR.defaultBlockState());
                 BlockPos.betweenClosed(floorFrom, floorTo).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
             }
+            helper.succeed();
+        });
+        // ---------------------------------------------------------------- tier III
+
+        // Maré: Speed II on land, Dolphin's Grace in water (swapped), taken back when it ends; the
+        // rain starts only from a clear sky (tried and undone in the same tick: the weather is the
+        // whole server's, and the other tests must never see it).
+        test("tide_rain_and_speed", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.TIDE);
+            Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1.0, 2.5));
+            player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
+            ServerConfig.TIDE_CHANGE_WEATHER.set(false);
+            try {
+                helper.assertTrue(ServerTrims.activate(player), "Maré");
+            } finally {
+                ServerConfig.TIDE_CHANGE_WEATHER.set(true);
+            }
+            MobEffectInstance speed = player.getEffect(MobEffects.SPEED);
+            helper.assertTrue(speed != null && speed.getAmplifier() == ServerConfig.TIDE_SPEED_LEVEL.getAsInt() - 1, "Speed II on land");
+            BlockPos feet = BlockPos.containing(spot);
+            level.setBlockAndUpdate(feet, Blocks.WATER.defaultBlockState());
+            try {
+                player.baseTick(); // notices the water
+                helper.assertTrue(player.isInWater(), "in the water");
+                ServerTrims.tick(player);
+                helper.assertTrue(player.hasEffect(MobEffects.DOLPHINS_GRACE), "Dolphin's Grace in water");
+                helper.assertFalse(player.hasEffect(MobEffects.SPEED), "no Speed in water");
+            } finally {
+                level.setBlockAndUpdate(feet, Blocks.AIR.defaultBlockState());
+            }
+            player.baseTick();
+            ServerTrims.tick(player);
+            helper.assertTrue(player.hasEffect(MobEffects.SPEED) && !player.hasEffect(MobEffects.DOLPHINS_GRACE), "back on land: Speed");
+            ServerTrims.end(player);
+            helper.assertFalse(player.hasEffect(MobEffects.SPEED), "taken back at the end");
+
+            var server = level.getServer();
+            var weather = level.getWeatherData();
+            int clear = weather.getClearWeatherTime();
+            int rain = weather.getRainTime();
+            int thunder = weather.getThunderTime();
+            boolean raining = weather.isRaining();
+            boolean thundering = weather.isThundering();
+            try {
+                server.setWeatherParameters(6000, 0, false, false);
+                helper.assertTrue(TideAbility.startRain(level, 800), "a clear sky: it rains");
+                helper.assertTrue(weather.isRaining() && weather.getRainTime() == 800, "raining for 40 s (" + weather.getRainTime() + ")");
+                helper.assertFalse(TideAbility.startRain(level, 800), "already raining: left alone");
+                helper.assertTrue(weather.getRainTime() == 800, "the rain isn't stretched");
+            } finally {
+                weather.setClearWeatherTime(clear);
+                weather.setRainTime(rain);
+                weather.setThunderTime(thunder);
+                weather.setRaining(raining);
+                weather.setThundering(thundering);
+            }
+            helper.succeed();
+        });
+
+        // Focinho: the charge speed, the husk in the way hit once (damage + thrown up and ahead),
+        // half the damage taken and no knockback while charging.
+        test("snout_charge", 20, helper -> {
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.SNOUT);
+            Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1.0, 0.5));
+            player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F); // looking +Z
+            Husk husk = husk(helper);
+            husk.snapTo(spot.x, spot.y, spot.z + 1.5, 0.0F, 0.0F);
+            husk.setDeltaMovement(Vec3.ZERO);
+            float health = husk.getHealth();
+            helper.assertTrue(ServerTrims.activate(player), "Focinho");
+            ServerTrims.tick(player);
+            Vec3 motion = player.getDeltaMovement();
+            helper.assertTrue(Math.abs(motion.z - SnoutAbility.speed()) < 1.0E-3 && Math.abs(motion.x) < 1.0E-3, "charging +Z (" + motion + ")");
+            double damage = ServerConfig.SNOUT_DAMAGE.get();
+            // a husk has 2 points of natural armor: a little less than the full damage
+            helper.assertTrue(health - husk.getHealth() > damage * 0.9, "the husk takes ~" + damage + " ("
+                    + (health - husk.getHealth()) + ")");
+            helper.assertTrue(husk.getDeltaMovement().z > 0.5 && husk.getDeltaMovement().y > 0.3, "thrown up and ahead (" + husk.getDeltaMovement() + ")");
+            float after = husk.getHealth();
+            ServerTrims.tick(player);
+            helper.assertTrue(husk.getHealth() == after, "hit only once");
+            LivingIncomingDamageEvent hurt = new LivingIncomingDamageEvent(player, new DamageContainer(husk.damageSources().mobAttack(husk), 10.0F));
+            NeoForge.EVENT_BUS.post(hurt);
+            helper.assertTrue(Math.abs(hurt.getAmount() - 5.0F) < 1.0E-3, "half the damage while charging (" + hurt.getAmount() + ")");
+            Vec3 before = player.getDeltaMovement();
+            player.knockback(1.0, 0.0, 1.0, husk.damageSources().mobAttack(husk), 2.0F);
+            helper.assertTrue(player.getDeltaMovement().equals(before), "no knockback while charging");
+            ServerTrims.end(player);
+            helper.succeed();
+        });
+
+        // Costela: a melee hit withers the pig (Wither II, 4 s), an arrow doesn't; the player takes
+        // no fire damage and gets no Wither.
+        test("rib_withers", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.RIB);
+            helper.assertTrue(ServerTrims.activate(player), "Costela");
+            Pig hit = helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 2);
+            Pig shot = helper.spawnWithNoFreeWill(EntityTypes.PIG, 4, 1, 2);
+            NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(hit, new DamageContainer(player.damageSources().playerAttack(player), 2.0F)));
+            MobEffectInstance wither = hit.getEffect(MobEffects.WITHER);
+            helper.assertTrue(wither != null && wither.getAmplifier() == ServerConfig.RIB_WITHER_LEVEL.getAsInt() - 1
+                    && wither.getDuration() == ServerConfig.RIB_WITHER_TICKS.getAsInt(), "Wither II for 4 s on a melee hit");
+            Arrow arrow = new Arrow(level, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(shot, new DamageContainer(player.damageSources().arrow(arrow, player), 2.0F)));
+            helper.assertFalse(shot.hasEffect(MobEffects.WITHER), "not with an arrow");
+            LivingIncomingDamageEvent fire = new LivingIncomingDamageEvent(player, new DamageContainer(player.damageSources().inFire(), 2.0F));
+            NeoForge.EVENT_BUS.post(fire);
+            helper.assertTrue(fire.isCanceled(), "no fire damage");
+            helper.assertFalse(player.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1)), "no Wither on the player");
+            ServerTrims.end(player);
+            helper.assertTrue(player.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1)), "Wither again after it ends");
+            player.removeEffect(MobEffects.WITHER);
+            helper.succeed();
+        });
+
+        // Parafuso: aimed at the first pig, it jumps along the line to 4 of the 5 (short jumps for
+        // the test, switched in the same tick); the wet pig takes double; aimed at the sky, nothing
+        // and no recharge.
+        test("bolt_chains", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.BOLT);
+            String bolt = id(TrimPatterns.BOLT);
+            Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1.0, 0.5));
+            Pig[] pigs = {
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 3),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 6),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 5, 1, 6),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 5, 1, 9),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 5, 1, 12)};
+            double[][] at = {{2.5, 3.5}, {2.5, 6.0}, {5.0, 6.0}, {5.0, 8.5}, {5.0, 11.0}};
+            for (int i = 0; i < pigs.length; i++) {
+                Vec3 pos = helper.absoluteVec(new Vec3(at[i][0], 1.0, at[i][1]));
+                pigs[i].snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
+            }
+            BlockPos water = BlockPos.containing(pigs[1].position());
+            level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
+            double jump = ServerConfig.BOLT_JUMP.get();
+            double range = ServerConfig.BOLT_RANGE.get();
+            ServerConfig.BOLT_JUMP.set(3.0);
+            ServerConfig.BOLT_RANGE.set(5.0);
+            try {
+                pigs[1].baseTick(); // notices the water
+                helper.assertTrue(pigs[1].isInWater(), "the second pig is wet");
+                player.snapTo(spot.x, spot.y, spot.z, 0.0F, -90.0F); // at the sky
+                helper.assertFalse(ServerTrims.activate(player), "nothing in the aim");
+                helper.assertTrue(ServerTrims.state(player).readyAt(bolt) == 0L, "no recharge spent");
+                player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F); // +Z, at the first pig
+                float[] health = new float[pigs.length];
+                for (int i = 0; i < pigs.length; i++) {
+                    health[i] = pigs[i].getHealth();
+                }
+                java.util.List<LivingEntity> chain = BoltAbility.chain(player);
+                helper.assertTrue(chain.equals(java.util.List.of(pigs[0], pigs[1], pigs[2], pigs[3])), "along the line, 4 of them (" + chain.size() + ")");
+                helper.assertTrue(ServerTrims.activate(player), "Parafuso");
+                double damage = ServerConfig.BOLT_DAMAGE.get();
+                double wet = damage * ServerConfig.BOLT_WET_MULTIPLIER.get();
+                helper.assertTrue(Math.abs(health[0] - pigs[0].getHealth() - damage) < 1.0E-3, "the first takes " + damage);
+                helper.assertTrue(Math.abs(health[1] - pigs[1].getHealth() - wet) < 1.0E-3 || pigs[1].isDeadOrDying(), "the wet one takes " + wet
+                        + " (" + (health[1] - pigs[1].getHealth()) + ")");
+                helper.assertTrue(pigs[3].getHealth() < health[3], "the fourth is hit");
+                helper.assertTrue(pigs[4].getHealth() == health[4], "the fifth isn't");
+            } finally {
+                ServerConfig.BOLT_JUMP.set(jump);
+                ServerConfig.BOLT_RANGE.set(range);
+                level.setBlockAndUpdate(water, Blocks.AIR.defaultBlockState());
+            }
+            helper.succeed();
+        });
+
+        // Fluxo: the pig inside is pulled to the middle, lifted and hurt, the one outside isn't;
+        // an enemy arrow coming in is thrown back out, the owner's isn't; the ability's tornado
+        // goes when it ends.
+        test("flow_tornado", 20, helper -> {
+            var level = helper.getLevel();
+            ServerPlayer player = readyPlayer(helper, TrimPatterns.FLOW);
+            Vec3 center = helper.absoluteVec(new Vec3(5.5, 1.0, 5.5));
+            player.snapTo(center.x - 5.0, center.y, center.z, 0.0F, 0.0F);
+            FlowTornado tornado = FlowTornado.spawn(level, player, center, 3.0, 100);
+            try {
+                Pig inside = helper.spawnWithNoFreeWill(EntityTypes.PIG, 7, 1, 5);
+                inside.snapTo(center.x + 1.5, center.y, center.z, 0.0F, 0.0F);
+                inside.setDeltaMovement(Vec3.ZERO);
+                Pig outside = helper.spawnWithNoFreeWill(EntityTypes.PIG, 9, 1, 5);
+                outside.snapTo(center.x + 4.0, center.y, center.z, 0.0F, 0.0F);
+                outside.setDeltaMovement(Vec3.ZERO);
+                float health = inside.getHealth();
+                tornado.pull(level, player, true);
+                helper.assertTrue(inside.getDeltaMovement().x < -0.05 && inside.getDeltaMovement().y >= 0.15, "pulled in and lifted ("
+                        + inside.getDeltaMovement() + ")");
+                helper.assertTrue(inside.getHealth() < health, "hurt");
+                helper.assertTrue(outside.getDeltaMovement().lengthSqr() < 1.0E-6, "the one outside isn't pulled");
+
+                Husk husk = husk(helper);
+                husk.snapTo(center.x + 6.0, center.y, center.z + 2.0, 0.0F, 0.0F);
+                Arrow enemy = new Arrow(level, husk, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+                enemy.setPos(center.x + 3.5, center.y + 1.0, center.z);
+                enemy.setDeltaMovement(-1.5, 0.0, 0.0);
+                Arrow own = new Arrow(level, player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+                own.setPos(center.x - 3.5, center.y + 1.0, center.z);
+                own.setDeltaMovement(1.5, 0.0, 0.0);
+                level.addFreshEntity(enemy);
+                level.addFreshEntity(own);
+                tornado.deflect(level);
+                helper.assertTrue(enemy.getDeltaMovement().x > 0.5, "the enemy arrow is thrown back out (" + enemy.getDeltaMovement() + ")");
+                helper.assertTrue(own.getDeltaMovement().x > 1.4, "the owner's goes through");
+                enemy.discard();
+                own.discard();
+            } finally {
+                tornado.discard();
+            }
+            helper.assertTrue(ServerTrims.activate(player), "Fluxo");
+            TrimState state = ServerTrims.state(player);
+            helper.assertTrue(level.getEntity(state.linked) instanceof FlowTornado, "its tornado");
+            FlowTornado own = (FlowTornado) level.getEntity(state.linked);
+            ServerTrims.end(player);
+            helper.assertTrue(own.isRemoved(), "gone when it ends");
             helper.succeed();
         });
     }

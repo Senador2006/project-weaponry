@@ -31,6 +31,12 @@ public final class TrimAbilities {
         register(TrimPatterns.SHAPER, new ShaperAbility());
         register(TrimPatterns.RAISER, new RaiserAbility());
         register(TrimPatterns.HOST, new HostAbility());
+        // Tier III — Raro
+        register(TrimPatterns.TIDE, new TideAbility());
+        register(TrimPatterns.SNOUT, new SnoutAbility());
+        register(TrimPatterns.RIB, new RibAbility());
+        register(TrimPatterns.BOLT, new BoltAbility());
+        register(TrimPatterns.FLOW, new FlowAbility());
     }
 
     public static void register(ResourceKey<TrimPattern> pattern, TrimAbility ability) {

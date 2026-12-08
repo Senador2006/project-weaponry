@@ -1324,6 +1324,125 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Maré (Tide, tier III): rain, Speed II on land and Dolphin's Grace in water").push("tide");
+    }
+
+    public static final TrimToggle TIDE = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue TIDE_DURATION = BUILDER
+            .comment("How long the buffs (and the rain it starts) last")
+            .defineInRange("durationTicks", 800, 20, 6000);
+
+    public static final ModConfigSpec.IntValue TIDE_SPEED_LEVEL = BUILDER
+            .comment("Speed level on land (0 = none)")
+            .defineInRange("landSpeedLevel", 2, 0, 5);
+
+    public static final ModConfigSpec.BooleanValue TIDE_CHANGE_WEATHER = BUILDER
+            .comment("Start the rain if the sky is clear (the server's weather, for everyone); it stops on its own after durationTicks")
+            .define("changeWeather", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Focinho (Snout, tier III): a hoglin charge forward that throws whoever is in the way").push("snout");
+    }
+
+    public static final TrimToggle SNOUT = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_DISTANCE = BUILDER
+            .comment("How far the charge goes (blocks); it stops at a wall")
+            .defineInRange("distance", 8.0, 2.0, 24.0);
+
+    public static final ModConfigSpec.IntValue SNOUT_TICKS = BUILDER
+            .comment("How long the charge takes")
+            .defineInRange("durationTicks", 10, 4, 40);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_DAMAGE = BUILDER
+            .comment("Damage to each one hit")
+            .defineInRange("hitDamage", 6.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_THROW = BUILDER
+            .comment("How hard the ones hit are thrown (up and away)")
+            .defineInRange("throwStrength", 1.0, 0.0, 5.0);
+
+    public static final ModConfigSpec.DoubleValue SNOUT_DAMAGE_TAKEN = BUILDER
+            .comment("Damage the player takes while charging (0.5 = half)")
+            .defineInRange("damageTakenMultiplier", 0.5, 0.0, 1.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Costela (Rib, tier III): melee hits wither; immune to fire and Wither").push("rib");
+    }
+
+    public static final TrimToggle RIB = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue RIB_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.IntValue RIB_WITHER_LEVEL = BUILDER
+            .comment("Wither level each melee hit gives")
+            .defineInRange("witherLevel", 2, 1, 5);
+
+    public static final ModConfigSpec.IntValue RIB_WITHER_TICKS = BUILDER
+            .comment("How long that Wither lasts (renewed by each hit, never added up)")
+            .defineInRange("witherTicks", 80, 20, 600);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Parafuso (Bolt, tier III): a bolt that jumps from enemy to enemy").push("bolt");
+    }
+
+    public static final TrimToggle BOLT = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue BOLT_TARGETS = BUILDER
+            .comment("How many enemies the bolt can hit")
+            .defineInRange("targets", 4, 1, 10);
+
+    public static final ModConfigSpec.DoubleValue BOLT_RANGE = BUILDER
+            .comment("How far the first target can be, in the aim (blocks)")
+            .defineInRange("range", 16.0, 2.0, 48.0);
+
+    public static final ModConfigSpec.DoubleValue BOLT_JUMP = BUILDER
+            .comment("How far it jumps from one enemy to the next (blocks)")
+            .defineInRange("jumpDistance", 8.0, 1.0, 24.0);
+
+    public static final ModConfigSpec.DoubleValue BOLT_DAMAGE = BUILDER
+            .comment("Damage to each enemy")
+            .defineInRange("hitDamage", 4.0, 0.0, 40.0);
+
+    public static final ModConfigSpec.DoubleValue BOLT_WET_MULTIPLIER = BUILDER
+            .comment("Damage multiplier on wet enemies (in water or rain)")
+            .defineInRange("wetMultiplier", 2.0, 1.0, 5.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Fluxo (Flow, tier III): a tornado where the player aims, pulling enemies in and throwing projectiles out").push("flow");
+    }
+
+    public static final TrimToggle FLOW = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue FLOW_DURATION = BUILDER
+            .comment("How long the tornado lasts")
+            .defineInRange("durationTicks", 120, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue FLOW_RANGE = BUILDER
+            .comment("How far away it can be placed (blocks)")
+            .defineInRange("range", 16.0, 2.0, 48.0);
+
+    public static final ModConfigSpec.DoubleValue FLOW_RADIUS = BUILDER
+            .comment("Tornado radius (blocks)")
+            .defineInRange("radius", 3.0, 1.0, 8.0);
+
+    public static final ModConfigSpec.DoubleValue FLOW_PULL = BUILDER
+            .comment("How hard it pulls enemies to its center, each tick")
+            .defineInRange("pull", 0.12, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue FLOW_DAMAGE = BUILDER
+            .comment("Damage every half second to each enemy inside")
+            .defineInRange("hitDamage", 1.0, 0.0, 20.0);
+
+    static {
+        BUILDER.pop();
     }
 
     /** The two values every trim has: its own switch and its recharge (by its tier). */
