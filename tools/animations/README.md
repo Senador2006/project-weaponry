@@ -19,6 +19,7 @@ estes scripts a partir de poses-chave. Edite as poses aqui e gere de novo; não 
 | `earthbreaker.py` | `earthbreaker_hold`, `earthbreaker_swing` (camada de duas mãos, a mesma da Lâmina); `earthbreaker_charge` e `earthbreaker_quake` (Terremoto), na camada principal |
 | `ranged.py` | `finisher_bow_draw`, `finisher_trident_pull`, `finisher_trident_letgo`, `finisher_trident_catch` |
 | `samurai.py` | `katana_slash`, `atomic_slash`, `atomic_return` (Corte Duplo), `staff_sweep`; `finisher_katana_through`, `finisher_katana_wait`, `finisher_katana_sheathe`, `finisher_staff_strikes`, `finisher_staff_sweep` (os tempos batem com `KatanaFinisherTimeline` e `StaffFinisherTimeline`; a katana usa o rig da espada, o cajado o da lança) |
+| `trim.py` | `trim_cast` (conjurar um trim; só braços, itens e tronco, por cima de qualquer coisa na mão) |
 
 Feitos à mão (não gerados): `finisher_crossbow_aim`, `finisher_crossbow_reload` e `slide`.
 

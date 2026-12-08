@@ -61,7 +61,7 @@ Cada padrão de trim de armadura vanilla ganha uma habilidade ativa, com cara de
   - **Silêncio:** 20 s de Força III, com os golpes corpo a corpo ignorando 10% da armadura; Escuridão por 10 s nos inimigos a até 16 blocos e em todo inimigo que o jogador acerta.
 - **HUD:** o ícone do molde à esquerda da barra, com a recarga, o aquecimento, a duração e as cargas do Explorador.
 - **Dica na armadura:** "Conjunto Costa (3/4) · Comum" e, com as 4 peças, a habilidade, a tecla e o que ela faz.
-- Círculo mágico de partículas na cor do material do trim do peitoral ao ativar; sons e partículas vanilla (Warden, Vex, Brisa, Shulker, Hoglin...).
+- Animação de conjurar (as duas mãos empurradas para a frente, 0,5 s; só os braços e o tronco, então dá para correr e cair durante ela) e círculo mágico de partículas na cor do material do trim do peitoral ao ativar; sons e partículas vanilla (Warden, Vex, Brisa, Shulker, Hoglin...).
 - **Livro-guia:** capítulo "Trims" com os níveis (páginas 12 a 15).
 - **Config:** seção `trims`, com o interruptor geral, o aquecimento e, por trim, liga/desliga, recarga e todos os números.
 - 25 GameTests novos (275 no total).
@@ -72,7 +72,6 @@ Cada padrão de trim de armadura vanilla ganha uma habilidade ativa, com cara de
 ### Observações
 - No 26.2 o clima é um só para o servidor: a chuva da Maré vale em todas as dimensões que têm clima. `trims.tide.changeWeather` desliga.
 - Ajustados durante a produção: Vex (4 vexes, um ataque por segundo), Proteção (Resistência IV, era II) e Pináculo (6 balas de 6 de dano, eram 5 de 4).
-- A animação de conjurar ainda não existe; a habilidade sai com o círculo mágico e o som.
 
 ---
 

@@ -1,6 +1,8 @@
 package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.ServerCombat;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.movement.MovementRules;
 import com.betterpvp.registry.ModAttachments;
@@ -89,6 +91,8 @@ public final class ServerTrims {
             return false;
         }
         castVisual(player);
+        // to the player too: its client only asked, it can't know the ability went off
+        ServerCombat.broadcastAnimation(player, WeaponAnimations.TRIM_CAST, true);
         int duration = ability.durationTicks();
         if (duration > 0) {
             state.active = id;

@@ -992,6 +992,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Entidades só de partículas, nunca salvas:** `CoastWave`, `FlowTornado`, `WardDome` (desenhadas por um renderer vazio) e `ClayTower`, que tem colisão e é desenhada no cliente com blocos de terracota (`ClayTowerRenderer`). Vexes e balas de shulker são vanilla, marcados por tag; os salvos no disco somem ao carregar.
 - **Eventos usados:** `LivingIncomingDamageEvent` (+20% da Sentinela, metade do dano no Focinho, armadura ignorada do Silêncio por `addReductionModifier(Reduction.ARMOR)`), `MobEffectEvent.Applicable` (Wither da Costela), `ProjectileImpactEvent` (balas do Pináculo), `EntityJoinLevelEvent` (vexes e balas órfãos).
 - **Clima:** no 26.2 ele é um só para o servidor (`MinecraftServer.setWeatherParameters`), então a chuva da Maré vale em todas as dimensões com clima.
+- **Animação:** `trim_cast` (`tools/animations/trim.py`), mandada pelo servidor a todos, inclusive a quem ativou (o cliente só pede, não sabe se saiu). Só braços, itens e tronco: as pernas ficam com o vanilla.
 - **Cliente:** `client/TrimClient` desenha o ícone (o próprio molde vanilla, sem textura nova) e a dica da armadura (`ItemTooltipEvent`). Sons e partículas são todos vanilla.
 - **Rede:** `PROTOCOL_VERSION` 11.
 

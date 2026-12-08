@@ -92,6 +92,8 @@ public final class WeaponAnimations {
     // Staff finisher cutscene: the strikes on the body, then the sweep that sends it away
     public static final Identifier FINISHER_STAFF_STRIKES = id("finisher_staff_strikes");
     public static final Identifier FINISHER_STAFF_SWEEP = id("finisher_staff_sweep");
+    /** Trims for the Win (v1.3.0, tools/animations/trim.py): both hands pushed out when a trim ability goes off. */
+    public static final Identifier TRIM_CAST = id("trim_cast");
 
     /**
      * The heavy attack charge for what {@code player} holds (the Lâmina do Abismo has its own Giro,

@@ -401,7 +401,7 @@ public final class ServerCombat {
     }
 
     /** {@code self}: also to the player itself, for animations its client can't predict (the Fúria starting). */
-    static void broadcastAnimation(ServerPlayer player, Identifier animation, boolean self) {
+    public static void broadcastAnimation(ServerPlayer player, Identifier animation, boolean self) {
         PlayAnimationPayload payload = new PlayAnimationPayload(player.getId(), Optional.ofNullable(animation));
         // Players without the mod's channel (no mod installed) are skipped instead of failing the send.
         for (ServerPlayer other : player.level().getChunkSource().chunkMap.getPlayers(player.chunkPosition(), false)) {
