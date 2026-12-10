@@ -19,6 +19,7 @@ public final class BetterPvPGameTests {
         GadgetGameTests.register();
         SamuraiGameTests.register();
         TrimGameTests.register();
+        TrimComboGameTests.register();
         GameTestSupport.FUNCTIONS.register(modBus);
         modBus.addListener(GameTestSupport::registerTests);
     }

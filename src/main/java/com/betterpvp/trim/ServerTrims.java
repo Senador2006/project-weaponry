@@ -26,7 +26,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Server side of the trim abilities (v1.3.0). The client only says the key was pressed; the server
- * checks the full set, the warm-up, the recharge and the player's state, then runs the ability.
+ * checks the full set or the combination (v1.3.1, {@link TrimLoadout}), the warm-up, the recharge
+ * and the player's state, then runs the ability.
  * <ul>
  * <li>Completing a set (the 4th piece) starts a {@code warmupTicks} warm-up before its first use.</li>
  * <li>Taking a piece off, dying or the config switching off ends a running ability at once.</li>
@@ -45,17 +46,22 @@ public final class ServerTrims {
         if (!TrimAbilities.isEnabled() || !player.isAlive() || player.isSpectator() || FinisherManager.isInFinisher(player)) {
             return false;
         }
-        ResourceKey<TrimPattern> set = TrimSets.fullSet(player);
-        TrimAbility ability = TrimAbilities.get(set);
-        if (set == null || ability == null) {
+        TrimLoadout loadout = TrimLoadout.of(player);
+        if (loadout == null) {
             return false;
         }
+        TrimAbility ability = loadout.ability();
         if (!ability.isEnabled()) {
             refuse(player, Component.translatable("betterpvp.trim.disabled"));
             return false;
         }
+        Component refusal = ability.refusal(player);
+        if (refusal != null) {
+            refuse(player, refusal);
+            return false;
+        }
         TrimState state = state(player);
-        String id = set.identifier().toString();
+        String id = loadout.id();
         long now = player.level().getGameTime();
         updateSet(player, state, now); // the tick may not have seen a piece put on this same tick
         if (state.isActive()) {
@@ -129,6 +135,11 @@ public final class ServerTrims {
         return state(player).isActive(pattern.identifier().toString());
     }
 
+    /** Whether {@code player} is running the ability of the combination {@code combo} ("betterpvp:inferno") now. */
+    public static boolean isActive(ServerPlayer player, String combo) {
+        return state(player).isActive(combo);
+    }
+
     private static void startCooldown(TrimState state, String id, TrimAbility ability, long now) {
         int ticks = ability.cooldownTicks();
         state.cooldowns.put(id, new TrimState.Cooldown(now + ticks, ticks));
@@ -164,12 +175,12 @@ public final class ServerTrims {
     }
 
     /**
-     * Notices a set put on or taken off. A new full set starts the warm-up; losing the set ends the
-     * running ability (the tick does that). The set worn at login is ready at once.
+     * Notices a set or combination put on or taken off. A new one starts the warm-up; losing it ends
+     * the running ability (the tick does that). The one worn at login is ready at once.
      */
     private static void updateSet(ServerPlayer player, TrimState state, long now) {
-        ResourceKey<TrimPattern> set = TrimSets.fullSet(player);
-        String id = set == null ? "" : set.identifier().toString();
+        TrimLoadout loadout = TrimLoadout.of(player);
+        String id = loadout == null ? "" : loadout.id();
         if (!state.seen) {
             state.seen = true;
             state.lastSet = id;

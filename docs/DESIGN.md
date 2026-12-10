@@ -260,7 +260,7 @@ Cada **padrão de trim** vanilla ganha uma **habilidade ativa**, com cara de mag
 | | | **Sentinela** (posto de saqueadores) | Brilho por 10 s nos inimigos a até 24 blocos; acaba com Furtividade e Invisibilidade; +20% de flecha em quem brilha |
 | | | **Selvagem** (templo da selva) | 15 s: escala paredes, Salto II e Regeneração I |
 | | | **Duna** (pirâmide) | Tempestade de raio 4 que anda junto por 8 s: Lentidão II e 1 de dano/s nos inimigos; projéteis perdem 70% da velocidade |
-| **II — Incomum** | 60 s | **Vex** (mansão) | 4 vexes por 15 s, um ataque por segundo cada, no alvo do jogador; metade do dano em jogadores |
+| **II — Incomum** | 60 s | **Vex** (mansão) | 6 vexes por 15 s *(4 até a 1.3.0)*, um ataque por segundo cada, no alvo do jogador; metade do dano em jogadores |
 | | | **Olho** (fortaleza) | Laser de 10 s (2 de dano/s, 16 blocos) que gasta 6 de durabilidade de cada peça por acerto; o jogador fica com Lentidão VI |
 | | | **Explorador** (Ruínas de Trilha) | Teleporte de 8 blocos para onde olha, sem dano de queda; **2 cargas** |
 | | | **Moldador** (Ruínas de Trilha) | Torre de terracota de 4 blocos por 12 s, que leva o jogador; ameias param projéteis de baixo; 40 de vida |
@@ -271,12 +271,26 @@ Cada **padrão de trim** vanilla ganha uma **habilidade ativa**, com cara de mag
 | | | **Costela** (fortaleza do Nether) | 15 s: golpes dão Wither II por 4 s; imune a fogo e Wither |
 | | | **Parafuso** (Trial Chambers) | Raio que pula entre até 4 inimigos, 4 de dano cada, o dobro em quem está molhado |
 | | | **Fluxo** (cofre sinistro) | Tornado de raio 3 por 6 s onde o jogador mira: puxa, levanta, fere e devolve projéteis |
-| **IV — Épico** | 120 s | **Proteção** (Cidade Ancestral) | Cúpula de raio 4 por 8 s: projéteis de fora não entram (40 de vida), Resistência IV dentro, inimigos empurrados e lentos |
+| **IV — Épico** | 120 s | **Proteção** (Cidade Ancestral) | Cúpula de raio 4 por 8 s: projéteis de fora não entram (40 de vida), Resistência III dentro *(IV até a 1.3.0)*, inimigos empurrados e lentos |
 | | | **Pináculo** (Cidade do End) | 6 balas de shulker nos inimigos a até 16 blocos: 6 de dano e Levitação por 2 s cada |
 | **V — Lendário** | 180 s | **Silêncio** (Cidade Ancestral) | 20 s de Força III, golpes ignoram 10% da armadura; Escuridão por 10 s nos inimigos a até 16 blocos e em quem leva golpe |
 
 - **HUD:** o ícone do molde à esquerda da barra, com a recarga (ou o aquecimento) e, ativa, a duração; o Explorador mostra as cargas prontas. **Dica na armadura:** "Conjunto Costa (3/4) · Comum" e, com 4/4, a habilidade, a tecla e o que ela faz.
-- **Livro-guia:** capítulo "Trims" (páginas 12 a 15), com os níveis.
+- **Livro-guia:** capítulo "Trims" (páginas 12 a 16), com os níveis e as combinações. Na 1.3.1 o item abre o **Códice** (§10.27); as páginas ficam para o atril.
+
+#### Combinações *(1.3.1)*
+
+Um padrão **e** um material certos em **cada** peça dão uma habilidade própria, usada com a mesma tecla e com recarga própria. A combinação vem **antes** do conjunto que ela também for (4 Silêncio de netherite é o Silêncio Absoluto); desligada na config, volta a valer o conjunto. Mais combinações virão. Config: `trims.combos`.
+
+| Combinação | Capacete | Peitoral | Calça | Botas | Recarga | Habilidade |
+|---|---|---|---|---|---|---|
+| **Inferno** | Costela · redstone | Costela · redstone | Costela · ouro | Silêncio · ouro | 120 s | 20 s de Resistência II e Força II; todo golpe (corpo a corpo, flecha, besta, tridente) põe fogo no inimigo por 5 s |
+| **Silêncio Absoluto** | Silêncio · netherite | Silêncio · netherite | Silêncio · netherite | Silêncio · netherite | 180 s | 10 s de invisibilidade total que atacar, apanhar ou trocar de item não quebra; Força II |
+| **Tempestade** | Fluxo · lápis | Maré · lápis | Duna · lápis | Explorador · lápis | 120 s | 15 s de chuva num raio de 10 blocos que anda junto: 1 de dano/s nos inimigos, Correnteza fora d'água, um raio (+5) em cada inimigo acertado dentro |
+| **Custos Legis** | Silêncio · ametista | Olho · ametista | Costela · ametista | Costela · ametista | 120 s | Só tag `CustosLegis` ou operador: jogadores a até 24 blocos recebem Fraqueza por 30 s, 1 nível a cada 10 de karma |
+
+- **Karma:** criaturas inofensivas (mob que não é monstro, menos o boneco de treino) e jogadores mortos no **período** atual de 10 dias do Minecraft. Os períodos começam nos dias múltiplos de 10, iguais para todos, e a contagem zera em cada um. Ninguém vê o número.
+- **Teste:** `/projectweaponry killfeed <alvos> [mortes]` (OP) dá um karma a jogadores ou manequins (ou mostra o deles). O Custos Legis também julga os manequins por perto, e eles mostram o veredito.
 
 ---
 
@@ -561,7 +575,7 @@ Arquivo de **config do servidor** (o servidor decide o balanceamento; o cliente 
 - Opção "combos só contam em PvP" / "só em PvE" / "ambos".
 - Chance de livros de encantamento nas estruturas.
 - Itens especiais *(v0.4.0)*: seções `bloodTrident`, `reaper`, `abyssBlade`, `earthbreaker`, `crown` (números e perks) e `specialItems` (cair ao morrer com `keepInventory`, avisos no chat). Os rituais ficam em JSON (`data/<namespace>/altar_ritual/`), a tabela de inversão da Ceifadora também (`reaper_inversion/`).
-- Trims *(1.3.0)*: seção `trims` com o interruptor geral (`trimAbilitiesEnabled`), o aquecimento (`warmupTicks`) e, por trim, `enabled`, `cooldownTicks` e os números da habilidade (tabela no documento da v1.3.0).
+- Trims *(1.3.0)*: seção `trims` com o interruptor geral (`trimAbilitiesEnabled`), o aquecimento (`warmupTicks`) e, por trim, `enabled`, `cooldownTicks` e os números da habilidade (tabela no documento da v1.3.0). Combinações *(1.3.1)*: `trims.combos.inferno` / `.absoluteSilence` / `.storm` / `.custosLegis`, cada uma com `enabled`, `cooldownTicks` e os números; `custosLegis.karmaWindowDays` (10) é o período do karma.
 
 Arquivo de **config do cliente**:
 - Posição e escala do HUD; esconder HUD de combo.
@@ -995,6 +1009,25 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Animação:** `trim_cast` (`tools/animations/trim.py`), mandada pelo servidor a todos, inclusive a quem ativou (o cliente só pede, não sabe se saiu). Só braços, itens e tronco: as pernas ficam com o vanilla.
 - **Cliente:** `client/TrimClient` desenha o ícone (o próprio molde vanilla, sem textura nova) e a dica da armadura (`ItemTooltipEvent`). Sons e partículas são todos vanilla.
 - **Rede:** `PROTOCOL_VERSION` 11.
+
+### 10.26 Combinações de trims (1.3.1)
+
+- **`TrimCombo`** (nome, as 4 `Piece` de padrão + material na ordem de `TrimSets.ARMOR`, habilidade, ícone) e o registro **`TrimCombos`** (`worn` pula as desligadas). **`TrimLoadout.of`** é o que a tecla usa: a combinação vestida, senão o conjunto completo; `id` é o do padrão (`minecraft:coast`) ou o da combinação (`betterpvp:inferno`), e serve de chave da recarga e da habilidade ativa em `TrimState`, então `ServerTrims`, o HUD e o aquecimento não mudaram de forma. `TrimAbilities.byId` também acha as combinações.
+- **`TrimAbility.refusal`**: por que o jogador não pode usar (o Custos Legis sem a tag `CustosLegis` nem `Permissions.COMMANDS_GAMEMASTER`); mostrado na barra de ação, sem gastar a recarga.
+- **Silêncio Absoluto:** `Stealth.trueInvisibility` usa a Furtividade da adaga com `StealthData.unbreakable` (sincronizado): só o tempo ou um `Stealth.end` (revelação) acabam com ela; sem rastro, sem pose e sem Reload Time.
+- **Tempestade:** chuva só de partículas (`FALLING_WATER`, `RAIN`, nuvens de fumaça) com `Heightmap` para achar o chão. A Correnteza fora d'água é feita pelos eventos `PlayerInteractEvent.RightClickItem` (começa a carregar) e `LivingEntityUseItemEvent.Stop` (o lançamento do `TridentItem.releaseUsing`), nos dois lados, porque o vanilla confere `isInWaterOrRain` no cliente e no servidor. O raio é um `LightningBolt` visual; o dano é somado ao golpe no `LivingIncomingDamageEvent` (no máximo um por inimigo a cada 10 ticks), e o dano da própria chuva não chama raio.
+- **Karma:** anexo `betterpvp:karma` (`Karma.Count`: mortes e período), salvo e copiado na morte; contado no `LivingDeathEvent` (`getEntity` da fonte, senão `getKillCredit`). Período = `getOverworldClockTime() / 24000 / karmaWindowDays`.
+- **Rede:** `PROTOCOL_VERSION` 12 (o `StealthData` ganhou `unbreakable`).
+
+### 10.27 Códice: o guia interativo (1.3.1)
+
+- **`client/codex`**: `CodexScreen` (a tela), `CodexCategory` (as 9 abas e as cores), `CodexEntry` (uma função: ícone, versão, teclas, links, o que o suporte veste, textos) e `CodexCatalog` (a lista). `GuideItem.opener` agora abre o `CodexScreen`; o `WRITTEN_BOOK_CONTENT` do item continua, então o atril mostra as páginas antigas.
+- **Textos:** `guide.betterpvp.e.<id>` e `.desc` (linhas separadas por `
+`; uma linha que começa com "• " vira item de lista), lidos com `Language.getOrDefault`, então "%" não precisa de escape. Interface em `guide.betterpvp.ui.*`, abas em `guide.betterpvp.cat.*` e o que cada tecla faz em `guide.betterpvp.k.*`. Os textos são procurados a cada vez, então mudar de idioma vale na hora.
+- **Trims e combinações** não têm texto próprio: vêm de `TrimAbilities.all()` (novo) e `TrimCombos.all()`, com os nomes e descrições que a dica da armadura já usa, e com `cooldownTicks`/`durationTicks`/`charges`/`isEnabled` do servidor (config sincronizada). O material de cada peça aparece com o nome e a cor do registro.
+- **Selo NOVO:** `since` igual à versão do mod (`ModList`); `updated()` marca AJUSTADO. A aba Novidades junta os dois.
+- **Suporte de armadura:** um `ArmorStand` do cliente que nunca entra no mundo, desenhado com `GuiGraphicsExtractor.entity` como o `InventoryScreen`, mas com `bodyRot` livre (gira sozinho até ser arrastado).
+- **Para acrescentar uma função:** uma linha em `CodexCatalog.build()` e duas chaves em cada idioma (o script que gerou as atuais ficou fora do repositório; edite os JSON direto).
 
 ### 10.14 Ordem sugerida de implementação
 

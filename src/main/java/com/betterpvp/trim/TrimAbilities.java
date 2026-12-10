@@ -48,18 +48,24 @@ public final class TrimAbilities {
         ABILITIES.put(pattern, ability);
     }
 
+    /** Every pattern with an ability (the guide lists them), unordered and read-only. */
+    public static Map<ResourceKey<TrimPattern>, TrimAbility> all() {
+        return java.util.Collections.unmodifiableMap(ABILITIES);
+    }
+
     public static @Nullable TrimAbility get(@Nullable ResourceKey<TrimPattern> pattern) {
         return pattern == null ? null : ABILITIES.get(pattern);
     }
 
-    /** The ability whose pattern id ("minecraft:coast") is {@code id}, or null. */
+    /** The ability whose pattern id ("minecraft:coast") or combination id ("betterpvp:inferno") is {@code id}, or null. */
     public static @Nullable TrimAbility byId(String id) {
         for (Map.Entry<ResourceKey<TrimPattern>, TrimAbility> entry : ABILITIES.entrySet()) {
             if (entry.getKey().identifier().toString().equals(id)) {
                 return entry.getValue();
             }
         }
-        return null;
+        TrimCombo combo = TrimCombos.byId(id);
+        return combo == null ? null : combo.ability();
     }
 
     /** The general switch, {@code trims.trimAbilitiesEnabled}. */

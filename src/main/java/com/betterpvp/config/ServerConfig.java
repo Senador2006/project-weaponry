@@ -1308,7 +1308,7 @@ public final class ServerConfig {
 
     public static final ModConfigSpec.IntValue VEX_COUNT = BUILDER
             .comment("How many vexes")
-            .defineInRange("count", 4, 1, 8);
+            .defineInRange("count", 6, 1, 8);
 
     public static final ModConfigSpec.IntValue VEX_DURATION = BUILDER
             .comment("How long they stay")
@@ -1462,7 +1462,7 @@ public final class ServerConfig {
 
     public static final ModConfigSpec.IntValue WARD_RESISTANCE_LEVEL = BUILDER
             .comment("Resistance level of the player while inside (0 = none)")
-            .defineInRange("resistanceLevel", 4, 0, 4);
+            .defineInRange("resistanceLevel", 3, 0, 4);
 
     public static final ModConfigSpec.IntValue WARD_SLOWNESS_LEVEL = BUILDER
             .comment("Slowness level of enemies while inside (0 = none)")
@@ -1523,6 +1523,107 @@ public final class ServerConfig {
             .defineInRange("darknessTicks", 200, 20, 1200);
 
     static {
+        BUILDER.pop();
+    }
+
+    // ---- v1.3.1: combinations (a given pattern AND material on each piece)
+
+    static {
+        BUILDER.comment("Combinations (v1.3.1): a given pattern AND material on each of the 4 pieces gives its own ability,",
+                "used with the same key. A combination comes before the full set it may also be (4 Silence in netherite).")
+                .push("combos");
+        BUILDER.comment("Inferno (Rib/Redstone helmet and chestplate, Rib/Gold leggings, Silence/Gold boots):",
+                "Resistance, Strength and every hit (melee, arrows, bolts, tridents) sets the target on fire").push("inferno");
+    }
+
+    public static final TrimToggle INFERNO = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue INFERNO_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 400, 20, 2400);
+
+    public static final ModConfigSpec.IntValue INFERNO_RESISTANCE_LEVEL = BUILDER
+            .comment("Resistance level (0 = none)")
+            .defineInRange("resistanceLevel", 2, 0, 4);
+
+    public static final ModConfigSpec.IntValue INFERNO_STRENGTH_LEVEL = BUILDER
+            .comment("Strength level (0 = none)")
+            .defineInRange("strengthLevel", 2, 0, 5);
+
+    public static final ModConfigSpec.IntValue INFERNO_FIRE_SECONDS = BUILDER
+            .comment("Seconds on fire for each enemy the player hits, in melee or from afar")
+            .defineInRange("fireSeconds", 5, 1, 30);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Silêncio Absoluto (Silence/Netherite on all 4 pieces): true invisibility and Strength").push("absoluteSilence");
+    }
+
+    public static final TrimToggle ABSOLUTE_SILENCE = new TrimToggle(BUILDER, 3600);
+
+    public static final ModConfigSpec.IntValue ABSOLUTE_SILENCE_DURATION = BUILDER
+            .comment("How long the invisibility and the Strength last (attacking or being hit doesn't end it)")
+            .defineInRange("durationTicks", 200, 20, 1200);
+
+    public static final ModConfigSpec.IntValue ABSOLUTE_SILENCE_STRENGTH_LEVEL = BUILDER
+            .comment("Strength level (0 = none)")
+            .defineInRange("strengthLevel", 2, 0, 5);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Tempestade (Flow, Tide, Dune, Wayfinder, all Lapis): a rain around the player that hurts enemies,",
+                "lets the player use Riptide and adds a lightning bolt to each of its hits inside").push("storm");
+    }
+
+    public static final TrimToggle STORM = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue STORM_DURATION = BUILDER
+            .comment("How long it rains")
+            .defineInRange("durationTicks", 300, 20, 2400);
+
+    public static final ModConfigSpec.DoubleValue STORM_RADIUS = BUILDER
+            .comment("Radius of the rain around the player (blocks); it moves with the player")
+            .defineInRange("radius", 10.0, 3.0, 24.0);
+
+    public static final ModConfigSpec.DoubleValue STORM_RAIN_DAMAGE = BUILDER
+            .comment("Damage of the rain to each enemy inside, every rainIntervalTicks")
+            .defineInRange("rainDamage", 1.0, 0.0, 10.0);
+
+    public static final ModConfigSpec.IntValue STORM_RAIN_INTERVAL = BUILDER
+            .comment("Ticks between two hits of the rain")
+            .defineInRange("rainIntervalTicks", 20, 5, 100);
+
+    public static final ModConfigSpec.DoubleValue STORM_LIGHTNING_DAMAGE = BUILDER
+            .comment("Extra damage of the lightning bolt that falls on each enemy the player hits inside (vanilla lightning: 5)")
+            .defineInRange("lightningDamage", 5.0, 0.0, 20.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Custos Legis (Silence, Eye, Rib, Rib, all Amethyst): only for players with the tag CustosLegis and",
+                "operators. The players around get Weakness by their karma: harmless creatures and players they killed",
+                "in the current period of karmaWindowDays Minecraft days (it starts over on day 0, 10, 20...)").push("custosLegis");
+    }
+
+    public static final TrimToggle CUSTOS_LEGIS = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.DoubleValue CUSTOS_LEGIS_RADIUS = BUILDER
+            .comment("Players this close are judged (blocks)")
+            .defineInRange("radius", 24.0, 4.0, 128.0);
+
+    public static final ModConfigSpec.IntValue CUSTOS_LEGIS_KARMA_PER_LEVEL = BUILDER
+            .comment("Karma for each level of Weakness (10: 10 = Weakness I, 20 = Weakness II...)")
+            .defineInRange("karmaPerLevel", 10, 1, 1000);
+
+    public static final ModConfigSpec.IntValue CUSTOS_LEGIS_WEAKNESS_TICKS = BUILDER
+            .comment("How long the Weakness lasts")
+            .defineInRange("weaknessTicks", 600, 20, 12000);
+
+    public static final ModConfigSpec.IntValue KARMA_WINDOW_DAYS = BUILDER
+            .comment("Length of a karma period in Minecraft days: the count starts over on the days that are multiples of it")
+            .defineInRange("karmaWindowDays", 10, 1, 100);
+
+    static {
+        BUILDER.pop();
         BUILDER.pop();
     }
 

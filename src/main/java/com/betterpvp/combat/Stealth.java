@@ -45,6 +45,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * <li><b>Emboscada:</b> the attack that breaks the stealth is always a crit (a stab too).</li>
  * <li><b>Main-gauche:</b> the dagger in the off hand also charges it, and its perk makes the
  * player vanish without crouching ({@link #vanish}).</li>
+ * <li><b>Silêncio Absoluto</b> (trim combination, v1.3.1): {@link #trueInvisibility}, the same
+ * invisibility that nothing but its time (or a reveal) ends.</li>
  * </ul>
  */
 @EventBusSubscriber(modid = BetterPvP.MODID)
@@ -116,7 +118,11 @@ public final class Stealth {
                 }
             }
             case ACTIVE -> {
-                if (!data.shadow && !canCharge(player) || player.getInventory().getSelectedSlot() != data.slot || ++data.ticks >= data.length) {
+                if (data.unbreakable) {
+                    if (++data.ticks >= data.length) {
+                        end(player);
+                    }
+                } else if (!data.shadow && !canCharge(player) || player.getInventory().getSelectedSlot() != data.slot || ++data.ticks >= data.length) {
                     end(player);
                 } else {
                     trail(player, data);
@@ -138,7 +144,7 @@ public final class Stealth {
     }
 
     private static void activate(ServerPlayer player, StealthData data, long now) {
-        activate(player, data, now, ServerConfig.STEALTH_MAX_TICKS.getAsInt(), false);
+        activate(player, data, now, ServerConfig.STEALTH_MAX_TICKS.getAsInt(), false, false);
     }
 
     /**
@@ -148,10 +154,22 @@ public final class Stealth {
     public static void vanish(ServerPlayer player, int ticks) {
         StealthData data = data(player);
         data.slot = player.getInventory().getSelectedSlot();
-        activate(player, data, player.level().getGameTime(), ticks, true);
+        activate(player, data, player.level().getGameTime(), ticks, true, false);
     }
 
-    private static void activate(ServerPlayer player, StealthData data, long now, int length, boolean shadow) {
+    /**
+     * Silêncio Absoluto (trim combination, v1.3.1): invisible for {@code ticks} whatever the player
+     * does: attacking, taking damage or switching items don't end it, and there is no trail. Only a
+     * reveal ({@link #end}: the Sentinela, the glow ink) or the Glowing effect shows the player.
+     */
+    public static void trueInvisibility(ServerPlayer player, int ticks) {
+        StealthData data = data(player);
+        data.slot = player.getInventory().getSelectedSlot();
+        activate(player, data, player.level().getGameTime(), ticks, true, true);
+    }
+
+    private static void activate(ServerPlayer player, StealthData data, long now, int length, boolean shadow, boolean unbreakable) {
+        data.unbreakable = unbreakable; // before set(): it is synced
         set(player, data, Phase.ACTIVE, now, length);
         data.shadow = shadow;
         data.stepDistance = 0.0;
@@ -178,7 +196,12 @@ public final class Stealth {
         if (!data.is(Phase.ACTIVE)) {
             return;
         }
-        set(player, data, Phase.RELOAD, now, Math.max(1, ServerConfig.STEALTH_RELOAD_TICKS.getAsInt()));
+        if (data.unbreakable) {
+            data.unbreakable = false; // the trim's: no Reload Time for the dagger
+            set(player, data, Phase.IDLE, now, 1);
+        } else {
+            set(player, data, Phase.RELOAD, now, Math.max(1, ServerConfig.STEALTH_RELOAD_TICKS.getAsInt()));
+        }
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.DAGGER_STEALTH_OUT.get(),
                 SoundSource.PLAYERS, 0.7F, 1.0F);
@@ -231,8 +254,8 @@ public final class Stealth {
 
     /** An attack (a swing or a stab) while invisible: ends the stealth and returns true if it's an ambush. */
     public static boolean ambush(ServerPlayer player) {
-        if (!data(player).is(Phase.ACTIVE)) {
-            return false;
+        if (!data(player).is(Phase.ACTIVE) || data(player).unbreakable) {
+            return false; // the Silêncio Absoluto's invisibility outlasts the attack (and isn't an ambush)
         }
         data(player).ambushTick = player.level().getGameTime();
         end(player);
@@ -251,7 +274,8 @@ public final class Stealth {
     /** Taking damage ends the stealth (or the charge). */
     @SubscribeEvent
     static void onDamaged(LivingDamageEvent.Post event) {
-        if (event.getEntity() instanceof ServerPlayer player && Math.max(event.getInflictedDamage(), event.getHealthDamage()) > 0.0F) {
+        if (event.getEntity() instanceof ServerPlayer player && Math.max(event.getInflictedDamage(), event.getHealthDamage()) > 0.0F
+                && !data(player).unbreakable) {
             end(player);
         }
     }

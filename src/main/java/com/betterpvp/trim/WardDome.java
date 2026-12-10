@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
  * The Proteção's dome (v1.3.0): a sphere of {@code ward.radius} that stays where it was raised.
  * <b>Projectiles from outside don't get in</b> (whoever is inside is covered: it is a wall, not a
  * buff); each one stopped wears it down by its damage, and at {@code ward.domeHealth} it breaks.
- * Its owner has Resistance IV while inside; an enemy inside is pushed out the first time and has
+ * Its owner has Resistance III while inside; an enemy inside is pushed out the first time and has
  * Slowness I while it stays (bosses: neither). Only particles; places nothing, never saved.
  */
 public class WardDome extends Entity {
@@ -155,7 +155,7 @@ public class WardDome extends Entity {
 
     /** The owner inside: Resistance; enemies inside: pushed out once, slowed while they stay. */
     public void shelter(ServerLevel level, Player player) {
-        int resistance = ServerConfig.SPEC.isLoaded() ? ServerConfig.WARD_RESISTANCE_LEVEL.getAsInt() : 4;
+        int resistance = ServerConfig.SPEC.isLoaded() ? ServerConfig.WARD_RESISTANCE_LEVEL.getAsInt() : 3;
         int left = Math.max(1, lifetime - tickCount);
         if (contains(player.position())) {
             MobEffectInstance effect = player.getEffect(MobEffects.RESISTANCE);
@@ -198,7 +198,7 @@ public class WardDome extends Entity {
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.2F, 0.8F);
             Player player = owner == null ? null : level.getPlayerByUUID(owner);
             if (player != null) {
-                int resistance = ServerConfig.SPEC.isLoaded() ? ServerConfig.WARD_RESISTANCE_LEVEL.getAsInt() : 4;
+                int resistance = ServerConfig.SPEC.isLoaded() ? ServerConfig.WARD_RESISTANCE_LEVEL.getAsInt() : 3;
                 TrimEffects.takeBack(player, MobEffects.RESISTANCE, resistance, Math.max(1, lifetime - tickCount));
             }
         }

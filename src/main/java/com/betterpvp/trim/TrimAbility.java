@@ -1,7 +1,10 @@
 package com.betterpvp.trim;
 
+import org.jspecify.annotations.Nullable;
+
 import com.betterpvp.config.ServerConfig;
 
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -34,6 +37,11 @@ public interface TrimAbility {
 
     /** Once, when it ends for any reason: take back what it gave. */
     default void end(ServerPlayer player, TrimState state) {
+    }
+
+    /** Why {@code player} may not use it at all (a combination only some can use), or null. */
+    default @Nullable Component refusal(ServerPlayer player) {
+        return null;
     }
 
     default boolean isEnabled() {

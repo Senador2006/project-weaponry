@@ -29,6 +29,42 @@ Regras:
 
 ---
 
+## [1.3.1] — 2026-12-09 — Combinações de trims
+
+Balanceamento de dois trims e as primeiras **combinações**: um padrão **e** um material certos em cada peça dão uma habilidade própria (mais virão).
+
+### Adicionado
+- **Combinações de trims:** com as 4 peças certas (padrão e material de cada uma), a tecla **`Y`** usa a habilidade da combinação, que vem **no lugar** da do conjunto (4 Silêncio de netherite é o Silêncio Absoluto, não o Silêncio). Aquecimento, recarga própria, HUD e dica na armadura ("Combinação Inferno") funcionam como nos conjuntos.
+  - **Inferno** (capacete e peitoral Costela de redstone, calça Costela de ouro, botas Silêncio de ouro), 120 s: 20 s de Resistência II e Força II; todo golpe do jogador, de perto ou de longe (flechas, bestas, tridentes), põe fogo no inimigo por 5 s, e os projéteis dele saem pegando fogo.
+  - **Silêncio Absoluto** (Silêncio de netherite nas 4), 180 s: 10 s de **invisibilidade total** (corpo, armadura, itens, nome e sombra; mobs perdem o jogador) que atacar, apanhar ou trocar de item **não** quebra, e Força II. A Sentinela, a bolsa de tinta brilhante e o Brilho ainda revelam.
+  - **Tempestade** (capacete Fluxo, peitoral Maré, calça Duna, botas Explorador, tudo de lápis), 120 s: por 15 s chove num raio de **10 blocos** em volta do jogador (só ali: o clima do mundo não muda); a chuva dá 1 de dano por segundo nos inimigos dentro, o jogador usa **Correnteza** fora d'água, e todo inimigo que ele acerta dentro da chuva leva um **raio** (+5 de dano; o raio é só visual, não põe fogo nem acerta mais ninguém).
+  - **Custos Legis** (capacete Silêncio, peitoral Olho, calça e botas Costela, tudo de ametista), 120 s: **só** para jogadores com a tag `CustosLegis` (`/tag <jogador> add CustosLegis`) e operadores. Os outros jogadores a até 24 blocos recebem **Fraqueza** por 30 s conforme o **karma**: 1 nível a cada 10 criaturas inofensivas (qualquer mob que não seja monstro, menos o boneco de treino) ou jogadores que mataram (10 = Fraqueza I, 20 = II, 30 = III...).
+- **Karma:** contado por **períodos de 10 dias** do Minecraft, iguais para todos, que começam nos dias múltiplos de 10 (0, 10, 20...); a contagem zera a cada período. O número é invisível: só aparece como a Fraqueza. Salvo no jogador e mantido na morte.
+- **Comando `/projectweaponry killfeed <alvos> [mortes]`** (OP): dá a jogadores ou **manequins** um karma de teste (mortes no período atual; `0` limpa) e, sem número, mostra o karma, o nível de Fraqueza que ele daria e o dia em que zera. O Custos Legis também julga os manequins por perto: o manequim mostra o kill feed ao recebê-lo e o veredito ("Julgado: Fraqueza III (karma 30)" ou "inocente") ao ser julgado.
+- **Códice (o novo guia):** clicar com o guia na mão abre uma tela interativa no lugar do livro, focada em mostrar cada função do mod:
+  - **9 abas:** Novidades (o que a versão atual trouxe ou ajustou), Movimento, Combate, Armas, Gadgets, Altares e lendárias, Trims, Combinações, Servidor e treino. Cada aba tem a sua cor.
+  - **Lista com busca:** digitar em qualquer lugar (ou `Ctrl+F`) procura em todas as abas, pelo nome e pelo texto. Selo verde **NOVO** nas funções da versão atual e laranja **AJUSTADO** nas que mudaram (Vex, Proteção, comandos).
+  - **Página de cada função:** ícone grande, desde qual versão existe e um **suporte de armadura que gira** (arraste para girar e inclinar) vestindo ou segurando o item: os trims aparecem com o desenho na armadura e as combinações com as 4 peças certas.
+  - **Teclas reais:** as teclas aparecem como estão em Controles (trocou o Dash para F, o códice mostra F).
+  - **Números do servidor:** nos 18 trims e nas 4 combinações, nível, recarga, duração e cargas vêm do servidor em que você está, com aviso quando estão desligados. Trims e combinações são lidos do próprio jogo, então os futuros aparecem sozinhos.
+  - **"Veja também":** atalhos entre funções ligadas, com histórico (botão ◀, `Backspace` ou o botão "voltar" do mouse).
+  - **Navegação pelo teclado:** ↑↓ escolhe, ←→ troca de aba, `PgUp`/`PgDn` rola a página. O códice lembra onde você parou.
+  - Textos em pt_br e en_us. O atril (Torre do Vento) continua mostrando as páginas do livro, que ganharam "Combinações" (16); "O servidor decide" vai para a 17.
+- **Config:** seção `trims.combos` (`inferno`, `absoluteSilence`, `storm`, `custosLegis`), com liga/desliga, recarga e todos os números; desligar uma combinação devolve a habilidade do conjunto (o Silêncio, no caso do Silêncio Absoluto). `karmaWindowDays` muda o tamanho do período.
+- 5 GameTests novos (280 no total). O `bolt_chains` foi compactado para caber na própria célula da grade de testes (com mais testes, a barreira do vizinho cortava a linha do raio).
+
+### Balanceamento
+- **Vex:** 6 vexes (eram 4); cada um continua atacando uma vez por segundo.
+- **Proteção:** Resistência III dentro da cúpula (era IV).
+
+### Alterado
+- `PROTOCOL_VERSION` 12 (a Furtividade sincroniza se a invisibilidade é a do Silêncio Absoluto): cliente e servidor precisam estar na 1.3.1.
+
+### Observações
+- Configs já criadas guardam os números antigos: em `betterpvp-server.toml`, mude `trims.vex.count` para `6` e `trims.ward.resistanceLevel` para `3` (ou apague as duas linhas para voltar ao padrão).
+
+---
+
 ## [1.3.0] — 2026-12-07 — Trims for the Win
 
 Cada padrão de trim de armadura vanilla ganha uma habilidade ativa, com cara de magia. Plano e testes: [v1.3.0_Trims_for_the_Win.md](docs/atualizacoes/v1.3.0_Trims_for_the_Win.md).

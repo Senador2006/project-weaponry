@@ -398,7 +398,7 @@ final class TrimGameTests {
             player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
             helper.assertTrue(ServerTrims.activate(player), "Vex");
             java.util.List<Vex> vexes = vexes(helper, player);
-            helper.assertTrue(vexes.size() == ServerConfig.VEX_COUNT.getAsInt(), "4 vexes (" + vexes.size() + ")");
+            helper.assertTrue(vexes.size() == ServerConfig.VEX_COUNT.getAsInt(), "6 vexes (" + vexes.size() + ")");
             Vex vex = vexes.get(0);
             helper.assertTrue(VexAbility.isSummonedBy(vex, player) && vex.entityTags().contains(VexAbility.TAG), "summoned by the player");
             vex.setTarget(player);
@@ -629,12 +629,14 @@ final class TrimGameTests {
             String bolt = id(TrimPatterns.BOLT);
             Vec3 spot = helper.absoluteVec(new Vec3(2.5, 1.0, 0.5));
             Pig[] pigs = {
-                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 3),
-                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 6),
-                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 5, 1, 6),
-                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 5, 1, 9),
-                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 5, 1, 12)};
-            double[][] at = {{2.5, 3.5}, {2.5, 6.0}, {5.0, 6.0}, {5.0, 8.5}, {5.0, 11.0}};
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 2),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 4),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 4, 1, 4),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 4, 1, 5),
+                    helper.spawnWithNoFreeWill(EntityTypes.PIG, 2, 1, 6)};
+            // all inside this test's own cell of the grid (x < 5, z < 7): past it, the barrier case
+            // around the next test cuts the line of sight, depending on where the test lands
+            double[][] at = {{2.5, 2.5}, {2.5, 4.0}, {4.0, 4.0}, {4.0, 5.5}, {2.5, 6.5}};
             for (int i = 0; i < pigs.length; i++) {
                 Vec3 pos = helper.absoluteVec(new Vec3(at[i][0], 1.0, at[i][1]));
                 pigs[i].snapTo(pos.x, pos.y, pos.z, 0.0F, 0.0F);
@@ -643,7 +645,7 @@ final class TrimGameTests {
             level.setBlockAndUpdate(water, Blocks.WATER.defaultBlockState());
             double jump = ServerConfig.BOLT_JUMP.get();
             double range = ServerConfig.BOLT_RANGE.get();
-            ServerConfig.BOLT_JUMP.set(3.0);
+            ServerConfig.BOLT_JUMP.set(1.6);
             ServerConfig.BOLT_RANGE.set(5.0);
             try {
                 pigs[1].baseTick(); // notices the water
@@ -725,7 +727,7 @@ final class TrimGameTests {
         });
         // ---------------------------------------------------------------- tier IV
 
-        // Proteção: the owner inside has Resistance IV; the husk inside is pushed out and slowed;
+        // Proteção: the owner inside has Resistance III; the husk inside is pushed out and slowed;
         // an enemy arrow coming in stops on the dome and wears it, the owner's going out doesn't;
         // worn to nothing, it falls, the Resistance goes and the ability ends with its recharge.
         test("ward_dome", 20, helper -> {
@@ -742,7 +744,7 @@ final class TrimGameTests {
             WardDome dome = (WardDome) level.getEntity(state.linked);
             MobEffectInstance resistance = player.getEffect(MobEffects.RESISTANCE);
             helper.assertTrue(resistance != null && resistance.getAmplifier() == ServerConfig.WARD_RESISTANCE_LEVEL.getAsInt() - 1,
-                    "Resistance IV inside");
+                    "Resistance III inside");
             helper.assertTrue(inside.getDeltaMovement().x > 0.5, "the husk inside is pushed out (" + inside.getDeltaMovement() + ")");
             helper.assertTrue(slowness(inside) == ServerConfig.WARD_SLOWNESS_LEVEL.getAsInt() - 1, "and slowed (" + slowness(inside) + ")");
 

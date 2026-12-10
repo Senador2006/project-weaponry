@@ -67,7 +67,7 @@ public final class VexAbility implements TrimAbility {
     @Override
     public boolean activate(ServerPlayer player, TrimState state) {
         ServerLevel level = player.level();
-        int count = ServerConfig.SPEC.isLoaded() ? ServerConfig.VEX_COUNT.getAsInt() : 3;
+        int count = ServerConfig.SPEC.isLoaded() ? ServerConfig.VEX_COUNT.getAsInt() : 6;
         for (int i = 0; i < count; i++) {
             Vex vex = EntityTypes.VEX.create(level, EntitySpawnReason.MOB_SUMMONED);
             if (vex == null) {
