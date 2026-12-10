@@ -10,7 +10,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -29,7 +28,7 @@ import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 
 /**
  * Client side of v1.2.0's throwing weapons and guide: the charges drawn on the icon (the 0 too, with
- * the icon darkened), the blades in the air and on the ground, and the guide's book screen.
+ * the icon darkened), the blades in the air and on the ground, and the guide's codex screen.
  */
 @EventBusSubscriber(modid = BetterPvP.MODID, value = Dist.CLIENT)
 public final class ThrowingClient {
@@ -38,7 +37,8 @@ public final class ThrowingClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        com.betterpvp.item.GuideItem.opener = pages -> Minecraft.getInstance().gui.setScreen(new BookViewScreen(new BookViewScreen.BookAccess(pages)));
+        // v1.3.1: the guide is the interactive codex; a lectern still shows the pages as a book
+        com.betterpvp.item.GuideItem.opener = pages -> Minecraft.getInstance().gui.setScreen(new com.betterpvp.client.codex.CodexScreen());
     }
 
     /** The charges as the count, in the vanilla count's place; at 0 the icon goes dark and the 0 red. */

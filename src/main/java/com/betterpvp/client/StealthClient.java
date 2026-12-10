@@ -122,7 +122,7 @@ public final class StealthClient {
         Set<Integer> seen = new HashSet<>();
         for (Player player : minecraft.level.players()) {
             StealthData data = data(player);
-            boolean pose = data.is(Phase.CHARGING) || data.is(Phase.ACTIVE);
+            boolean pose = data.is(Phase.CHARGING) || data.is(Phase.ACTIVE) && !data.unbreakable;
             int id = player.getId();
             seen.add(id);
             if (pose && ANIMATING.add(id)) {

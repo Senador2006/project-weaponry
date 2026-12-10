@@ -8,7 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
  * Proteção (Ward, tier IV — the ancient city, the protective side of the sculk; the Silêncio is
  * the side that attacks): "Égide Ancestral". A <b>dome</b> of {@code ward.radius} around the
  * player for {@code ward.durationTicks}; it doesn't move. Projectiles from outside don't get in,
- * the player has Resistance IV while inside, enemies that come in are pushed back once and slowed.
+ * the player has Resistance III while inside, enemies that come in are pushed back once and slowed.
  * Defense: hold the altar, heal behind it, fall back. The recharge starts when it falls.
  */
 public final class WardAbility implements TrimAbility {

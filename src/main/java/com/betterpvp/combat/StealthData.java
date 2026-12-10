@@ -40,6 +40,14 @@ public final class StealthData {
     /** The invisibility came from Passo das Sombras (Main-gauche perk): it doesn't need crouching. */
     public boolean shadow;
 
+    // ---- synced
+    /**
+     * The invisibility came from the Silêncio Absoluto trim combination (v1.3.1): it lasts its time
+     * whatever the player does (attacking, being hit, switching items), leaves no trail, and has no
+     * stalking pose nor Reload Time. Glowing still reveals the player.
+     */
+    public boolean unbreakable;
+
     public boolean is(Phase phase) {
         return this.phase == phase;
     }
@@ -55,6 +63,7 @@ public final class StealthData {
                 out.writeEnum(data.phase);
                 out.writeVarLong(data.since);
                 out.writeVarInt(data.length);
+                out.writeBoolean(data.unbreakable);
             },
             buf -> {
                 FriendlyByteBuf in = new FriendlyByteBuf(buf);
@@ -62,6 +71,7 @@ public final class StealthData {
                 data.phase = in.readEnum(Phase.class);
                 data.since = in.readVarLong();
                 data.length = in.readVarInt();
+                data.unbreakable = in.readBoolean();
                 return data;
             });
 }

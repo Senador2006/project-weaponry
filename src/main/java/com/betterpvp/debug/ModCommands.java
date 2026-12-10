@@ -1,14 +1,19 @@
 package com.betterpvp.debug;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.dummy.TrainingDummy;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.finisher.FinisherTimeline;
 import com.betterpvp.finisher.FinisherType;
 import com.betterpvp.item.GuideItem;
 import com.betterpvp.registry.ModItems;
+import com.betterpvp.trim.Karma;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -16,13 +21,17 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Husk;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,6 +47,9 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
  * inventory; a full inventory drops it at the feet.</li>
  * <li>{@code /projectweaponry finisher <type> [distance]} (OP): spawns a weakened husk in front of the player
  * and plays that finisher on it right away (no combo needed). For iterating on the cutscenes.</li>
+ * <li>{@code /projectweaponry killfeed <targets> [kills]} (OP, v1.3.1): gives players or training dummies
+ * a karma (kills in the current period) to test the Custos Legis on, or shows theirs. A dummy shows its
+ * kill feed above its head, and the verdict when judged.</li>
  * </ul>
  *
  * The old root {@code /betterpvp} still works in 1.2.0 (its {@code finisher}, OP only) and tells the
@@ -53,7 +65,13 @@ public final class ModCommands {
         event.getDispatcher().register(Commands.literal(ROOT)
                 .executes(ModCommands::usage)
                 .then(Commands.literal("guide").executes(ModCommands::guide))
-                .then(finisher(false)));
+                .then(finisher(false))
+                .then(Commands.literal("killfeed")
+                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.argument("targets", EntityArgument.entities())
+                                .executes(ModCommands::killfeedShow)
+                                .then(Commands.argument("kills", IntegerArgumentType.integer(0, 100000))
+                                        .executes(ModCommands::killfeedSet)))));
         event.getDispatcher().register(Commands.literal(LEGACY_ROOT)
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                 .executes(ctx -> {
@@ -84,6 +102,9 @@ public final class ModCommands {
         ctx.getSource().sendSuccess(() -> Component.literal(" /" + ROOT + " finisher <type> [distance]").withStyle(ChatFormatting.YELLOW)
                 .append(Component.literal(" - ").withStyle(ChatFormatting.GRAY))
                 .append(Component.translatable("betterpvp.command.finisher.help").withStyle(ChatFormatting.GRAY)), false);
+        ctx.getSource().sendSuccess(() -> Component.literal(" /" + ROOT + " killfeed <targets> [kills]").withStyle(ChatFormatting.YELLOW)
+                .append(Component.literal(" - ").withStyle(ChatFormatting.GRAY))
+                .append(Component.translatable("betterpvp.command.killfeed.help").withStyle(ChatFormatting.GRAY)), false);
         return 1;
     }
 
@@ -114,6 +135,53 @@ public final class ModCommands {
         }
         player.sendSystemMessage(Component.translatable("betterpvp.command.guide.given").withStyle(ChatFormatting.GOLD));
         return true;
+    }
+
+    // ------------------------------------------------------------------ kill feed (karma, v1.3.1)
+
+    /** Players and training dummies among the targets: the ones the Custos Legis judges. */
+    private static List<LivingEntity> judgeable(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        List<LivingEntity> targets = new ArrayList<>();
+        for (Entity entity : EntityArgument.getEntities(ctx, "targets")) {
+            if (entity instanceof Player || entity instanceof TrainingDummy) {
+                targets.add((LivingEntity) entity);
+            }
+        }
+        if (targets.isEmpty()) {
+            ctx.getSource().sendFailure(Component.translatable("betterpvp.command.killfeed.none"));
+        }
+        return targets;
+    }
+
+    /** "/projectweaponry killfeed <targets> <kills>": that karma in the current period (0 clears it). */
+    private static int killfeedSet(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        int kills = IntegerArgumentType.getInteger(ctx, "kills");
+        List<LivingEntity> targets = judgeable(ctx);
+        for (LivingEntity target : targets) {
+            Karma.set(target, kills);
+            if (target instanceof TrainingDummy dummy) {
+                dummy.showLine(Component.translatable("betterpvp.dummy.killfeed", kills, Karma.weaknessLevel(kills))
+                        .withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
+        }
+        if (!targets.isEmpty()) {
+            long reset = Karma.nextResetDay(ctx.getSource().getLevel());
+            ctx.getSource().sendSuccess(() -> Component.translatable("betterpvp.command.killfeed.set", targets.size(), kills,
+                    Karma.weaknessLevel(kills), reset).withStyle(ChatFormatting.LIGHT_PURPLE), true);
+        }
+        return targets.size();
+    }
+
+    /** "/projectweaponry killfeed <targets>": their karma now. */
+    private static int killfeedShow(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+        long reset = Karma.nextResetDay(ctx.getSource().getLevel());
+        List<LivingEntity> targets = judgeable(ctx);
+        for (LivingEntity target : targets) {
+            int karma = Karma.get(target);
+            ctx.getSource().sendSuccess(() -> Component.translatable("betterpvp.command.killfeed.show", target.getDisplayName(), karma,
+                    Karma.weaknessLevel(karma), reset).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        }
+        return targets.size();
     }
 
     // ------------------------------------------------------------------ finisher preview

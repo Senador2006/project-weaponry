@@ -9,6 +9,8 @@ import com.betterpvp.network.CombatActionPayload;
 import com.betterpvp.registry.ModAttachments;
 import com.betterpvp.trim.TrimAbilities;
 import com.betterpvp.trim.TrimAbility;
+import com.betterpvp.trim.TrimCombo;
+import com.betterpvp.trim.TrimLoadout;
 import com.betterpvp.trim.TrimSets;
 import com.betterpvp.trim.TrimState;
 import com.betterpvp.trim.WildAbility;
@@ -22,6 +24,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
@@ -63,7 +66,7 @@ public final class TrimClient {
         while (ModKeyMappings.TRIM_ABILITY.consumeClick()) {
             LocalPlayer player = minecraft.player;
             if (player != null && minecraft.gui.screen() == null && !FinisherClient.isLocalCinematic()
-                    && TrimAbilities.get(TrimSets.fullSet(player)) != null) {
+                    && TrimLoadout.of(player) != null) {
                 ClientPacketDistributor.sendToServer(new CombatActionPayload(CombatActionPayload.Action.TRIM_ABILITY));
             }
         }
@@ -105,12 +108,12 @@ public final class TrimClient {
         if (player == null || player.isSpectator() || minecraft.level == null) {
             return;
         }
-        ResourceKey<TrimPattern> set = TrimSets.fullSet(player);
-        TrimAbility ability = TrimAbilities.get(set);
-        if (ability == null) {
+        TrimLoadout loadout = TrimLoadout.of(player);
+        if (loadout == null) {
             return;
         }
-        String id = set.identifier().toString();
+        TrimAbility ability = loadout.ability();
+        String id = loadout.id();
         TrimState state = player.getData(ModAttachments.TRIMS);
         long now = minecraft.level.getGameTime();
         int charges = ability.durationTicks() > 0 ? 1 : Math.max(1, ability.charges());
@@ -120,7 +123,7 @@ public final class TrimClient {
         int y = graphics.guiHeight() - SLOT - 2;
 
         graphics.fill(x, y, x + SLOT, y + SLOT, COLOR_BACKGROUND);
-        graphics.item(new ItemStack(TrimSets.template(set)), x + 1, y + 1);
+        graphics.item(new ItemStack(loadout.icon()), x + 1, y + 1);
 
         String label = null;
         int border;
@@ -167,11 +170,15 @@ public final class TrimClient {
 
     // ------------------------------------------------------------------ tooltip
 
-    /** Under the vanilla trim lines: "Conjunto Costa (3/4)"; with 4/4 also the ability and what it does. */
+    /**
+     * Under the vanilla trim lines: "Conjunto Costa (3/4)"; with 4/4 also the ability and what it
+     * does. A piece of the combination the player wears (v1.3.1) shows the combination's instead.
+     */
     @SubscribeEvent
     static void onTooltip(ItemTooltipEvent event) {
-        ArmorTrim trim = TrimSets.trim(event.getItemStack());
-        ResourceKey<TrimPattern> pattern = TrimSets.pattern(event.getItemStack());
+        ItemStack stack = event.getItemStack();
+        ArmorTrim trim = TrimSets.trim(stack);
+        ResourceKey<TrimPattern> pattern = TrimSets.pattern(stack);
         TrimAbility ability = TrimAbilities.get(pattern);
         if (trim == null || ability == null) {
             return;
@@ -179,18 +186,38 @@ public final class TrimClient {
         String name = TrimSets.name(pattern);
         Player player = event.getEntity();
         int worn = player == null ? 0 : TrimSets.count(player, pattern);
+        TrimLoadout loadout = player == null ? null : TrimLoadout.of(player);
+        TrimCombo combo = loadout == null ? null : loadout.combo();
+        if (combo != null && !isWornPiece(player, combo, stack)) {
+            combo = null;
+        }
         List<Component> tooltip = event.getToolTip();
         int at = afterTrimLines(tooltip, trim);
         MutableComponent setLine = Component.translatable("betterpvp.trim.set", Component.translatable("betterpvp.trim.name." + name), worn)
-                .withStyle(worn >= 4 ? ChatFormatting.AQUA : ChatFormatting.DARK_AQUA);
+                .withStyle(worn >= 4 && combo == null ? ChatFormatting.AQUA : ChatFormatting.DARK_AQUA);
         tooltip.add(at++, setLine.append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(Component.translatable("betterpvp.trim.tier." + ability.tier()).withStyle(ChatFormatting.DARK_GRAY)));
-        if (worn >= 4) {
-            tooltip.add(at++, Component.literal(" ").append(Component.translatable("betterpvp.trim.ability." + name,
-                    ModKeyMappings.TRIM_ABILITY.getTranslatedKeyMessage())).withStyle(ChatFormatting.GOLD));
-            tooltip.add(at, Component.literal(" ").append(Component.translatable("betterpvp.trim.ability." + name + ".desc"))
-                    .withStyle(ChatFormatting.GRAY));
+        if (combo != null) {
+            tooltip.add(at++, Component.translatable("betterpvp.trim.combo", Component.translatable("betterpvp.trim.name." + combo.name()))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            name = combo.name();
+        } else if (worn < 4) {
+            return;
         }
+        tooltip.add(at++, Component.literal(" ").append(Component.translatable("betterpvp.trim.ability." + name,
+                ModKeyMappings.TRIM_ABILITY.getTranslatedKeyMessage())).withStyle(ChatFormatting.GOLD));
+        tooltip.add(at, Component.literal(" ").append(Component.translatable("betterpvp.trim.ability." + name + ".desc"))
+                .withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Whether {@code stack} is one of the pieces of {@code combo} that {@code player} has on (or a copy of one). */
+    private static boolean isWornPiece(Player player, TrimCombo combo, ItemStack stack) {
+        for (EquipmentSlot slot : TrimSets.ARMOR) {
+            if (combo.matches(slot, stack) && (player.getItemBySlot(slot) == stack || ItemStack.matches(player.getItemBySlot(slot), stack))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The index right after the vanilla trim's material line, or the end. */

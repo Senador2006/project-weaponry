@@ -157,6 +157,13 @@ public final class ModAttachments {
                     .copyOnDeath()
                     .build());
 
+    /** Karma (v1.3.1): harmless creatures and players killed in the current period, for the Custos Legis. Saved, server only. */
+    public static final Supplier<AttachmentType<com.betterpvp.trim.Karma.Count>> KARMA = ATTACHMENTS.register("karma",
+            () -> AttachmentType.builder(() -> com.betterpvp.trim.Karma.Count.NONE)
+                    .serialize(com.betterpvp.trim.Karma.Count.CODEC.fieldOf("karma"), count -> count.kills() > 0)
+                    .copyOnDeath()
+                    .build());
+
     public static void register(IEventBus modEventBus) {
         ATTACHMENTS.register(modEventBus);
     }
