@@ -52,7 +52,7 @@ public final class CodexCatalog {
     public static String currentVersion() {
         return ModList.get().getModContainerById(BetterPvP.MODID)
                 .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("1.3.1");
+                .orElse("1.3.2");
     }
 
     public static List<CodexEntry> entries() {
@@ -248,7 +248,7 @@ public final class CodexCatalog {
         list.add(new CodexEntry("training_dummy", CodexCategory.SERVER, base, stack(ModItems.TRAINING_DUMMY))
                 .related("commands", "combos").look(null));
         list.add(new CodexEntry("commands", CodexCategory.SERVER, "1.2.0", stack(Items.COMMAND_BLOCK))
-                .updated().related("karma", "training_dummy").look(null));
+                .updated("1.3.1").related("karma", "training_dummy").look(null));
         list.add(new CodexEntry("server_config", CodexCategory.SERVER, base, stack(Items.WRITABLE_BOOK)).look(null));
         return list;
     }
@@ -260,8 +260,12 @@ public final class CodexCatalog {
     private static final Item[] ARMOR_DIAMOND = {Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS};
     private static final Item[] ARMOR_NETHERITE = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
 
-    /** The trims changed by the current version (rebalanced): the AJUSTADO badge. */
-    private static final List<ResourceKey<TrimPattern>> UPDATED_TRIMS = List.of(TrimPatterns.VEX, TrimPatterns.WARD);
+    /** The trims rebalanced by a version: the AJUSTADO badge while it is the current one. */
+    private static final Map<ResourceKey<TrimPattern>, String> UPDATED_TRIMS = Map.of(TrimPatterns.VEX, "1.3.1", TrimPatterns.WARD, "1.3.1");
+
+    /** The version that added each combination (the 1.3.1 ones aren't listed). */
+    private static final Map<String, String> COMBO_SINCE = Map.of("time_eye", "1.3.2", "blizzard", "1.3.2", "orbital_cannon", "1.3.2", "blood_god", "1.3.2",
+            "perfect_guard", "1.3.2", "one_vs_hundred", "1.3.2", "right_hand", "1.3.2", "deadly_joke", "1.3.2");
 
     private static void trims(List<CodexEntry> list) {
         List<Map.Entry<ResourceKey<TrimPattern>, TrimAbility>> trims = new ArrayList<>(TrimAbilities.all().entrySet());
@@ -291,8 +295,9 @@ public final class CodexCatalog {
                     .facts(() -> abilityFacts(ability))
                     .keys(mod(ModKeyMappings.TRIM_ABILITY, "trim")).related("trims_intro", "combos_intro")
                     .look(() -> trimLook(pattern, material, armor));
-            if (UPDATED_TRIMS.contains(pattern)) {
-                entry.updated();
+            String updatedIn = UPDATED_TRIMS.get(pattern);
+            if (updatedIn != null) {
+                entry.updated(updatedIn);
             }
             list.add(entry);
         }
@@ -305,9 +310,15 @@ public final class CodexCatalog {
                 case "inferno" -> ARMOR_NETHERITE;
                 case "storm" -> ARMOR_IRON;
                 case "custos_legis" -> ARMOR_GOLD;
+                case "time_eye" -> ARMOR_IRON;
+                case "orbital_cannon" -> ARMOR_NETHERITE;
+                case "blood_god" -> ARMOR_GOLD;
+                case "perfect_guard" -> ARMOR_IRON;
+                case "right_hand" -> ARMOR_GOLD;
+                case "one_vs_hundred" -> ARMOR_NETHERITE;
                 default -> ARMOR_DIAMOND;
             };
-            CodexEntry entry = new CodexEntry(name, CodexCategory.COMBOS, "1.3.1", stack(combo.icon()))
+            CodexEntry entry = new CodexEntry(name, CodexCategory.COMBOS, COMBO_SINCE.getOrDefault(name, "1.3.1"), stack(combo.icon()))
                     .title(() -> Component.translatable("betterpvp.trim.name." + name))
                     .subtitle(() -> abilityName(name))
                     .paragraphs(() -> List.of(Component.translatable("betterpvp.trim.ability." + name + ".desc"),

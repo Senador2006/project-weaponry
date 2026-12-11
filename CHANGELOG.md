@@ -29,6 +29,31 @@ Regras:
 
 ---
 
+## [1.3.2] — 2026-12-11 — Novas combinações
+
+Oito combinações de trims novas, quatro delas inspiradas em jogadores de PvP (ClownPierce, FerreMC, Flowtives e Swight).
+
+### Adicionado
+- **Olho do Tempo** (capacete Explorador, peitoral Olho, calça Parafuso, botas Maré, tudo de esmeralda), 150 s: por **6 s**
+  - o jogador **apara todo ataque** mirado nele: golpes (o atacante é jogado para cima e congelado, como no Parry, e o contra-ataque é crítico), flechas e outros projéteis, explosões e magias. O que não vem de ninguém (queda, fogo, afogamento) ainda machuca;
+  - os inimigos a até **10 blocos** (jogadores e mobs hostis; animais não) ficam em **Câmera Lenta**, um efeito novo: não é Lentidão, o tempo deles corre a 40% — andar, atacar, pular, cair, minerar e usar itens (puxar o arco, comer, levantar o escudo). O pulo tem a mesma altura, só mais lento. Sair do raio devolve o tempo normal, entrar deixa lento;
+  - em troca, o jogador fica com **Fraqueza I**.
+- **Nevasca** (capacete e calça Ala, peitoral e botas Costa, tudo de diamante), 150 s: por **10 s**, uma nevasca a até **8 blocos** que anda com você **congela os inimigos** como a neve fina (cada vez mais lentos, a tela congelada e, depois de 2 s, 1 de dano a cada 2 s enquanto congelados; couro protege, como no vanilla), e a água sob seus pés vira gelo que derrete sozinho, como Passos Gelados. Sem contrapeso.
+- **Canhão Orbital** (capacete Torre, peitoral Moldador, calça Elevador, botas Sentinela, tudo de ametista), **300 s**: marca o bloco para onde você olha (até 40 blocos; olhando para o céu, o chão no fim da mira) com anéis vermelhos e um feixe do céu; **2 s** depois, **64 TNT** caem em **anéis concêntricos** num raio de **12 blocos**, como os canhões orbitais: uma no centro e um anel a cada 3 blocos. Elas caem juntas e explodem do centro para fora, anel por anel. As mortes contam para você. Sem contrapeso, só a recarga longa.
+- **Deus do Sangue** (capacete e botas Focinho de ouro, peitoral e calça Costela de redstone), 120 s: por **20 s**, Força II, e toda flecha ou fogo de artifício carregado na besta (nas duas mãos, com Tiro Múltiplo também) vira um **fogo de artifício de sangue com 7 explosões**, o máximo que a mesa de trabalho faz: 19 de dano num raio de 5 blocos.
+- **Guarda Perfeita** (capacete e calça Ala, peitoral e botas Sentinela, tudo de ferro; para os jogadores de escudo do UHC), 120 s: por **10 s** o escudo levantado bloqueia **de todos os lados**, **na hora** em que sobe (sem o atraso normal) e **machado não o desativa**. Cada golpe bloqueado empurra o atacante e dá meio coração de absorção, até 4 corações. Queda e fogo ainda passam, como no vanilla. Sem contrapeso.
+- **Um Contra Cem** (Fluxo de ametista nas 4), 120 s: por **12 s**, a cada **2 inimigos** a até 8 blocos (jogadores e mobs hostis; animais não), um nível de **Resistência e de Força**, até III. Contado duas vezes por segundo; a barra de ação mostra o nível.
+- **Braço Direito** (capacete e calça Anfitrião, peitoral e botas Duna, tudo de ouro), 120 s: liga você por **15 s** ao **aliado do seu time** mais perto (até 16 blocos). **Metade do dano** que ele leva vem para você, com Resistência II, e quando ele apanha você dá um **impulso até ele**. Uma linha dourada liga os dois. Sem aliado por perto não ativa nem gasta a recarga.
+- **Piada Mortal** (Vex de redstone, Selvagem de ouro, Vex de lápis, Selvagem de redstone: as cores de palhaço), 120 s: **4 s de invisibilidade total** e **3 cópias suas** (com sua skin, armadura e itens) correndo em direções diferentes. Quem bate numa cópia leva confete na cara, fica **cego por 3 s** e **perde meio coração para você**; a cópia some.
+- Config `trims.combos.timeEye`: ligado, recarga, duração, raio, `timeScale` (a velocidade do tempo deles) e o nível da Fraqueza.
+- Config `trims.combos.blizzard` (duração, raio, `freezeSeconds`, `iceRadius`), `.orbitalCannon` (`range`, `delayTicks`, `radius`, `ringSpacing`, `ringDelayTicks`, `breakBlocks`, ligado por padrão), `.bloodGod` (duração, `strengthLevel`, `fireworkExplosions`, até 256), `.perfectGuard`, `.oneVsHundred`, `.rightHand` e `.deadlyJoke`.
+- Ícone próprio para o efeito Câmera Lenta.
+
+### Alterado
+- **Códice:** o selo AJUSTADO agora vale só na versão da mudança (o Vex e o Proteção da 1.3.1 não aparecem mais como ajustados).
+
+---
+
 ## [1.3.1] — 2026-12-09 — Combinações de trims
 
 Balanceamento de dois trims e as primeiras **combinações**: um padrão **e** um material certos em cada peça dão uma habilidade própria (mais virão).

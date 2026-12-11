@@ -38,6 +38,38 @@ public final class TrimCombos {
         register(combo(CustosLegisAbility.NAME, new CustosLegisAbility(), Items.AMETHYST_SHARD,
                 piece(TrimPatterns.SILENCE, TrimMaterials.AMETHYST), piece(TrimPatterns.EYE, TrimMaterials.AMETHYST),
                 piece(TrimPatterns.RIB, TrimMaterials.AMETHYST), piece(TrimPatterns.RIB, TrimMaterials.AMETHYST)));
+        // Olho do Tempo (v1.3.2): Explorador, Olho, Parafuso, Maré, tudo de esmeralda
+        register(combo(TimeEyeAbility.NAME, new TimeEyeAbility(), Items.CLOCK,
+                piece(TrimPatterns.WAYFINDER, TrimMaterials.EMERALD), piece(TrimPatterns.EYE, TrimMaterials.EMERALD),
+                piece(TrimPatterns.BOLT, TrimMaterials.EMERALD), piece(TrimPatterns.TIDE, TrimMaterials.EMERALD)));
+        // Nevasca (v1.3.2): Ala, Costa, Ala, Costa, tudo de diamante
+        register(combo(BlizzardAbility.NAME, new BlizzardAbility(), Items.POWDER_SNOW_BUCKET,
+                piece(TrimPatterns.WARD, TrimMaterials.DIAMOND), piece(TrimPatterns.COAST, TrimMaterials.DIAMOND),
+                piece(TrimPatterns.WARD, TrimMaterials.DIAMOND), piece(TrimPatterns.COAST, TrimMaterials.DIAMOND)));
+        // Canhão Orbital (v1.3.2): Torre, Moldador, Elevador, Sentinela, tudo de ametista
+        register(combo(OrbitalCannonAbility.NAME, new OrbitalCannonAbility(), Items.TNT,
+                piece(TrimPatterns.SPIRE, TrimMaterials.AMETHYST), piece(TrimPatterns.SHAPER, TrimMaterials.AMETHYST),
+                piece(TrimPatterns.RAISER, TrimMaterials.AMETHYST), piece(TrimPatterns.SENTRY, TrimMaterials.AMETHYST)));
+        // Deus do Sangue (v1.3.2): Focinho de ouro, Costela de redstone, Costela de redstone, Focinho de ouro
+        register(combo(BloodGodAbility.NAME, new BloodGodAbility(), Items.CROSSBOW,
+                piece(TrimPatterns.SNOUT, TrimMaterials.GOLD), piece(TrimPatterns.RIB, TrimMaterials.REDSTONE),
+                piece(TrimPatterns.RIB, TrimMaterials.REDSTONE), piece(TrimPatterns.SNOUT, TrimMaterials.GOLD)));
+        // Guarda Perfeita (v1.3.2): Ala, Sentinela, Ala, Sentinela, tudo de ferro
+        register(combo(PerfectGuardAbility.NAME, new PerfectGuardAbility(), Items.SHIELD,
+                piece(TrimPatterns.WARD, TrimMaterials.IRON), piece(TrimPatterns.SENTRY, TrimMaterials.IRON),
+                piece(TrimPatterns.WARD, TrimMaterials.IRON), piece(TrimPatterns.SENTRY, TrimMaterials.IRON)));
+        // Um Contra Cem (v1.3.2): Fluxo de ametista nas 4
+        register(combo(OneVsHundredAbility.NAME, new OneVsHundredAbility(), Items.BREEZE_ROD,
+                piece(TrimPatterns.FLOW, TrimMaterials.AMETHYST), piece(TrimPatterns.FLOW, TrimMaterials.AMETHYST),
+                piece(TrimPatterns.FLOW, TrimMaterials.AMETHYST), piece(TrimPatterns.FLOW, TrimMaterials.AMETHYST)));
+        // Braço Direito (v1.3.2): Anfitrião, Duna, Anfitrião, Duna, tudo de ouro
+        register(combo(RightHandAbility.NAME, new RightHandAbility(), Items.GOLDEN_SWORD,
+                piece(TrimPatterns.HOST, TrimMaterials.GOLD), piece(TrimPatterns.DUNE, TrimMaterials.GOLD),
+                piece(TrimPatterns.HOST, TrimMaterials.GOLD), piece(TrimPatterns.DUNE, TrimMaterials.GOLD)));
+        // Piada Mortal (v1.3.2): Vex de redstone, Selvagem de ouro, Vex de lápis, Selvagem de redstone
+        register(combo(DeadlyJokeAbility.NAME, new DeadlyJokeAbility(), Items.CAKE,
+                piece(TrimPatterns.VEX, TrimMaterials.REDSTONE), piece(TrimPatterns.WILD, TrimMaterials.GOLD),
+                piece(TrimPatterns.VEX, TrimMaterials.LAPIS), piece(TrimPatterns.WILD, TrimMaterials.REDSTONE)));
     }
 
     public static void register(TrimCombo combo) {

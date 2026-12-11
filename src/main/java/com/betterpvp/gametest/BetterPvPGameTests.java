@@ -20,6 +20,9 @@ public final class BetterPvPGameTests {
         SamuraiGameTests.register();
         TrimGameTests.register();
         TrimComboGameTests.register();
+        TrimComboGameTests.registerV132();
+        TrimComboGameTests.registerV132More();
+        TrimComboGameTests.registerPlayerCombos();
         GameTestSupport.FUNCTIONS.register(modBus);
         modBus.addListener(GameTestSupport::registerTests);
     }

@@ -54,7 +54,7 @@ public final class CodexEntry {
     private final CodexCategory category;
     private final String since;
     private final Supplier<ItemStack> icon;
-    private boolean updated;
+    private @Nullable String updatedIn;
     private final List<KeyHint> keys = new ArrayList<>();
     private final List<String> related = new ArrayList<>();
     private @Nullable Supplier<Look> look;
@@ -99,8 +99,9 @@ public final class CodexEntry {
         return this;
     }
 
-    CodexEntry updated() {
-        this.updated = true;
+    /** Changed by {@code version}: the AJUSTADO badge while that is the mod's version. */
+    CodexEntry updated(String version) {
+        this.updatedIn = version;
         return this;
     }
 
@@ -140,7 +141,7 @@ public final class CodexEntry {
 
     /** Changed in the current version (but older): the AJUSTADO badge. */
     public boolean isUpdated() {
-        return updated;
+        return updatedIn != null && updatedIn.equals(CodexCatalog.currentVersion());
     }
 
     public ItemStack icon() {

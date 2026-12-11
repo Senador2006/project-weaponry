@@ -1624,6 +1624,205 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
+        BUILDER.comment("Olho do Tempo (v1.3.2: Wayfinder, Eye, Bolt, Tide, all Emerald): every attack aimed at the player is",
+                "parried (melee, projectiles, explosions) and the enemies around (players and hostile mobs) move in slow motion;",
+                "the player has Weakness while it lasts").push("timeEye");
+    }
+
+    public static final TrimToggle TIME_EYE = new TrimToggle(BUILDER, 3000);
+
+    public static final ModConfigSpec.IntValue TIME_EYE_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 120, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue TIME_EYE_RADIUS = BUILDER
+            .comment("Enemies this close to the player are in slow motion (blocks); it moves with the player")
+            .defineInRange("radius", 10.0, 3.0, 32.0);
+
+    public static final ModConfigSpec.DoubleValue TIME_EYE_TIME_SCALE = BUILDER
+            .comment("How fast time runs for them: 0.4 = 40% of the speed (moving, attacking, jumping, falling, mining, using items)")
+            .defineInRange("timeScale", 0.4, 0.1, 0.9);
+
+    public static final ModConfigSpec.IntValue TIME_EYE_WEAKNESS_LEVEL = BUILDER
+            .comment("Weakness level on the player while it lasts, the price of it (0 = none)")
+            .defineInRange("weaknessLevel", 1, 0, 5);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Nevasca (v1.3.2: Ward, Coast, Ward, Coast, all Diamond): enemies around the player freeze (like in",
+                "powder snow: slower, then 1 damage every 2 s once fully frozen) and water under the player turns to ice").push("blizzard");
+    }
+
+    public static final TrimToggle BLIZZARD = new TrimToggle(BUILDER, 3000);
+
+    public static final ModConfigSpec.IntValue BLIZZARD_DURATION = BUILDER
+            .comment("How long the snowstorm lasts")
+            .defineInRange("durationTicks", 200, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue BLIZZARD_RADIUS = BUILDER
+            .comment("Enemies this close to the player freeze (blocks); it moves with the player")
+            .defineInRange("radius", 8.0, 3.0, 24.0);
+
+    public static final ModConfigSpec.IntValue BLIZZARD_FREEZE_SECONDS = BUILDER
+            .comment("Seconds inside it takes to freeze completely")
+            .defineInRange("freezeSeconds", 2, 1, 10);
+
+    public static final ModConfigSpec.IntValue BLIZZARD_ICE_RADIUS = BUILDER
+            .comment("Radius of the water that turns to (melting) ice under the player, like Frost Walker (0 = none)")
+            .defineInRange("iceRadius", 3, 0, 8);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Canhão Orbital (v1.3.2: Spire, Shaper, Raiser, Sentry, all Amethyst): marks the block the player looks at;",
+                "after a moment TNT falls on it in rings around the mark, and the blast spreads out from the middle").push("orbitalCannon");
+    }
+
+    public static final TrimToggle ORBITAL_CANNON = new TrimToggle(BUILDER, 6000);
+
+    public static final ModConfigSpec.DoubleValue ORBITAL_CANNON_RANGE = BUILDER
+            .comment("How far the player can mark (blocks); looking at the sky marks the ground at this distance")
+            .defineInRange("range", 40.0, 8.0, 128.0);
+
+    public static final ModConfigSpec.IntValue ORBITAL_CANNON_DELAY = BUILDER
+            .comment("Ticks between the mark and the TNT being dropped (the warning)")
+            .defineInRange("delayTicks", 40, 0, 200);
+
+    public static final ModConfigSpec.DoubleValue ORBITAL_CANNON_RADIUS = BUILDER
+            .comment("Radius of the strike (blocks): the TNT fall in rings around the mark, out to here")
+            .defineInRange("radius", 12.0, 2.0, 32.0);
+
+    public static final ModConfigSpec.DoubleValue ORBITAL_CANNON_RING_SPACING = BUILDER
+            .comment("Distance between two rings, and between two TNT of a ring (blocks). 12 and 3: 1 + 6 + 13 + 19 + 25 = 64 TNT")
+            .defineInRange("ringSpacing", 3.0, 1.5, 8.0);
+
+    public static final ModConfigSpec.IntValue ORBITAL_CANNON_RING_DELAY = BUILDER
+            .comment("Ticks between the explosions of a ring and the next one out (the blast spreads from the middle)")
+            .defineInRange("ringDelayTicks", 3, 0, 10);
+
+    public static final ModConfigSpec.BooleanValue ORBITAL_CANNON_BREAK_BLOCKS = BUILDER
+            .comment("Whether its explosions break blocks (false: they only hurt)")
+            .define("breakBlocks", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Deus do Sangue (v1.3.2: Snout/Gold helmet and boots, Rib/Redstone chestplate and leggings): Strength, and",
+                "every arrow or firework loaded into a crossbow becomes a firework with many explosions").push("bloodGod");
+    }
+
+    public static final TrimToggle BLOOD_GOD = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue BLOOD_GOD_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 400, 20, 2400);
+
+    public static final ModConfigSpec.IntValue BLOOD_GOD_STRENGTH_LEVEL = BUILDER
+            .comment("Strength level (0 = none)")
+            .defineInRange("strengthLevel", 2, 0, 5);
+
+    public static final ModConfigSpec.IntValue BLOOD_GOD_EXPLOSIONS = BUILDER
+            .comment("Explosions in each firework it loads. A firework does 5 + 2 per explosion (7, the most a crafting table makes: 19),",
+                    "in a radius of 5 blocks")
+            .defineInRange("fireworkExplosions", 7, 1, 256);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Guarda Perfeita (v1.3.2: Ward, Sentry, Ward, Sentry, all Iron): the player's shield blocks from every side,",
+                "can't be disabled by an axe and blocks the moment it is raised; each blocked hit pushes the attacker back and",
+                "gives absorption").push("perfectGuard");
+    }
+
+    public static final TrimToggle PERFECT_GUARD = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue PERFECT_GUARD_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 200, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue PERFECT_GUARD_KNOCKBACK = BUILDER
+            .comment("Knockback on a melee attacker whose hit is blocked")
+            .defineInRange("knockback", 0.8, 0.0, 3.0);
+
+    public static final ModConfigSpec.DoubleValue PERFECT_GUARD_ABSORPTION = BUILDER
+            .comment("Absorption gained for each blocked hit (2 = a heart)")
+            .defineInRange("absorptionPerBlock", 1.0, 0.0, 8.0);
+
+    public static final ModConfigSpec.DoubleValue PERFECT_GUARD_MAX_ABSORPTION = BUILDER
+            .comment("The most absorption it gives")
+            .defineInRange("maxAbsorption", 8.0, 0.0, 40.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Um Contra Cem (v1.3.2: Flow on all 4 pieces, Amethyst): the more enemies (players and hostile mobs)",
+                "around the player, the more Resistance and Strength").push("oneVsHundred");
+    }
+
+    public static final TrimToggle ONE_VS_HUNDRED = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue ONE_VS_HUNDRED_DURATION = BUILDER
+            .comment("How long it lasts")
+            .defineInRange("durationTicks", 240, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue ONE_VS_HUNDRED_RADIUS = BUILDER
+            .comment("Enemies this close count (blocks)")
+            .defineInRange("radius", 8.0, 3.0, 32.0);
+
+    public static final ModConfigSpec.IntValue ONE_VS_HUNDRED_ENEMIES_PER_LEVEL = BUILDER
+            .comment("Enemies for each level of Resistance and Strength (2: 2 = level I, 4 = level II...)")
+            .defineInRange("enemiesPerLevel", 2, 1, 10);
+
+    public static final ModConfigSpec.IntValue ONE_VS_HUNDRED_MAX_LEVEL = BUILDER
+            .comment("The highest level (Resistance IV would be 80% less damage)")
+            .defineInRange("maxLevel", 3, 1, 5);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Braço Direito (v1.3.2: Host, Dune, Host, Dune, all Gold): links the player to the nearest ally (same team);",
+                "part of the damage the ally takes goes to the player, who gets Resistance and dashes to the ally when it is hit").push("rightHand");
+    }
+
+    public static final TrimToggle RIGHT_HAND = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue RIGHT_HAND_DURATION = BUILDER
+            .comment("How long the link lasts")
+            .defineInRange("durationTicks", 300, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue RIGHT_HAND_RANGE = BUILDER
+            .comment("How close the ally has to be to link (blocks); the link breaks at twice that")
+            .defineInRange("range", 16.0, 4.0, 64.0);
+
+    public static final ModConfigSpec.DoubleValue RIGHT_HAND_SHARE = BUILDER
+            .comment("Part of the ally's damage the player takes instead (0.5 = half)")
+            .defineInRange("sharedDamage", 0.5, 0.1, 1.0);
+
+    public static final ModConfigSpec.IntValue RIGHT_HAND_RESISTANCE_LEVEL = BUILDER
+            .comment("Resistance level on the player while linked (0 = none)")
+            .defineInRange("resistanceLevel", 2, 0, 4);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Piada Mortal (v1.3.2: Vex/Redstone, Wild/Gold, Vex/Lapis, Wild/Redstone): the player turns truly invisible",
+                "and leaves running copies of itself; hitting a copy blinds and drains the one who hit it").push("deadlyJoke");
+    }
+
+    public static final TrimToggle DEADLY_JOKE = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue DEADLY_JOKE_DURATION = BUILDER
+            .comment("How long the invisibility and the copies last")
+            .defineInRange("durationTicks", 80, 20, 400);
+
+    public static final ModConfigSpec.IntValue DEADLY_JOKE_DECOYS = BUILDER
+            .comment("How many copies")
+            .defineInRange("decoys", 3, 1, 8);
+
+    public static final ModConfigSpec.IntValue DEADLY_JOKE_BLINDNESS = BUILDER
+            .comment("Ticks of Blindness on who hits a copy")
+            .defineInRange("blindnessTicks", 60, 0, 400);
+
+    public static final ModConfigSpec.DoubleValue DEADLY_JOKE_DRAIN = BUILDER
+            .comment("Health taken from who hits a copy and given to the player (2 = a heart)")
+            .defineInRange("drain", 1.0, 0.0, 10.0);
+
+    static {
+        BUILDER.pop();
         BUILDER.pop();
     }
 
