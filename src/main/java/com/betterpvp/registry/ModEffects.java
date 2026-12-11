@@ -38,6 +38,10 @@ public final class ModEffects {
                             net.minecraft.resources.Identifier.fromNamespaceAndPath(BetterPvP.MODID, "effect.leaden_feet"),
                             -0.2, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    /** Olho do Tempo (v1.3.2): time runs slower for whoever has it (moving, attacking, jumping, falling). */
+    public static final DeferredHolder<MobEffect, com.betterpvp.trim.SlowMotionEffect> SLOW_MOTION = EFFECTS.register("slow_motion",
+            com.betterpvp.trim.SlowMotionEffect::new);
+
     public static void register(IEventBus modBus) {
         EFFECTS.register(modBus);
     }

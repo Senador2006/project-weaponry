@@ -388,8 +388,13 @@ final class GameTestSupport {
      * mod keeps its own copy.
      */
     static ServerPlayer mockPlayer(GameTestHelper helper) {
+        return mockPlayer(helper, "test-mock-player");
+    }
+
+    /** A mock player with its own name (teams go by the name, so two of them can be on a team alone). */
+    static ServerPlayer mockPlayer(GameTestHelper helper, String name) {
         var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
-                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "test-mock-player"), false);
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), name), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
             @Override
             public net.minecraft.world.level.GameType gameMode() {

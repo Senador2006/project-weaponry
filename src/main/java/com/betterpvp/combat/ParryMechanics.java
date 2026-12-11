@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
@@ -95,11 +96,29 @@ public final class ParryMechanics {
         data.parried = true;
         data.windowEnd = 0;
         startReload(player, data, ServerConfig.PARRY_RELOAD_SUCCESS.getAsInt());
+        deflect(player, source);
+    }
 
-        Vec3 between = player.position().add(attacker.position()).scale(0.5).add(0.0, 1.2, 0.0);
+    /**
+     * The look and feel of a parry, for {@code source} aimed at {@code player} (whose damage the
+     * caller cancels): the sound and sparks, and for a melee hit the hitstop, the attacker popped
+     * up and frozen in the air and the Riposte. Other sources (arrows, explosions) just spark. Used
+     * by the parry key and by the Olho do Tempo combination (v1.3.2), which parries everything.
+     */
+    public static void deflect(ServerPlayer player, DamageSource source) {
+        ServerLevel level = player.level();
+        Entity direct = source.getDirectEntity();
+        LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+        Entity from = direct != null && direct != player ? direct : attacker;
+        Vec3 between = from == null
+                ? player.position().add(0.0, 1.2, 0.0)
+                : player.position().add(from.position()).scale(0.5).add(0.0, from == attacker ? 1.2 : 0.4, 0.0);
         level.playSound(null, between.x, between.y, between.z, ModSounds.PARRY_SUCCESS.get(), SoundSource.PLAYERS, 1.2F, 1.0F);
         level.sendParticles(ParticleTypes.CRIT, between.x, between.y, between.z, 20, 0.2, 0.2, 0.2, 0.5);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, between.x, between.y, between.z, 14, 0.3, 0.3, 0.3, 0.2);
+        if (attacker == null || direct != attacker) {
+            return; // only a melee attacker is frozen
+        }
         // Hitstop + impact frame for the parrying player (and the parried one, if a player).
         ParryHitPayload hit = new ParryHitPayload(attacker.getId());
         if (player.connection.hasChannel(hit)) {
