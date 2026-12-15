@@ -1,0 +1,10 @@
+{
+  "type": "betterpvp:add_rare_drop",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/trial_chambers/reward"
+    }
+  ],
+  "kind": "trial_heavy_core"
+}

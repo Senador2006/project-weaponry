@@ -119,7 +119,7 @@ public final class EyeAbility implements TrimAbility {
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.8F, 1.3F);
             TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.eye.blocked", wear).withStyle(ChatFormatting.LIGHT_PURPLE));
         } else {
-            float damage = (float) ((ServerConfig.SPEC.isLoaded() ? ServerConfig.EYE_DAMAGE_PER_SECOND.get() : 2.0) * HIT_EVERY / 20.0);
+            float damage = (float) ((ServerConfig.SPEC.isLoaded() ? ServerConfig.EYE_DAMAGE_PER_SECOND.get() : 4.0) * HIT_EVERY / 20.0);
             if (damage > 0.0F) {
                 target.hurtServer(level, player.damageSources().indirectMagic(player, player), damage);
             }

@@ -93,7 +93,10 @@ public final class ServerTrims {
         state.touched.clear();
         state.linked = -1;
         state.finished = false;
+        state.refund = false;
+        state.running = "";
         if (!ability.activate(player, state)) {
+            state.running = "";
             return false;
         }
         castVisual(player);
@@ -122,11 +125,17 @@ public final class ServerTrims {
         state.active = "";
         if (ability != null) {
             ability.end(player, state);
-            startCooldown(state, id, ability, player.level().getGameTime());
+            if (state.refund) {
+                state.cooldowns.remove(id); // won it back (the Horse Gambler's duel)
+            } else {
+                startCooldown(state, id, ability, player.level().getGameTime());
+            }
         }
+        state.running = "";
         state.touched.clear();
         state.linked = -1;
         state.finished = false;
+        state.refund = false;
         player.syncData(ModAttachments.TRIMS);
     }
 

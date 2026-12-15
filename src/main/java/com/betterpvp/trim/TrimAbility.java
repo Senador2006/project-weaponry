@@ -31,6 +31,14 @@ public interface TrimAbility {
         return 0;
     }
 
+    /**
+     * How long it lasts as the guide shows it (v1.3.3): {@link #durationTicks} unless that one also
+     * counts a wait (the Horse Gambler's pick and bets); -1 = it depends (the Copycat's copy).
+     */
+    default int shownDurationTicks() {
+        return durationTicks();
+    }
+
     /** Every tick while it lasts; {@code age} counts from 0 (the activation tick). */
     default void tick(ServerPlayer player, TrimState state, int age) {
     }

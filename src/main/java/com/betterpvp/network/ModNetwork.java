@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = BetterPvP.MODID)
 public final class ModNetwork {
     /** Bump when a payload's format changes, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "12";
+    private static final String PROTOCOL_VERSION = "13";
 
     @SubscribeEvent
     static void register(RegisterPayloadHandlersEvent event) {
@@ -20,12 +20,14 @@ public final class ModNetwork {
         registrar.playToServer(MovementActionPayload.TYPE, MovementActionPayload.STREAM_CODEC, ServerMovement::handleAction);
         registrar.playToServer(CombatActionPayload.TYPE, CombatActionPayload.STREAM_CODEC, ServerCombat::handleAction);
         registrar.playToServer(OffhandAttackPayload.TYPE, OffhandAttackPayload.STREAM_CODEC, ServerCombat::handleOffhandAttack);
+        registrar.playToServer(HorseRacePickPayload.TYPE, HorseRacePickPayload.STREAM_CODEC, com.betterpvp.trim.HorseRace::handlePick);
         // Client handler is registered in ClientNetwork (client-only code).
         registrar.playToClient(PlayAnimationPayload.TYPE, PlayAnimationPayload.STREAM_CODEC);
         registrar.playToClient(GrapplePayload.TYPE, GrapplePayload.STREAM_CODEC);
         registrar.playToClient(FinisherPayload.TYPE, FinisherPayload.STREAM_CODEC);
         registrar.playToClient(ParryHitPayload.TYPE, ParryHitPayload.STREAM_CODEC);
         registrar.playToClient(ParticleBurstPayload.TYPE, ParticleBurstPayload.STREAM_CODEC);
+        registrar.playToClient(HorseRacePayload.TYPE, HorseRacePayload.STREAM_CODEC);
     }
 
     private ModNetwork() {}

@@ -1,0 +1,13 @@
+{
+  "type": "betterpvp:add_rare_drop",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:entities/drowned"
+    },
+    {
+      "condition": "minecraft:killed_by_player"
+    }
+  ],
+  "kind": "drowned_trident"
+}

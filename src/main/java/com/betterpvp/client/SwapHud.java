@@ -20,7 +20,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 /**
- * Quick Swap HUD, to the left of the hotbar: one slot per pair the player can do right now
+ * Quick Swap HUD, to the left of the hotbar (and of the trim icon, v1.3.3): one slot per pair the player can do right now
  * (weapon A and weapon B both in the hotbar, or B with the pair's window open or reloading),
  * showing weapon B.
  * <ul>
@@ -52,7 +52,8 @@ public final class SwapHud {
         }
         SwapData data = Swaps.data(player);
         long now = player.level().getGameTime();
-        int x = graphics.guiWidth() / 2 - LEFT_OF_CENTER - SLOT;
+        // left of the trim icon, which sits right next to the hotbar
+        int x = graphics.guiWidth() / 2 - LEFT_OF_CENTER - SLOT - TrimClient.reservedWidth(player);
         int y = graphics.guiHeight() - SLOT - 2;
         for (SwapPair pair : SwapPair.VALUES) {
             // A may be out of the hotbar mid-swap (a thrown trident): keep showing an open window or a Reload Time.

@@ -52,7 +52,7 @@ public final class CodexCatalog {
     public static String currentVersion() {
         return ModList.get().getModContainerById(BetterPvP.MODID)
                 .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("1.3.2");
+                .orElse("1.3.3");
     }
 
     public static List<CodexEntry> entries() {
@@ -183,7 +183,9 @@ public final class CodexCatalog {
                 .keys(use("use")).related("dragon_halberd", "finishers"));
         list.add(new CodexEntry("bow", CodexCategory.WEAPONS, base, stack(Items.BOW)).related("combos", "enchantments"));
         list.add(new CodexEntry("crossbow", CodexCategory.WEAPONS, base, stack(Items.CROSSBOW)).related("sonic_crossbow", "enchantments"));
-        list.add(new CodexEntry("trident", CodexCategory.WEAPONS, base, stack(Items.TRIDENT)).related("duos", "blood_trident"));
+        list.add(new CodexEntry("trident", CodexCategory.WEAPONS, base, stack(Items.TRIDENT)).related("duos", "blood_trident", "rare_drops"));
+        list.add(new CodexEntry("rare_drops", CodexCategory.WEAPONS, "1.3.3", stack(Items.HEAVY_CORE)).related("mace_chain", "trident")
+                .look(() -> Look.dual(new ItemStack(Items.MACE), new ItemStack(Items.TRIDENT))));
 
         // Gadgets
         list.add(new CodexEntry("combat_bag", CodexCategory.GADGETS, "1.1.0", stack(ModItems.COMBAT_BAG))
@@ -261,11 +263,16 @@ public final class CodexCatalog {
     private static final Item[] ARMOR_NETHERITE = {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS};
 
     /** The trims rebalanced by a version: the AJUSTADO badge while it is the current one. */
-    private static final Map<ResourceKey<TrimPattern>, String> UPDATED_TRIMS = Map.of(TrimPatterns.VEX, "1.3.1", TrimPatterns.WARD, "1.3.1");
+    private static final Map<ResourceKey<TrimPattern>, String> UPDATED_TRIMS = Map.of(TrimPatterns.VEX, "1.3.1", TrimPatterns.WARD, "1.3.1",
+            TrimPatterns.EYE, "1.3.3");
+
+    /** The combinations rebalanced by a version: the AJUSTADO badge while it is the current one. */
+    private static final Map<String, String> UPDATED_COMBOS = Map.of("one_vs_hundred", "1.3.3");
 
     /** The version that added each combination (the 1.3.1 ones aren't listed). */
     private static final Map<String, String> COMBO_SINCE = Map.of("time_eye", "1.3.2", "blizzard", "1.3.2", "orbital_cannon", "1.3.2", "blood_god", "1.3.2",
-            "perfect_guard", "1.3.2", "one_vs_hundred", "1.3.2", "right_hand", "1.3.2", "deadly_joke", "1.3.2");
+            "perfect_guard", "1.3.2", "one_vs_hundred", "1.3.2", "right_hand", "1.3.2", "deadly_joke", "1.3.2",
+            "horse_gambler", "1.3.3", "copycat", "1.3.3");
 
     private static void trims(List<CodexEntry> list) {
         List<Map.Entry<ResourceKey<TrimPattern>, TrimAbility>> trims = new ArrayList<>(TrimAbilities.all().entrySet());
@@ -316,6 +323,8 @@ public final class CodexCatalog {
                 case "perfect_guard" -> ARMOR_IRON;
                 case "right_hand" -> ARMOR_GOLD;
                 case "one_vs_hundred" -> ARMOR_NETHERITE;
+                case "horse_gambler" -> ARMOR_GOLD;
+                case "copycat" -> new Item[] {Items.IRON_HELMET, Items.DIAMOND_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.GOLDEN_BOOTS};
                 default -> ARMOR_DIAMOND;
             };
             CodexEntry entry = new CodexEntry(name, CodexCategory.COMBOS, COMBO_SINCE.getOrDefault(name, "1.3.1"), stack(combo.icon()))
@@ -347,6 +356,10 @@ public final class CodexCatalog {
                         }
                         return Look.armor(pieces[0], pieces[1], pieces[2], pieces[3]);
                     });
+            String updatedIn = UPDATED_COMBOS.get(name);
+            if (updatedIn != null) {
+                entry.updated(updatedIn);
+            }
             if (name.equals("custos_legis")) {
                 entry.related("karma", "commands", "combos_intro");
             } else {
@@ -368,8 +381,10 @@ public final class CodexCatalog {
                 Component.translatable("betterpvp.trim.tier." + ability.tier())).withStyle(ChatFormatting.AQUA));
         MutableComponent timing = Component.translatable("guide.betterpvp.ui.recharge", seconds(ability.cooldownTicks()));
         timing.append(Component.literal(" · "));
-        timing.append(ability.durationTicks() > 0
-                ? Component.translatable("guide.betterpvp.ui.duration", seconds(ability.durationTicks()))
+        int duration = ability.shownDurationTicks();
+        timing.append(duration > 0
+                ? Component.translatable("guide.betterpvp.ui.duration", seconds(duration))
+                : duration < 0 ? Component.translatable("guide.betterpvp.ui.duration_varies")
                 : Component.translatable("guide.betterpvp.ui.instant"));
         if (ability.charges() > 1) {
             timing.append(Component.literal(" · ")).append(Component.translatable("guide.betterpvp.ui.charges", ability.charges()));
