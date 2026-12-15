@@ -943,6 +943,28 @@ public final class ServerConfig {
                     "bigger radius takes longer but never freezes the server.")
             .defineInRange("altarCompassRadius", 12, 1, 64);
 
+    // ---------------------------------------------------------------- rare drops (v1.3.3)
+    static {
+        BUILDER.pop();
+        BUILDER.comment("The rare vanilla weapons made easier to get (v1.3.3)").push("rareDrops");
+    }
+
+    public static final ModConfigSpec.DoubleValue TRIAL_HEAVY_CORE_CHANCE = BUILDER
+            .comment("Chance (0-1) that a trial chamber vault's reward also has a Heavy Core, the mace's core (on top of vanilla's)")
+            .defineInRange("trialHeavyCoreChance", 0.05, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue OMINOUS_HEAVY_CORE_CHANCE = BUILDER
+            .comment("The same in an ominous vault's reward (vanilla has about 7.5% there)")
+            .defineInRange("ominousHeavyCoreChance", 0.2, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue DROWNED_TRIDENT_CHANCE = BUILDER
+            .comment("Chance (0-1) that a drowned without a trident, killed by a player, drops one anyway (worn, like mob equipment)")
+            .defineInRange("drownedTridentChance", 0.05, 0.0, 1.0);
+
+    public static final ModConfigSpec.DoubleValue DROWNED_HELD_TRIDENT_CHANCE = BUILDER
+            .comment("Chance (0-1) that a drowned holding a trident, killed by a player, drops it (vanilla: 8.5%)")
+            .defineInRange("drownedHeldTridentChance", 0.5, 0.0, 1.0);
+
     static {
         BUILDER.pop();
         ComboConfig.build(BUILDER);
@@ -1208,8 +1230,8 @@ public final class ServerConfig {
             .defineInRange("durationTicks", 200, 20, 1200);
 
     public static final ModConfigSpec.DoubleValue EYE_DAMAGE_PER_SECOND = BUILDER
-            .comment("Laser damage per second (dealt in two hits a second)")
-            .defineInRange("damagePerSecond", 2.0, 0.0, 40.0);
+            .comment("Laser damage per second (dealt in two hits a second; 4 since v1.3.3, was 2)")
+            .defineInRange("damagePerSecond", 4.0, 0.0, 40.0);
 
     public static final ModConfigSpec.IntValue EYE_DURABILITY_PER_HIT = BUILDER
             .comment("Durability each laser hit takes from every armor piece of the target (or from its shield, if it blocks)")
@@ -1766,8 +1788,8 @@ public final class ServerConfig {
             .defineInRange("radius", 8.0, 3.0, 32.0);
 
     public static final ModConfigSpec.IntValue ONE_VS_HUNDRED_ENEMIES_PER_LEVEL = BUILDER
-            .comment("Enemies for each level of Resistance and Strength (2: 2 = level I, 4 = level II...)")
-            .defineInRange("enemiesPerLevel", 2, 1, 10);
+            .comment("Enemies for each level of Resistance and Strength (1 since v1.3.3: 1 = level I, 2 = level II...; was 2)")
+            .defineInRange("enemiesPerLevel", 1, 1, 10);
 
     public static final ModConfigSpec.IntValue ONE_VS_HUNDRED_MAX_LEVEL = BUILDER
             .comment("The highest level (Resistance IV would be 80% less damage)")
@@ -1820,6 +1842,86 @@ public final class ServerConfig {
     public static final ModConfigSpec.DoubleValue DEADLY_JOKE_DRAIN = BUILDER
             .comment("Health taken from who hits a copy and given to the player (2 = a heart)")
             .defineInRange("drain", 1.0, 0.0, 10.0);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Horse Gambler (v1.3.3: Tide, Vex, Flow, Coast, all Gold): a horse race. The player picks the winning and the",
+                "last horse, the players around bet on the winner; the right bets ride with the player (horse and spear), the wrong",
+                "ones are slowed and weakened, the bets on the last horse much more. The rider who wins the duel against the other",
+                "side gets its recharge back, one more Speed level and the ride again").push("horseGambler");
+    }
+
+    public static final TrimToggle HORSE_GAMBLER = new TrimToggle(BUILDER, 2400);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_DURATION = BUILDER
+            .comment("How long the ride and the debuffs last, after the race")
+            .defineInRange("durationTicks", 300, 20, 1200);
+
+    public static final ModConfigSpec.DoubleValue HORSE_GAMBLER_RADIUS = BUILDER
+            .comment("Players this close bet (blocks)")
+            .defineInRange("radius", 10.0, 2.0, 32.0);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_PICK_TICKS = BUILDER
+            .comment("Time the player has to pick the winning and the last horse (then they are random)")
+            .defineInRange("pickTicks", 160, 20, 600);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_BET_TICKS = BUILDER
+            .comment("Time the others have to bet (then their horse is random)")
+            .defineInRange("betTicks", 160, 20, 600);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_RACE_TICKS = BUILDER
+            .comment("How long the race itself runs on screen")
+            .defineInRange("raceTicks", 100, 20, 400);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_SPEED_LEVEL = BUILDER
+            .comment("Speed level of the riders' horses (the duel winner gets one more)")
+            .defineInRange("speedLevel", 3, 1, 10);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_SHARPNESS = BUILDER
+            .comment("Sharpness level of the riders' spear")
+            .defineInRange("sharpnessLevel", 5, 0, 10);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_LOSER_SLOWNESS = BUILDER
+            .comment("Slowness level of a wrong bet (0 = none)")
+            .defineInRange("loserSlownessLevel", 1, 0, 10);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_LOSER_WEAKNESS = BUILDER
+            .comment("Weakness level of a wrong bet (0 = none)")
+            .defineInRange("loserWeaknessLevel", 1, 0, 10);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_LAST_SLOWNESS = BUILDER
+            .comment("Slowness level of a bet on the last horse (0 = none)")
+            .defineInRange("lastSlownessLevel", 3, 0, 10);
+
+    public static final ModConfigSpec.IntValue HORSE_GAMBLER_LAST_WEAKNESS = BUILDER
+            .comment("Weakness level of a bet on the last horse (0 = none)")
+            .defineInRange("lastWeaknessLevel", 2, 0, 10);
+
+    public static final ModConfigSpec.BooleanValue HORSE_GAMBLER_LAST_DARKNESS = BUILDER
+            .comment("A bet on the last horse also gets Darkness")
+            .define("lastDarkness", true);
+
+    static {
+        BUILDER.pop();
+        BUILDER.comment("Copycat (v1.3.3: Raiser of Iron, Silence of Diamond, Sentry of Redstone, Coast of Gold): uses what the last",
+                "player or mob the player killed had: a player's trim ability (set or combination) or, without one, its",
+                "beneficial effects; a mob's power (a creeper's explosion, an enderman's teleport...). A mob without a power,",
+                "or nothing killed yet: it doesn't go off and no recharge is spent").push("copycat");
+    }
+
+    public static final TrimToggle COPYCAT = new TrimToggle(BUILDER, 1800);
+
+    public static final ModConfigSpec.IntValue COPYCAT_EFFECT_MAX_TICKS = BUILDER
+            .comment("A copied effect lasts what it had left, up to this")
+            .defineInRange("effectMaxTicks", 600, 20, 6000);
+
+    public static final ModConfigSpec.IntValue COPYCAT_POWER_TICKS = BUILDER
+            .comment("How long a copied mob power with a duration lasts (a slime's jumps, a wither skeleton's hits...)")
+            .defineInRange("powerTicks", 300, 20, 1200);
+
+    public static final ModConfigSpec.BooleanValue COPYCAT_BREAKS_BLOCKS = BUILDER
+            .comment("Whether a copied creeper explosion breaks blocks")
+            .define("breaksBlocks", false);
 
     static {
         BUILDER.pop();

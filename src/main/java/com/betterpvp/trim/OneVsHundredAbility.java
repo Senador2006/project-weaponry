@@ -22,7 +22,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Um Contra Cem (v1.3.2; Fluxo de ametista nas 4): the more enemies around (players and hostile
  * mobs within the radius), the stronger: a level of Resistance and of Strength for every
- * {@code enemiesPerLevel} of them, up to {@code maxLevel}. Against one alone it gives nothing.
+ * {@code enemiesPerLevel} of them (1 since v1.3.3), up to {@code maxLevel}.
  * Counted twice a second; the effects last a little longer than that, so they follow the crowd.
  */
 public final class OneVsHundredAbility implements TrimAbility {
@@ -90,7 +90,7 @@ public final class OneVsHundredAbility implements TrimAbility {
     }
 
     public static int level(int enemies) {
-        int per = ServerConfig.SPEC.isLoaded() ? ServerConfig.ONE_VS_HUNDRED_ENEMIES_PER_LEVEL.getAsInt() : 2;
+        int per = ServerConfig.SPEC.isLoaded() ? ServerConfig.ONE_VS_HUNDRED_ENEMIES_PER_LEVEL.getAsInt() : 1;
         int max = ServerConfig.SPEC.isLoaded() ? ServerConfig.ONE_VS_HUNDRED_MAX_LEVEL.getAsInt() : 3;
         return Math.min(max, enemies / per);
     }

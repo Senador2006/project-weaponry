@@ -31,6 +31,11 @@ public final class TrimState {
     public final Map<String, Cooldown> cooldowns = new HashMap<>();
     /** Pattern id of the ability running now ("" = none). */
     public String active = "";
+    /**
+     * The ability a {@link CopycatAbility Copycat} runs as (v1.3.3): its id ("minecraft:vex",
+     * "betterpvp:inferno"), so the checks for that ability ({@link #isActive(String)}) see it; "" = none.
+     */
+    public String running = "";
     /** When the running ability started and ends (game time). */
     public long activeStart;
     public long activeEnd;
@@ -46,6 +51,8 @@ public final class TrimState {
     public int linked = -1;
     /** Server only: the running ability asks to end (its tower fell...); the next tick ends it. */
     public boolean finished;
+    /** Server only: the running ability gives its recharge back when it ends (the Horse Gambler's duel, v1.3.3). */
+    public boolean refund;
 
     /** The key of a pattern's {@code charge}-th recharge: the pattern id for the first, "id#1" for the second... */
     public static String chargeKey(String pattern, int charge) {
@@ -79,8 +86,9 @@ public final class TrimState {
         return !active.isEmpty();
     }
 
+    /** Whether {@code pattern}'s ability runs now: its own, or a Copycat's copy of it. */
     public boolean isActive(String pattern) {
-        return active.equals(pattern);
+        return active.equals(pattern) || !active.isEmpty() && running.equals(pattern);
     }
 
     public long readyAt(String pattern) {
@@ -111,6 +119,7 @@ public final class TrimState {
                     out.writeVarInt(cooldown.total());
                 });
                 out.writeUtf(state.active);
+                out.writeUtf(state.running);
                 out.writeVarLong(state.activeStart);
                 out.writeVarLong(state.activeEnd);
                 out.writeVarLong(state.warmupEnd);
@@ -123,6 +132,7 @@ public final class TrimState {
                     state.cooldowns.put(in.readUtf(), new Cooldown(in.readVarLong(), in.readVarInt()));
                 }
                 state.active = in.readUtf();
+                state.running = in.readUtf();
                 state.activeStart = in.readVarLong();
                 state.activeEnd = in.readVarLong();
                 state.warmupEnd = in.readVarLong();

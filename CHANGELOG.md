@@ -29,6 +29,40 @@ Regras:
 
 ---
 
+## [1.3.3] — 2026-12-15 — Horse Gambler e Copycat
+
+Duas combinações de trims novas, um bug do HUD corrigido e balanceamento.
+
+### Adicionado
+- **Horse Gambler** (capacete Maré, peitoral Vex, calça Fluxo, botas Costa, tudo de ouro), 120 s: uma **corrida de cavalos armada**.
+  - Abre uma tela com **4 cavalos** (Relâmpago, Canela, Meia-Noite e Poeira): você escolhe o que vai **vencer** e o que vai chegar em **último** (8 s; sem escolher, é sorteado).
+  - Os jogadores a até **10 blocos** recebem a mesma tela e **apostam no vencedor** (8 s; sem escolher, o cavalo é sorteado). Fechou a tela sem querer? A tecla do trim (`Y`) reabre.
+  - A corrida passa no topo da tela de todos, com os cavalos galopando de verdade, e chega na ordem que você armou.
+  - **Quem acertou** monta com você num cavalo da cor do vencedor, com **Velocidade III**, e ganha uma **lança com Afiação V**: é um duelo contra você.
+  - **Quem errou** fica com **Lentidão I e Fraqueza I**; quem apostou no **último**, com **Lentidão III, Fraqueza II e Escuridão**. Tudo por **15 s**; depois os efeitos acabam e todos descem dos cavalos (o cavalo e a lança somem: não dá para guardar, jogar fora nem montar no cavalo dos outros).
+  - **O vencedor do duelo** (quem matar o outro ou, se ninguém morrer, quem causou mais dano no outro nos 15 s) tem a **recarga zerada**, ganha **+1 de Velocidade** (IV no lugar do III) e **mais 15 s** de corrida.
+- **Copycat** (capacete Elevador de ferro, peitoral Silêncio de diamante, calça Sentinela de redstone, botas Costa de ouro), 90 s: usa **o que a sua última vítima tinha**.
+  - **Jogador com trim:** a habilidade do conjunto ou da combinação dele, inteira (matou alguém com Vex, usa o Vex). Matou um Copycat? Copia o que ele copiava.
+  - **Jogador sem trim:** os efeitos bons que ele tinha ao morrer (força, velocidade...), com o tempo que restava (até 30 s).
+  - **Mob:** o poder dele. Creeper explode sem te machucar (carregado, o dobro); enderman teleporta para onde você olha; blaze, ghast e wither atiram as bolas de fogo e caveiras deles; esqueleto, errante, pantanoso e saqueador, um leque de 5 flechas; afogado, um tridente; warden, o estrondo sônico; evocador, as presas; devastador, o rugido; golem de ferro, arremessa quem está perto; shulker faz levitar; guardião e guardião ancião dão Fadiga; breeze, um salto de vento; esqueleto wither, golpes com Definhamento; slime e cubo de magma, pulos sem dano de queda; phantom, queda lenta; zumbis, Força e Resistência; piglin bruto, hoglin, zoglin e vingador, Força II; bruxa, as poções dela. Aranha empresta a escalada da Selvagem e o vex, a habilidade do Vex.
+  - Mob sem poder (uma vaca) ou nenhuma morte ainda: não ativa e não gasta a recarga.
+- **Drops raros** (config `rareDrops`): o cofre da Câmara de Provação tem **5%** de chance de um **Núcleo Pesado** a mais (o do mace) e o cofre sinistro, **20%**; o afogado morto por um jogador solta o **tridente** que segura em **50%** das vezes (no vanilla, 8,5%), e os outros soltam um tridente gasto em **5%**. Página nova no Códice.
+- Config `trims.combos.horseGambler` (duração, raio, tempo de escolha, de aposta e da corrida, Velocidade, Afiação e os níveis dos debuffs) e `.copycat` (`effectMaxTicks`, `powerTicks`, `breaksBlocks`, a explosão do creeper não quebra blocos por padrão).
+- 4 GameTests novos (293 no total).
+
+### Balanceamento
+- **Olho:** o laser dá **4 de dano por segundo** (era 2).
+- **Um Contra Cem:** um nível de Resistência e de Força **a cada inimigo** (era a cada 2), até III.
+- Servidores com a config já gerada guardam os valores antigos: apague `damagePerSecond` (em `trims.eye`) e `enemiesPerLevel` (em `trims.combos.oneVsHundred`) do arquivo para valerem os novos.
+
+### Corrigido
+- O ícone da habilidade do trim e os slots do Quick Swap (combos entre armas) ficavam **um em cima do outro** à esquerda da hotbar; agora o Quick Swap fica à esquerda do trim.
+
+### Técnico
+- `PROTOCOL_VERSION` 13: pacotes novos da corrida e o `TrimState` sincroniza a habilidade que um Copycat está imitando.
+
+---
+
 ## [1.3.2] — 2026-12-11 — Novas combinações
 
 Oito combinações de trims novas, quatro delas inspiradas em jogadores de PvP (ClownPierce, FerreMC, Flowtives e Swight).

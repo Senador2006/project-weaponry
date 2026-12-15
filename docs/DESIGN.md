@@ -261,7 +261,7 @@ Cada **padrão de trim** vanilla ganha uma **habilidade ativa**, com cara de mag
 | | | **Selvagem** (templo da selva) | 15 s: escala paredes, Salto II e Regeneração I |
 | | | **Duna** (pirâmide) | Tempestade de raio 4 que anda junto por 8 s: Lentidão II e 1 de dano/s nos inimigos; projéteis perdem 70% da velocidade |
 | **II — Incomum** | 60 s | **Vex** (mansão) | 6 vexes por 15 s *(4 até a 1.3.0)*, um ataque por segundo cada, no alvo do jogador; metade do dano em jogadores |
-| | | **Olho** (fortaleza) | Laser de 10 s (2 de dano/s, 16 blocos) que gasta 6 de durabilidade de cada peça por acerto; o jogador fica com Lentidão VI |
+| | | **Olho** (fortaleza) | Laser de 10 s (4 de dano/s desde a 1.3.3, era 2; 16 blocos) que gasta 6 de durabilidade de cada peça por acerto; o jogador fica com Lentidão VI |
 | | | **Explorador** (Ruínas de Trilha) | Teleporte de 8 blocos para onde olha, sem dano de queda; **2 cargas** |
 | | | **Moldador** (Ruínas de Trilha) | Torre de terracota de 4 blocos por 12 s, que leva o jogador; ameias param projéteis de baixo; 40 de vida |
 | | | **Ascendente** (Ruínas de Trilha) | Lança 10 blocos para cima com Queda Lenta; empurra quem está a 3 blocos |
@@ -292,9 +292,11 @@ Um padrão **e** um material certos em **cada** peça dão uma habilidade própr
 | **Canhão Orbital** *(1.3.2)* | Torre · ametista | Moldador · ametista | Elevador · ametista | Sentinela · ametista | 300 s | Marca o bloco olhado (até 40 blocos); 2 s depois caem 64 TNT em anéis concêntricos num raio de 12 blocos, explodindo do centro para fora (quebram blocos, opção na config) |
 | **Deus do Sangue** *(1.3.2)* | Focinho · ouro | Costela · redstone | Costela · redstone | Focinho · ouro | 120 s | 20 s de Força II; tudo que for carregado na besta vira um fogo de artifício de 7 explosões (19 de dano em área) |
 | **Guarda Perfeita** *(1.3.2, Swight)* | Ala · ferro | Sentinela · ferro | Ala · ferro | Sentinela · ferro | 120 s | 10 s: o escudo bloqueia de todos os lados, sem atraso, e machado não o desativa; cada bloqueio empurra o atacante e dá absorção (até 4 corações) |
-| **Um Contra Cem** *(1.3.2, Flowtives)* | Fluxo · ametista | Fluxo · ametista | Fluxo · ametista | Fluxo · ametista | 120 s | 12 s: um nível de Resistência e de Força a cada 2 inimigos a até 8 blocos, até III |
+| **Um Contra Cem** *(1.3.2, Flowtives)* | Fluxo · ametista | Fluxo · ametista | Fluxo · ametista | Fluxo · ametista | 120 s | 12 s: um nível de Resistência e de Força a cada inimigo a até 8 blocos, até III *(1.3.3; era a cada 2)* |
 | **Braço Direito** *(1.3.2, FerreMC)* | Anfitrião · ouro | Duna · ouro | Anfitrião · ouro | Duna · ouro | 120 s | 15 s ligado ao aliado do time mais perto: metade do dano dele vem para o jogador (Resistência II), que dá um impulso até ele quando ele apanha |
 | **Piada Mortal** *(1.3.2, ClownPierce)* | Vex · redstone | Selvagem · ouro | Vex · lápis | Selvagem · redstone | 120 s | 4 s de invisibilidade total e 3 cópias correndo; quem bate numa cópia fica cego e perde meio coração para o jogador |
+| **Horse Gambler** *(1.3.3)* | Maré · ouro | Vex · ouro | Fluxo · ouro | Costa · ouro | 120 s | Corrida de 4 cavalos armada: o jogador escolhe o vencedor e o último, os jogadores a até 10 blocos apostam. Quem acerta monta junto (Velocidade III, lança com Afiação V) e duela com o jogador; quem erra fica com Lentidão I e Fraqueza I por 15 s, e quem apostou no último com Lentidão III, Fraqueza II e Escuridão. O vencedor do duelo zera a recarga, ganha +1 de Velocidade e mais 15 s |
+| **Copycat** *(1.3.3)* | Elevador · ferro | Silêncio · diamante | Sentinela · redstone | Costa · ouro | 90 s | Usa o que a última vítima tinha: a habilidade de trim do jogador (sem trim, os efeitos bons dele) ou o poder do mob (creeper, enderman, blaze, ghast, wither, esqueletos, afogado, warden, evocador, devastador, golem de ferro, shulker, guardiões, breeze, esqueleto wither, slimes, phantom, zumbis, brutos, bruxa; aranha e vex emprestam a Selvagem e o Vex) |
 | **Olho do Tempo** *(1.3.2)* | Explorador · esmeralda | Olho · esmeralda | Parafuso · esmeralda | Maré · esmeralda | 150 s | 6 s aparando todo ataque de alguém (golpe, projétil, explosão, magia); jogadores e mobs hostis a até 10 blocos ficam em Câmera Lenta (o tempo deles a 40%); o jogador fica com Fraqueza I |
 
 - **Karma:** criaturas inofensivas (mob que não é monstro, menos o boneco de treino) e jogadores mortos no **período** atual de 10 dias do Minecraft. Os períodos começam nos dias múltiplos de 10, iguais para todos, e a contagem zera em cada um. Ninguém vê o número.
@@ -377,6 +379,7 @@ Todas as habilidades de movimento funcionam sem encantamento; os encantamentos d
   - Besta (Grappling Hook, Double Arrow) → baús de **Postos de saqueadores** (Pillager Outposts).
   - Tridente (Pull) → baús de **Ruínas oceânicas** (Ocean Ruins).
   - Mace (Chain) → recompensas das **Trial Chambers** (baús e cofres).
+- **Drops raros** *(1.3.3, `rareDrops` na config)*: o cofre das Trial Chambers tem 5% de chance de um Núcleo Pesado a mais (o sinistro, 20%); o afogado morto por jogador solta o tridente que segura em 50% das vezes (vanilla 8,5%) e os outros soltam um tridente gasto em 5%.
   - Adaga (Backstabbing) e botas (Silencioso) → baús das **Cidades Antigas** *(v0.3.0)*.
 - **Os demais** aparecem na **mesa de encantamento** e no comércio com **bibliotecários (aldeões)**.
 
@@ -571,7 +574,8 @@ Todas as habilidades de movimento funcionam sem encantamento; os encantamentos d
 - **Cooldowns de movimento** (Dash, Slide): ícones pequenos acima da hotbar, só enquanto em recarga.
 - **Carga do Heavy Attack:** barra que enche abaixo da mira.
 - **Marcador de finisher:** ícone acima do alvo finalizável.
-- **Trim** *(1.3.0)*: ícone do molde à esquerda da barra (a Bolsa de Combate fica à direita), com a recarga girando, a duração quando ativa e as cargas do Explorador. Some sem conjunto completo.
+- **Trim** *(1.3.0)*: ícone do molde à esquerda da barra (a Bolsa de Combate fica à direita), com a recarga girando, a duração quando ativa e as cargas do Explorador. Some sem conjunto completo. Os slots do Quick Swap ficam à esquerda dele *(1.3.3; antes se sobrepunham)*.
+- **Corrida do Horse Gambler** *(1.3.3)*: a tela de escolha (4 raias com cavalos de verdade) e, no topo da tela, a pista com os cavalos galopando até a chegada e o resultado.
 
 ---
 
@@ -583,7 +587,7 @@ Arquivo de **config do servidor** (o servidor decide o balanceamento; o cliente 
 - Opção "combos só contam em PvP" / "só em PvE" / "ambos".
 - Chance de livros de encantamento nas estruturas.
 - Itens especiais *(v0.4.0)*: seções `bloodTrident`, `reaper`, `abyssBlade`, `earthbreaker`, `crown` (números e perks) e `specialItems` (cair ao morrer com `keepInventory`, avisos no chat). Os rituais ficam em JSON (`data/<namespace>/altar_ritual/`), a tabela de inversão da Ceifadora também (`reaper_inversion/`).
-- Trims *(1.3.0)*: seção `trims` com o interruptor geral (`trimAbilitiesEnabled`), o aquecimento (`warmupTicks`) e, por trim, `enabled`, `cooldownTicks` e os números da habilidade (tabela no documento da v1.3.0). Combinações *(1.3.1)*: `trims.combos.inferno` / `.absoluteSilence` / `.storm` / `.custosLegis` / `.timeEye` / `.blizzard` / `.orbitalCannon` / `.bloodGod` / `.perfectGuard` / `.oneVsHundred` / `.rightHand` / `.deadlyJoke` *(1.3.2)*, cada uma com `enabled`, `cooldownTicks` e os números; `custosLegis.karmaWindowDays` (10) é o período do karma.
+- Trims *(1.3.0)*: seção `trims` com o interruptor geral (`trimAbilitiesEnabled`), o aquecimento (`warmupTicks`) e, por trim, `enabled`, `cooldownTicks` e os números da habilidade (tabela no documento da v1.3.0). Combinações *(1.3.1)*: `trims.combos.inferno` / `.absoluteSilence` / `.storm` / `.custosLegis` / `.timeEye` / `.blizzard` / `.orbitalCannon` / `.bloodGod` / `.perfectGuard` / `.oneVsHundred` / `.rightHand` / `.deadlyJoke` *(1.3.2)* / `.horseGambler` / `.copycat` *(1.3.3)*, cada uma com `enabled`, `cooldownTicks` e os números; `custosLegis.karmaWindowDays` (10) é o período do karma.
 
 Arquivo de **config do cliente**:
 - Posição e escala do HUD; esconder HUD de combo.
@@ -1033,7 +1037,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Textos:** `guide.betterpvp.e.<id>` e `.desc` (linhas separadas por `
 `; uma linha que começa com "• " vira item de lista), lidos com `Language.getOrDefault`, então "%" não precisa de escape. Interface em `guide.betterpvp.ui.*`, abas em `guide.betterpvp.cat.*` e o que cada tecla faz em `guide.betterpvp.k.*`. Os textos são procurados a cada vez, então mudar de idioma vale na hora.
 - **Trims e combinações** não têm texto próprio: vêm de `TrimAbilities.all()` (novo) e `TrimCombos.all()`, com os nomes e descrições que a dica da armadura já usa, e com `cooldownTicks`/`durationTicks`/`charges`/`isEnabled` do servidor (config sincronizada). O material de cada peça aparece com o nome e a cor do registro.
-- **Selo NOVO:** `since` igual à versão do mod (`ModList`); `updated(versão)` marca AJUSTADO enquanto a versão do mod for aquela (1.3.2). As combinações novas entram em `COMBO_SINCE`. A aba Novidades junta os dois.
+- **Selo NOVO:** `since` igual à versão do mod (`ModList`); `updated(versão)` marca AJUSTADO enquanto a versão do mod for aquela (1.3.2). As combinações novas entram em `COMBO_SINCE`, e as ajustadas em `UPDATED_COMBOS` *(1.3.3)*. A aba Novidades junta os dois.
 - **Suporte de armadura:** um `ArmorStand` do cliente que nunca entra no mundo, desenhado com `GuiGraphicsExtractor.entity` como o `InventoryScreen`, mas com `bodyRot` livre (gira sozinho até ser arrastado).
 - **Para acrescentar uma função:** uma linha em `CodexCatalog.build()` e duas chaves em cada idioma (o script que gerou as atuais ficou fora do repositório; edite os JSON direto).
 
@@ -1050,6 +1054,14 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Braço Direito** (`trim/RightHandAbility`): aliado = jogador com `isAlliedTo` (mesmo time) a até `range`; `refusal` sem aliado. O `LivingIncomingDamageEvent` (LOW) do aliado tira `sharedDamage` do dano e o aplica ao guarda como `generic` (armadura e Resistência valem; uma trava evita repassar de novo); o impulso tem 1 s de espera. O elo cai a mais de 2 × `range`.
 - **Piada Mortal** (`trim/DeadlyJokeAbility`, `trim/ClownDecoy`): a invisibilidade é a `Stealth.trueInvisibility` do Silêncio Absoluto. As cópias são `Mannequin` vanilla (o cliente desenha sem nada do mod) com o `PROFILE` do jogador, cópia do equipamento e `hide_description`; correm em leque a 0,26 bloco/tick, nunca são salvas e não deixam itens. Um golpe numa cópia dá Cegueira e `indirectMagic` (crédito do jogador) a quem bateu e cura o jogador.
 - **Rede:** sem mudança (`PROTOCOL_VERSION` 12). Ícone do efeito gerado por `tools/textures/slow_motion.py`.
+
+### 10.29 Combinações da 1.3.3
+
+- **Horse Gambler** (`trim/HorseGamblerAbility`, `trim/HorseRace`): a corrida vive fora da habilidade (um mapa estático, `ServerTickEvent.Pre`), porque um desafiante que vence o duelo continua montado depois que o apostador cai. Fases: `PICK` (o apostador escolhe vencedor e último; `pickTicks`, depois sorteado), `BET` (jogadores a até `radius`; `betTicks`, depois sorteado; sem ninguém em volta, pula), `RUN` (`raceTicks`, a animação) e `RIDE` (`durationTicks`). A ordem de chegada é `[vencedor, os dois do meio embaralhados, último]`. A duração da habilidade começa como o máximo das fases e é encurtada para `durationTicks + 1` na largada (`activeStart`/`activeEnd`), um tick depois do julgamento dos duelos.
+- **Cavalos e lanças:** `Horse` domado, selado, da cor do vencedor, com Velocidade `speedLevel` (efeito), a tag `betterpvp_race_horse` e o UUID num conjunto vivo: o `EntityJoinLevelEvent` recusa um que sobrou de um save. Ninguém além do dono monta (`EntityMountEvent`); morto, não solta nada. A lança é uma `DIAMOND_SPEAR` com Afiação e `custom_data` `betterpvp_race_spear` = id da corrida: some no fim, ao jogar fora (`ItemTossEvent` cancelado), nos drops da morte e no login.
+- **Duelos:** um por aposta certa, contra o apostador. `LivingDamageEvent.Post` soma o dano de cada lado; uma morte entre eles decide na hora, senão ganha quem causou mais quando a corrida acaba (empate: ninguém). O vencedor ganha +1 de Velocidade, a corrida inteira de novo e a recarga: o apostador com `TrimState.refund` (o `ServerTrims.end` apaga a recarga em vez de começá-la), o desafiante com as recargas do que ele veste apagadas.
+- **Rede:** `HorseRacePayload` (servidor → cliente: fase, prazo, ordem, aposta, resultado) e `HorseRacePickPayload` (cliente → servidor, conferido lá); `PROTOCOL_VERSION` 13. Só vai para quem tem o canal (um cliente sem o mod aposta num cavalo sorteado). Cliente: `client/HorseRaceScreen` (a tela; teclas 1-4) e `client/HorseRaceClient` (estado, a pista no HUD com `Horse` renderizados de lado como o suporte do Códice, e a tecla do trim reabrindo a tela fechada). O progresso de cada cavalo é `t / chegada` mais uma oscilação `0,1 · sin(π·base) · sin(9t + 2,1·cavalo)` que some na largada e na chegada, então a ordem final é sempre a do servidor.
+- **Copycat** (`trim/CopycatAbility`, `trim/CopycatPowers`): o `LivingDeathEvent` (LOWEST) guarda, por jogador, o que a última morte deixa: `AbilityCopy` (o id do conjunto ou combinação do jogador; de um Copycat, o que ele copiava), `EffectsCopy` (os efeitos benéficos dele), `PowerCopy` (o poder do mob) ou `NothingCopy`. A aranha e o vex emprestam habilidades de trim (`minecraft:wild`, `minecraft:vex`). `refusal` sem cópia ou sem poder, sem gastar a recarga. A cópia roda **como** a habilidade copiada: `TrimState.running` (sincronizado) guarda o id dela e `TrimState.isActive(id)` aceita `active` ou `running`, então as regras dela (o fogo do Inferno, a escalada da Selvagem no cliente...) valem; a duração é a dela, a recarga é a do Copycat. Os poderes são `TrimAbility` próprias (`CopycatPowers.Power`, id `betterpvp:copycat/<mob>`): a explosão do creeper (3, carregado 6) cancela o dano de explosão no próprio jogador durante o `explode`, e só quebra blocos com `breaksBlocks`.
 
 ### 10.14 Ordem sugerida de implementação
 

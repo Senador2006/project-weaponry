@@ -65,6 +65,9 @@ public final class TrimClient {
         Minecraft minecraft = Minecraft.getInstance();
         while (ModKeyMappings.TRIM_ABILITY.consumeClick()) {
             LocalPlayer player = minecraft.player;
+            if (player != null && minecraft.gui.screen() == null && HorseRaceClient.reopen()) {
+                continue; // a Horse Gambler pick left open (v1.3.3)
+            }
             if (player != null && minecraft.gui.screen() == null && !FinisherClient.isLocalCinematic()
                     && TrimLoadout.of(player) != null) {
                 ClientPacketDistributor.sendToServer(new CombatActionPayload(CombatActionPayload.Action.TRIM_ABILITY));
@@ -100,6 +103,14 @@ public final class TrimClient {
     @SubscribeEvent
     static void register(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(BetterPvP.MODID, "trim_ability"), TrimClient::render);
+    }
+
+    /**
+     * How much room the trim icon takes left of the hotbar (0 without a set or combination): the
+     * Quick Swap slots start that much farther left, so the two never overlap (v1.3.3).
+     */
+    public static int reservedWidth(LocalPlayer player) {
+        return player.isSpectator() || TrimLoadout.of(player) == null ? 0 : SLOT + 4;
     }
 
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {

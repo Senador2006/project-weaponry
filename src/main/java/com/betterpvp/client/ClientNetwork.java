@@ -28,6 +28,7 @@ public final class ClientNetwork {
         event.register(com.betterpvp.network.ParryHitPayload.TYPE, (payload, context) -> ParryClient.handle());
         event.register(com.betterpvp.network.ParticleBurstPayload.TYPE,
                 (payload, context) -> com.betterpvp.client.particle.ParticleBurstClient.handle(payload));
+        event.register(com.betterpvp.network.HorseRacePayload.TYPE, (payload, context) -> HorseRaceClient.handle(payload));
     }
 
     private static void handlePlayAnimation(PlayAnimationPayload payload, IPayloadContext context) {

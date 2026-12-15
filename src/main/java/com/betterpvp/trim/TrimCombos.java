@@ -15,7 +15,7 @@ import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
 
 /**
- * The trim combinations (v1.3.1), each a pattern and material per piece with its own ability. More
+ * The trim combinations (v1.3.1; 1.3.2 and 1.3.3 added more), each a pattern and material per piece with its own ability. More
  * will come: add one here, with its config section and its lines in the lang files.
  */
 public final class TrimCombos {
@@ -70,6 +70,14 @@ public final class TrimCombos {
         register(combo(DeadlyJokeAbility.NAME, new DeadlyJokeAbility(), Items.CAKE,
                 piece(TrimPatterns.VEX, TrimMaterials.REDSTONE), piece(TrimPatterns.WILD, TrimMaterials.GOLD),
                 piece(TrimPatterns.VEX, TrimMaterials.LAPIS), piece(TrimPatterns.WILD, TrimMaterials.REDSTONE)));
+        // Horse Gambler (v1.3.3): Maré, Vex, Fluxo, Costa, tudo de ouro
+        register(combo(HorseGamblerAbility.NAME, new HorseGamblerAbility(), Items.GOLDEN_HORSE_ARMOR,
+                piece(TrimPatterns.TIDE, TrimMaterials.GOLD), piece(TrimPatterns.VEX, TrimMaterials.GOLD),
+                piece(TrimPatterns.FLOW, TrimMaterials.GOLD), piece(TrimPatterns.COAST, TrimMaterials.GOLD)));
+        // Copycat (v1.3.3): Elevador de ferro, Silêncio de diamante, Sentinela de redstone, Costa de ouro
+        register(combo(CopycatAbility.NAME, new CopycatAbility(), Items.CARVED_PUMPKIN,
+                piece(TrimPatterns.RAISER, TrimMaterials.IRON), piece(TrimPatterns.SILENCE, TrimMaterials.DIAMOND),
+                piece(TrimPatterns.SENTRY, TrimMaterials.REDSTONE), piece(TrimPatterns.COAST, TrimMaterials.GOLD)));
     }
 
     public static void register(TrimCombo combo) {

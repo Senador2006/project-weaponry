@@ -23,6 +23,7 @@ public final class BetterPvPGameTests {
         TrimComboGameTests.registerV132();
         TrimComboGameTests.registerV132More();
         TrimComboGameTests.registerPlayerCombos();
+        TrimComboV133GameTests.register();
         GameTestSupport.FUNCTIONS.register(modBus);
         modBus.addListener(GameTestSupport::registerTests);
     }

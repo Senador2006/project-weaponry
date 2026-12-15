@@ -457,19 +457,19 @@ final class TrimComboGameTests {
             helper.succeed();
         });
 
-        // Um Contra Cem: no bonus alone; 4 enemies = level II; animals don't count; capped at III.
+        // Um Contra Cem (v1.3.3: a level per enemy): 2 enemies = level II; animals don't count; capped at III.
         test("trim_combo_one_vs_hundred", 20, helper -> {
             ServerPlayer player = readyCombo(helper, new Object[][] {{TrimPatterns.FLOW, TrimMaterials.AMETHYST},
                     {TrimPatterns.FLOW, TrimMaterials.AMETHYST}, {TrimPatterns.FLOW, TrimMaterials.AMETHYST}, {TrimPatterns.FLOW, TrimMaterials.AMETHYST}});
             Vec3 spot = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
             player.snapTo(spot.x, spot.y, spot.z, 0.0F, 0.0F);
-            helper.assertTrue(OneVsHundredAbility.level(1) == 0 && OneVsHundredAbility.level(2) == 1 && OneVsHundredAbility.level(9) == 3,
-                    "a level every 2 enemies, up to III");
+            helper.assertTrue(OneVsHundredAbility.level(0) == 0 && OneVsHundredAbility.level(1) == 1 && OneVsHundredAbility.level(2) == 2
+                    && OneVsHundredAbility.level(9) == 3, "a level every enemy, up to III");
             double radius = ServerConfig.ONE_VS_HUNDRED_RADIUS.get();
             ServerConfig.ONE_VS_HUNDRED_RADIUS.set(3.0);
             java.util.List<net.minecraft.world.entity.Entity> crowd = new java.util.ArrayList<>();
             try {
-                for (int i = 0; i < 4; i++) {
+                for (int i = 0; i < 2; i++) {
                     Husk husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, 1, 1, 1);
                     husk.snapTo(spot.x + (i % 2 == 0 ? 1.2 : -1.2), spot.y, spot.z + (i < 2 ? 1.2 : -1.2), 0.0F, 0.0F);
                     crowd.add(husk);
@@ -477,12 +477,12 @@ final class TrimComboGameTests {
                 Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, 1, 1, 1);
                 pig.snapTo(spot.x, spot.y, spot.z + 2.0, 0.0F, 0.0F);
                 crowd.add(pig);
-                helper.assertTrue(OneVsHundredAbility.enemies(player) == 4, "4 hostile mobs, the pig doesn't count");
+                helper.assertTrue(OneVsHundredAbility.enemies(player) == 2, "2 hostile mobs, the pig doesn't count");
                 helper.assertTrue(ServerTrims.activate(player), "Um Contra Cem");
                 MobEffectInstance resistance = player.getEffect(MobEffects.RESISTANCE);
                 MobEffectInstance strength = player.getEffect(MobEffects.STRENGTH);
-                helper.assertTrue(resistance != null && resistance.getAmplifier() == 1, "Resistance II with 4 around");
-                helper.assertTrue(strength != null && strength.getAmplifier() == 1, "Strength II with 4 around");
+                helper.assertTrue(resistance != null && resistance.getAmplifier() == 1, "Resistance II with 2 around");
+                helper.assertTrue(strength != null && strength.getAmplifier() == 1, "Strength II with 2 around");
             } finally {
                 ServerConfig.ONE_VS_HUNDRED_RADIUS.set(radius);
                 ServerTrims.end(player);

@@ -24,6 +24,9 @@ public final class ModLootModifiers {
     public static final Supplier<MapCodec<com.betterpvp.loot.AddGadgetModifier>> ADD_GADGET =
             SERIALIZERS.register("add_gadget", () -> com.betterpvp.loot.AddGadgetModifier.CODEC);
 
+    public static final Supplier<MapCodec<com.betterpvp.loot.AddRareDropModifier>> ADD_RARE_DROP =
+            SERIALIZERS.register("add_rare_drop", () -> com.betterpvp.loot.AddRareDropModifier.CODEC);
+
     public static void register(IEventBus modEventBus) {
         SERIALIZERS.register(modEventBus);
     }
