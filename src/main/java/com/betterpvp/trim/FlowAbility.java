@@ -1,8 +1,10 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -26,6 +28,16 @@ public final class FlowAbility implements TrimAbility {
     @Override
     public int tier() {
         return 3;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_WHIRL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SPIRAL;
     }
 
     @Override

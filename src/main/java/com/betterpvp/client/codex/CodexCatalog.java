@@ -226,7 +226,7 @@ public final class CodexCatalog {
         list.add(new CodexEntry("sonic_crossbow", CodexCategory.LEGENDARY, base, stack(ModItems.SONIC_CROSSBOW)).related("altars", "crossbow"));
         list.add(new CodexEntry("dragon_halberd", CodexCategory.LEGENDARY, base, stack(ModItems.DRAGON_HALBERD))
                 .keys(use("use")).related("altars", "spear"));
-        list.add(new CodexEntry("crown", CodexCategory.LEGENDARY, base, stack(ModItems.CROWN)).related("altars")
+        list.add(new CodexEntry("crown", CodexCategory.LEGENDARY, base, stack(ModItems.CROWN)).updated("1.4.0").related("altars")
                 .look(() -> Look.armor(new ItemStack(ModItems.CROWN.get()), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY)));
         list.add(new CodexEntry("atomic_katana", CodexCategory.LEGENDARY, "1.2.0", stack(ModItems.ATOMIC_KATANA))
                 .keys(use("use")).related("wind_tower", "katana"));
@@ -267,7 +267,7 @@ public final class CodexCatalog {
             TrimPatterns.EYE, "1.3.3");
 
     /** The combinations rebalanced by a version: the AJUSTADO badge while it is the current one. */
-    private static final Map<String, String> UPDATED_COMBOS = Map.of("one_vs_hundred", "1.3.3");
+    private static final Map<String, String> UPDATED_COMBOS = Map.of("one_vs_hundred", "1.3.3", "orbital_cannon", "1.4.0");
 
     /** The version that added each combination (the 1.3.1 ones aren't listed). */
     private static final Map<String, String> COMBO_SINCE = Map.of("time_eye", "1.3.2", "blizzard", "1.3.2", "orbital_cannon", "1.3.2", "blood_god", "1.3.2",

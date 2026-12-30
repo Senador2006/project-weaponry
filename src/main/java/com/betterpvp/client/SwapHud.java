@@ -47,7 +47,7 @@ public final class SwapHud {
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.isSpectator() || !SwapConfig.enabled()) {
+        if (player == null || player.isSpectator() || !SwapConfig.enabled() || minecraft.gui.hud.isHidden()) {
             return;
         }
         SwapData data = Swaps.data(player);

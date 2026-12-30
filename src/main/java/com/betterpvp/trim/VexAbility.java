@@ -7,10 +7,14 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -49,9 +53,21 @@ public final class VexAbility implements TrimAbility {
     /** Summoned vex (entity UUID) → the game time it may hit again ({@code vex.attackIntervalTicks}). */
     private static final Map<UUID, Long> NEXT_ATTACK = new HashMap<>();
 
+    private static final int SPIRIT = 0x9CC2EC;
+
     @Override
     public int tier() {
         return 2;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_SUMMON;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.GHOST;
     }
 
     @Override
@@ -82,7 +98,8 @@ public final class VexAbility implements TrimAbility {
             SUMMONERS.put(vex.getUUID(), player.getUUID());
             if (level.addFreshEntity(vex)) {
                 state.touched.add(vex.getId());
-                ParticleBurst.of(ParticleTypes.WITCH, 8, 0.3, 0.3, 0.3, 0.05).at(at.x, at.y, at.z).send(level);
+                TrimVisuals.flames(level, at, 8, 0.25, 0.3, SPIRIT, 0.22);
+                TrimVisuals.motes(level, at, 5, 0.3, 0.3, 0xFFFFFF, 0.08);
             } else {
                 SUMMONERS.remove(vex.getUUID());
             }
@@ -90,6 +107,7 @@ public final class VexAbility implements TrimAbility {
         if (state.touched.isEmpty()) {
             return false; // nothing came (peaceful): no recharge spent
         }
+        LegendaryEffects.shockRing(level, player.position(), 2.8, SPIRIT, 0);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.PLAYERS, 1.0F, 1.0F);
         return true;
     }

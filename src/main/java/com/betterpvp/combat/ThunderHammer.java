@@ -10,7 +10,10 @@ import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.item.ThunderHammerItem;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModAttachments;
+import com.betterpvp.registry.ModParticles;
+import com.betterpvp.util.ParticleBurst;
 import com.betterpvp.util.ServerScheduler;
 
 import net.minecraft.ChatFormatting;
@@ -83,6 +86,7 @@ public final class ThunderHammer {
                 || event.getHealthDamage() <= 0.0F) {
             return;
         }
+        LegendaryEffects.scatter(attacker.level(), ModParticles.THUNDER_ARC.get(), victim, 3, 0.08);
         countHit(attacker, victim);
     }
 
@@ -165,7 +169,10 @@ public final class ThunderHammer {
             bolt.snapTo(target.getX(), target.getY(), target.getZ());
             level.addFreshEntity(bolt);
         }
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY(0.5), target.getZ(), 30, 0.35, 0.6, 0.35, 0.25);
+        // Where it falls: arcs crawling over the target, a ring on the ground and sparks running out along it.
+        LegendaryEffects.scatter(level, ModParticles.THUNDER_ARC.get(), target, 9, 0.1);
+        LegendaryEffects.shockRing(level, target.position(), 2.2, LegendaryEffects.THUNDER, 0);
+        LegendaryEffects.circle(level, ParticleTypes.ELECTRIC_SPARK, target.position().add(0.0, 0.15, 0.0), 0.5, 14, 1.6, 0.25);
         if (damage <= 0.0F) {
             return false;
         }
@@ -196,11 +203,7 @@ public final class ThunderHammer {
         for (int t = 1; t < chargeTicks; t += 2) {
             ServerScheduler.schedule(t, () -> {
                 if (state.thunderCharging && !player.isRemoved()) {
-                    // sparks come down from above onto the raised hammer
-                    player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 3.0, player.getZ(),
-                            6, 0.6, 0.6, 0.6, 0.05);
-                    player.level().sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), player.getY() + 2.2, player.getZ(),
-                            4, 0.1, 0.1, 0.1, 0.3);
+                    gather(player);
                 }
             });
         }
@@ -221,6 +224,33 @@ public final class ThunderHammer {
             player.getCooldowns().addCooldown(hammer, ServerConfig.THUNDER_STRIKE_COOLDOWN.getAsInt());
             hammer.hurtAndBreak(1, player, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         });
+    }
+
+    /** Charging: sparks from all around rush into the raised hammer, which crackles. */
+    private static void gather(ServerPlayer player) {
+        ServerLevel level = player.level();
+        Vec3 head = player.position().add(0.0, 2.7, 0.0);
+        ParticleBurst sparks = ParticleBurst.of(ParticleTypes.ELECTRIC_SPARK, 0, 0.0, 0.0, 0.0, 1.0);
+        for (int i = 0; i < 7; i++) {
+            Vec3 from = new Vec3(level.getRandom().nextGaussian(), level.getRandom().nextGaussian() * 0.6 + 0.3, level.getRandom().nextGaussian())
+                    .normalize().scale(1.7);
+            sparks.at(head.x + from.x, head.y + from.y, head.z + from.z, -from.x, -from.y, -from.z);
+        }
+        sparks.send(level);
+        level.sendParticles(ModParticles.THUNDER_ARC.get(), head.x, head.y, head.z, 2, 0.22, 0.18, 0.22, 0.0);
+    }
+
+    /** An arc jumping from {@code from} to {@code to}. */
+    private static void chain(ServerLevel level, LivingEntity from, LivingEntity to) {
+        Vec3 a = from.getBoundingBox().getCenter();
+        Vec3 b = to.getBoundingBox().getCenter();
+        ParticleBurst chain = ParticleBurst.of(ModParticles.THUNDER_ARC.get(), 1, 0.06, 0.06, 0.06, 0.0);
+        int steps = Math.max(2, (int) Math.ceil(a.distanceTo(b) / 0.45));
+        for (int i = 1; i <= steps; i++) {
+            Vec3 p = a.lerp(b, (double) i / steps);
+            chain.at(p.x, p.y, p.z);
+        }
+        chain.send(level);
     }
 
     /**
@@ -248,6 +278,7 @@ public final class ThunderHammer {
                 if (splash > 0.0) {
                     for (LivingEntity near : player.level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(splash),
                             e -> e != target && isEnemy(player, e) && e.distanceTo(target) <= splash)) {
+                        chain(player.level(), target, near);
                         near.invulnerableTime = 0;
                         near.hurtServer(player.level(), new DamageSource(player.level().registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE)
                                 .getOrThrow(STRIKE_DAMAGE), null, player, near.position().add(0.0, SKY_HEIGHT, 0.0)), damage);

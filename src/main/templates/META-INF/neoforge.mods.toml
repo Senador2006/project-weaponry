@@ -86,11 +86,19 @@ Project Weaponry: a new action for every weapon (stab, dual wielding, mace chain
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
 
-# Player Animation Core: animates the player (finishers, stab, heavy attack, slide).
+# Player Animation Library: animates the player (finishers, stab, heavy attack, slide).
 # Only the client renders animations, so dedicated servers don't need it.
 [[dependencies.${mod_id}]]
-    modId="player_animation_core"
+    modId="player_animation_library"
     type="required"
-    versionRange="${pac_version_range}"
+    versionRange="${pal_version_range}"
+    ordering="AFTER"
+    side="CLIENT"
+
+# Bendable Cuboids: draws the elbow, knee and waist bends of our animations.
+[[dependencies.${mod_id}]]
+    modId="bendable_cuboids"
+    type="required"
+    versionRange="${bendable_cuboids_version_range}"
     ordering="AFTER"
     side="CLIENT"

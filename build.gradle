@@ -33,16 +33,16 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // CurseMaven: lets Gradle download mods published on CurseForge.
+    // Modrinth's maven: Player Animation Library and Bendable Cuboids.
     exclusiveContent {
         forRepository {
             maven {
-                name = 'CurseMaven'
-                url = 'https://cursemaven.com'
+                name = 'Modrinth'
+                url = 'https://api.modrinth.com/maven'
             }
         }
         filter {
-            includeGroup 'curse.maven'
+            includeGroup 'maven.modrinth'
         }
     }
 }
@@ -133,8 +133,10 @@ configurations {
 }
 
 dependencies {
-    // Player Animation Core: layered player animations (finishers, stab, heavy attack, slide...)
-    implementation "curse.maven:player-animation-core-${pac_curse_project_id}:${pac_curse_file_id}"
+    // Player Animation Library: layered player animations (finishers, stab, heavy attack, slide...)
+    implementation "maven.modrinth:player-animation-library:${pal_version_id}"
+    // Bendable Cuboids: what makes PAL's "bend" show up (elbows, knees and waist)
+    implementation "maven.modrinth:bendable-cuboids:${bendable_cuboids_version_id}"
 
     // Example optional mod dependency with JEI
     // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
@@ -170,7 +172,8 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_name               : mod_name,
             mod_license            : mod_license,
             mod_version            : mod_version,
-            pac_version_range      : pac_version_range,
+            pal_version_range      : pal_version_range,
+            bendable_cuboids_version_range: bendable_cuboids_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties

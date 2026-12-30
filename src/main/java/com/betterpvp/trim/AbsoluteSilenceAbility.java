@@ -3,10 +3,12 @@ package com.betterpvp.trim;
 import com.betterpvp.BetterPvP;
 import com.betterpvp.combat.Stealth;
 import com.betterpvp.combat.StealthData;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -23,10 +25,22 @@ import net.minecraft.world.effect.MobEffects;
 public final class AbsoluteSilenceAbility implements TrimAbility {
     public static final String NAME = "absolute_silence";
     public static final String ID = BetterPvP.MODID + ":" + NAME;
+    private static final int GLOW = 0x4FE3D6;
+    private static final int SHADE = 0x14575F;
 
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_VEIL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.MOON;
     }
 
     @Override
@@ -43,8 +57,9 @@ public final class AbsoluteSilenceAbility implements TrimAbility {
     public boolean activate(ServerPlayer player, TrimState state) {
         ServerLevel level = player.level();
         // before vanishing, so everyone sees where it went
-        ParticleBurst.of(ParticleTypes.SCULK_SOUL, 20, 0.5, 0.8, 0.5, 0.04).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
-        ParticleBurst.of(ParticleTypes.LARGE_SMOKE, 12, 0.4, 0.6, 0.4, 0.02).at(player.getX(), player.getY() + 0.8, player.getZ()).send(level);
+        TrimVisuals.gather(level, TrimVisuals.middle(player), 2.4, 28, GLOW, 0.13);
+        TrimVisuals.flames(level, TrimVisuals.middle(player), 22, 0.5, 0.9, SHADE, 0.24);
+        LegendaryEffects.shockRing(level, player.position(), 2.6, SHADE, 2);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_SONIC_CHARGE, SoundSource.PLAYERS, 0.6F, 1.6F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.0F, 0.7F);
         Stealth.trueInvisibility(player, durationTicks());
@@ -57,6 +72,7 @@ public final class AbsoluteSilenceAbility implements TrimAbility {
         StealthData stealth = Stealth.data(player);
         if (stealth.is(StealthData.Phase.ACTIVE) && stealth.unbreakable) {
             Stealth.end(player);
+            TrimVisuals.burst(player.level(), player, 16, GLOW, 0.1, 0.12);
         }
         TrimEffects.takeBack(player, MobEffects.STRENGTH, strengthLevel(), state.activeEnd - player.level().getGameTime());
     }

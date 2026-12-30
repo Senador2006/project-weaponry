@@ -1,13 +1,17 @@
 package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -32,10 +36,21 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 public final class InfernoAbility implements TrimAbility {
     public static final String NAME = "inferno";
     public static final String ID = BetterPvP.MODID + ":" + NAME;
+    private static final int FIRE = 0xFF7418;
 
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_ROAR;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.FLAME;
     }
 
     @Override
@@ -55,7 +70,10 @@ public final class InfernoAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.8F, 0.8F);
-        ParticleBurst.of(ParticleTypes.FLAME, 40, 0.8, 0.8, 0.8, 0.08).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        TrimVisuals.fireRing(level, player.position(), 0.7, 30, FIRE, 0.32);
+        TrimVisuals.flames(level, TrimVisuals.middle(player), 26, 0.55, 0.8, FIRE, 0.28);
+        LegendaryEffects.shockRing(level, player.position(), 3.6, FIRE, 0);
+        LegendaryEffects.shockRing(level, player.position(), 2.2, 0xFFD36A, 3);
         ParticleBurst.of(ParticleTypes.LAVA, 8, 0.5, 0.3, 0.5, 0.0).at(player.getX(), player.getY() + 0.5, player.getZ()).send(level);
         return true;
     }
@@ -63,12 +81,10 @@ public final class InfernoAbility implements TrimAbility {
     @Override
     public void tick(ServerPlayer player, TrimState state, int age) {
         if (age % 3 == 0) {
-            ParticleBurst.of(ParticleTypes.FLAME, 2, 0.3, 0.1, 0.3, 0.01).at(player.getX(), player.getY() + 0.1, player.getZ())
-                    .send(player.level());
+            TrimVisuals.flames(player.level(), player.position().add(0.0, 0.15, 0.0), 2, 0.35, 0.08, FIRE, 0.18);
         }
         if (age % 8 == 0) {
-            ParticleBurst.of(ParticleTypes.SMALL_FLAME, 2, 0.35, 0.5, 0.35, 0.01).at(player.getX(), player.getY() + 1.0, player.getZ())
-                    .send(player.level());
+            TrimVisuals.flames(player.level(), player.position().add(0.0, 0.8, 0.0), 2, 0.4, 0.4, 0xFFA63C, 0.13);
         }
     }
 
@@ -93,8 +109,8 @@ public final class InfernoAbility implements TrimAbility {
         }
         int seconds = ServerConfig.SPEC.isLoaded() ? ServerConfig.INFERNO_FIRE_SECONDS.getAsInt() : 5;
         target.igniteForSeconds(seconds);
-        ParticleBurst.of(ParticleTypes.FLAME, 10, 0.3, 0.5, 0.3, 0.04).at(target.getX(), target.getY(0.5), target.getZ())
-                .send(player.level());
+        TrimVisuals.flames(player.level(), TrimVisuals.middle(target), 14, 0.35, 0.6, FIRE, 0.24);
+        TrimVisuals.burst(player.level(), target, 10, 0xFFD36A, 0.09, 0.18);
         TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.inferno.hit", seconds).withStyle(ChatFormatting.GOLD));
     }
 

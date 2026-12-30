@@ -1,7 +1,10 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
@@ -9,6 +12,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -34,6 +38,16 @@ public final class RaiserAbility implements TrimAbility {
     @Override
     public int tier() {
         return 2;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_SLAM;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.ARROW;
     }
 
     @Override
@@ -122,7 +136,11 @@ public final class RaiserAbility implements TrimAbility {
         }
         burst.send(level);
         ParticleBurst.of(dust, 30, 0.3, 1.5, 0.3, 0.2).at(spot.x, spot.y + 1.0, spot.z).send(level);
-        ParticleBurst.of(ParticleTypes.CLOUD, 10, 0.6, 0.1, 0.6, 0.05).at(spot.x, spot.y + 0.1, spot.z).send(level);
+        for (int i = 0; i < 6; i++) { // the gust that carries it up
+            TrimVisuals.wind(level, spot.add(0.0, 0.2 + i * 1.3, 0.0), 1.7 - i * 0.14, i % 2 == 0 ? 0xDFF7E4 : 0xA9E6BE, 0.6, i);
+        }
+        LegendaryEffects.shockRing(level, spot, 3.2, 0xDFF7E4, 0);
+        LegendaryEffects.shockRing(level, spot, 2.0, 0xA9E6BE, 3);
         level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.MACE_SMASH_GROUND, SoundSource.PLAYERS, 1.0F, 0.8F);
         level.playSound(null, spot.x, spot.y, spot.z, SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 1.0F, 0.7F);
     }

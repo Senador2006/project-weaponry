@@ -4,11 +4,12 @@ import java.util.UUID;
 
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -99,9 +100,8 @@ public final class ClownDecoy extends Mannequin {
             attacker.hurtServer(level, player.damageSources().indirectMagic(this, player), drain);
             player.heal(drain);
         }
-        for (int color : CONFETTI) {
-            ParticleBurst.of(new DustParticleOptions(color, 1.2F), 8, 0.4, 0.4, 0.4, 0.0).at(attacker.getX(), attacker.getEyeY(), attacker.getZ()).send(level);
-        }
+        LegendaryEffects.scatter(level, ModParticles.TRIM_CONFETTI.get(), attacker, 30, 0.2);
+        TrimVisuals.symbol(level, attacker, TrimSymbol.MASK, 0xFF4F5E, 0.3);
         level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.PLAYERS, 1.0F, 1.2F);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 1.0F, 0.5F);
         TrainingDummy.annotate(attacker, Component.translatable("betterpvp.trim.deadly_joke.pranked").withStyle(ChatFormatting.RED));
@@ -109,7 +109,7 @@ public final class ClownDecoy extends Mannequin {
 
     /** Gone in a puff of confetti. */
     public void poof(ServerLevel level) {
-        level.sendParticles(ParticleTypes.FIREWORK, getX(), getY(0.6), getZ(), 20, 0.3, 0.5, 0.3, 0.1);
+        LegendaryEffects.scatter(level, ModParticles.TRIM_CONFETTI.get(), this, 36, 0.28);
         level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 8, 0.3, 0.5, 0.3, 0.02);
         this.discard();
     }

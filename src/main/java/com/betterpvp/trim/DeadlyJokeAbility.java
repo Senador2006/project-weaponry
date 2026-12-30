@@ -6,9 +6,12 @@ import java.util.List;
 import com.betterpvp.BetterPvP;
 import com.betterpvp.combat.Stealth;
 import com.betterpvp.combat.StealthData;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.registry.ModParticles;
 
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -32,6 +35,16 @@ public final class DeadlyJokeAbility implements TrimAbility {
     }
 
     @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_VEIL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.MASK;
+    }
+
+    @Override
     public ServerConfig.TrimToggle config() {
         return ServerConfig.DEADLY_JOKE;
     }
@@ -46,7 +59,9 @@ public final class DeadlyJokeAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.2F, 1.0F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITCH_CELEBRATE, SoundSource.PLAYERS, 0.8F, 1.3F);
-        level.sendParticles(ParticleTypes.FIREWORK, player.getX(), player.getY(1.0), player.getZ(), 30, 0.5, 0.6, 0.5, 0.08);
+        LegendaryEffects.scatter(level, ModParticles.TRIM_CONFETTI.get(), player, 70, 0.34);
+        LegendaryEffects.shockRing(level, player.position(), 2.8, 0xFF4FA0, 0);
+        LegendaryEffects.shockRing(level, player.position(), 2.0, 0x4FD8FF, 3);
         spawnDecoys(player);
         Stealth.trueInvisibility(player, durationTicks());
         return true;

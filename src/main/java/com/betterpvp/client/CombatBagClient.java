@@ -63,7 +63,7 @@ public final class CombatBagClient {
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.isSpectator()) {
+        if (player == null || player.isSpectator() || minecraft.gui.hud.isHidden()) {
             return;
         }
         CombatBag contents = CombatBagItem.contents(CombatBagItem.find(player));

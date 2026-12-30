@@ -490,7 +490,7 @@ final class GadgetGameTests {
             var shown = tab.getDisplayItems();
             for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
                 Identifier id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
-                if (id.getNamespace().equals(BetterPvP.MODID)) {
+                if (id.getNamespace().equals(BetterPvP.MODID) && item != com.betterpvp.registry.ModItems.ORBITAL_ROD.get()) { // the ability lends it
                     helper.assertTrue(shown.stream().anyMatch(stack -> stack.is(item)), id + " is in the tab");
                 }
             }

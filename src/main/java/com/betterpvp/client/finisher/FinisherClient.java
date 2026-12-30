@@ -62,6 +62,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -72,6 +73,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.util.Mth;
+import net.minecraft.util.TriState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -83,6 +85,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
@@ -105,6 +108,12 @@ public final class FinisherClient {
     private static final Map<Integer, Long> BURIED = new HashMap<>();
     private static final int BURIED_TICKS = 40;
     private static Active cinematic;
+    /** The finisher (and its tick) whose events are running, for the shared effects of a blow. */
+    private static Active scripted;
+    private static int scriptedTick;
+    /** The camera leaves the attacker's eyes and flies to the first shot in this many ticks. */
+    private static final float OPENING_TICKS = 7.0F;
+    private static final float EYES_FOV = 70.0F;
     /** Game time the black screen started fading out (after a cutscene), or -1. */
     private static long fadeStart = -1;
     private static int fadeTicks;
@@ -179,6 +188,14 @@ public final class FinisherClient {
         active.camera = new Marker(EntityTypes.MARKER, minecraft.level);
         moveCamera(active, 0.0F, true);
         minecraft.setCameraEntity(active.camera);
+        cutEyeHeight(minecraft, 0.0F);
+    }
+
+    /** The camera drifts from the last entity's eye height to the new one's: a cutscene cuts instead. */
+    private static void cutEyeHeight(Minecraft minecraft, float height) {
+        net.minecraft.client.Camera camera = minecraft.gameRenderer.mainCamera();
+        camera.eyeHeight = height;
+        camera.eyeHeightOld = height;
     }
 
     private static void stopCinematic(Minecraft minecraft, Active active) {
@@ -189,6 +206,7 @@ public final class FinisherClient {
         setInverted(minecraft, false);
         if (minecraft.player != null) {
             minecraft.setCameraEntity(minecraft.player);
+            cutEyeHeight(minecraft, minecraft.player.getEyeHeight());
         }
         if (active.previousCameraType != null) {
             minecraft.options.setCameraType(active.previousCameraType);
@@ -199,6 +217,7 @@ public final class FinisherClient {
 
     private static void end(Active active) {
         ACTIVE.remove(active.attackerId);
+        Impact.forget(active.targetId);
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level != null) {
             removeProps(minecraft.level, active);
@@ -212,7 +231,7 @@ public final class FinisherClient {
                     attacker.setForcedPose(null);
                 }
             }
-            if (minecraft.level.getEntity(active.targetId) instanceof Player target) {
+            if (minecraft.level.getEntity(active.targetId) instanceof Avatar target) {
                 ModAnimations.stop(target);
             }
         }
@@ -261,6 +280,8 @@ public final class FinisherClient {
 
     /** One-shot things that happen at a given tick of the script. */
     private static void scriptEvent(Minecraft minecraft, ClientLevel level, Active active, int tick) {
+        scripted = active;
+        scriptedTick = tick;
         Entity attacker = level.getEntity(active.attackerId);
         Entity target = level.getEntity(active.targetId);
         if (tick == 0) {
@@ -273,7 +294,7 @@ public final class FinisherClient {
             if (attacker instanceof Player p) {
                 ModAnimations.stop(p);
             }
-            if (target instanceof Player p) {
+            if (target instanceof Avatar p) {
                 ModAnimations.stop(p);
             }
         }
@@ -746,7 +767,7 @@ public final class FinisherClient {
                 // A spiralling trail of light behind the arrow.
                 level.addParticle(ParticleTypes.CRIT, arrow.x, arrow.y, arrow.z, 0.0, 0.0, 0.0);
                 double a = tick * 1.1;
-                level.addParticle(ParticleTypes.END_ROD, arrow.x + Math.cos(a) * 0.12, arrow.y + Math.sin(a) * 0.12, arrow.z, 0.0, 0.0, 0.0);
+                glint(level, arrow.x + Math.cos(a) * 0.12, arrow.y + Math.sin(a) * 0.12, arrow.z, 0.0, 0.0, 0.0);
                 level.addParticle(ParticleTypes.CLOUD, arrow.x, arrow.y, arrow.z, 0.0, 0.0, 0.0);
             }
         }
@@ -1005,7 +1026,7 @@ public final class FinisherClient {
                     CrossbowFinisherTimeline.SHOT_3, CrossbowFinisherTimeline.HIT_3};
             if (bolt != null && tick > flying[slot * 2] && tick < flying[slot * 2 + 1]) {
                 level.addParticle(ParticleTypes.CRIT, bolt.x, bolt.y, bolt.z, 0.0, 0.0, 0.0);
-                level.addParticle(ParticleTypes.END_ROD, bolt.x, bolt.y, bolt.z, 0.0, 0.0, 0.0);
+                glint(level, bolt.x, bolt.y, bolt.z, 0.0, 0.0, 0.0);
             }
         }
     }
@@ -1099,6 +1120,7 @@ public final class FinisherClient {
         if (GloveFinisherTimeline.isBarrageHit(tick)) {
             int n = (tick - GloveFinisherTimeline.FIRST_HIT) / GloveFinisherTimeline.HIT_EVERY;
             sound(level, target, ModSounds.GLOVE_JAB.get(), 1.0F, 0.85F + 0.04F * n);
+            blow(level, target);
             if (target != null) {
                 // A spark of impact somewhere on the body each time.
                 double up = target.getBbHeight() * (0.35 + 0.12 * (n % 5));
@@ -1128,6 +1150,7 @@ public final class FinisherClient {
             case GloveFinisherTimeline.FINAL_ANIM + 7 -> sound(level, attacker, ModSounds.FINISHER_HEARTBEAT.get(), 1.0F, 0.8F);
             case GloveFinisherTimeline.PUNCH -> {
                 sound(level, target, ModSounds.GLOVE_HEAVY.get(), 1.2F, 0.8F);
+                blow(level, target);
                 sound(level, target, ModSounds.FINISHER_IMPACT.get(), 1.0F, 1.0F);
                 sound(level, target, ModSounds.PARRY_SUCCESS.get(), 0.5F, 0.7F);
                 if (target != null) {
@@ -1165,7 +1188,7 @@ public final class FinisherClient {
                 if (target != null) {
                     Vec3 chest = target.position().add(0.0, target.getBbHeight() * 0.55, 0.0);
                     level.addParticle(ParticleTypes.SWEEP_ATTACK, chest.x, chest.y, chest.z, 0.0, 0.0, 0.0);
-                    level.addParticle(ParticleTypes.END_ROD, chest.x, chest.y, chest.z, 0.0, 0.0, 0.0);
+                    glint(level, chest.x, chest.y, chest.z, 0.0, 0.0, 0.0);
                 }
             }
             case KatanaFinisherTimeline.ARRIVED -> {
@@ -1202,6 +1225,7 @@ public final class FinisherClient {
     /** Bastão (v1.2.0): four strikes on the body, then the sweep that sends it flying. */
     private static void staffEvent(ClientLevel level, Active active, int tick, Entity attacker, Entity target) {
         if (StaffFinisherTimeline.isStrike(tick)) {
+            blow(level, target);
             sound(level, target, ModSounds.GLOVE_JAB.get(), 1.0F, 0.7F);
             sound(level, target, SoundEvents.PLAYER_ATTACK_KNOCKBACK, 0.7F, 1.2F);
             if (target != null) {
@@ -1629,6 +1653,15 @@ public final class FinisherClient {
         }
     }
 
+    /** A spark of light that is gone in a blink (END_ROD lives for seconds and ends up in front of the camera). */
+    private static void glint(ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
+        net.minecraft.client.particle.Particle particle = Minecraft.getInstance().particleEngine
+                .createParticle(ParticleTypes.END_ROD, x, y, z, dx, dy, dz);
+        if (particle != null) {
+            particle.setLifetime(7 + level.getRandom().nextInt(4));
+        }
+    }
+
     /** Sweep + crit particles on the target and a red hurt flash. */
     private static void hitEffects(ClientLevel level, Entity target, int sweeps) {
         if (!(target instanceof LivingEntity living)) {
@@ -1646,6 +1679,18 @@ public final class FinisherClient {
         }
         living.hurtDuration = 6;
         living.hurtTime = 6;
+        blow(level, target);
+    }
+
+    /** The victim reacts, the attacker's animation catches, a golden ring opens ({@link Impact}). */
+    private static void blow(ClientLevel level, Entity target) {
+        if (scripted == null || target == null || target.getId() != scripted.targetId) {
+            return;
+        }
+        FinisherTimeline timeline = scripted.timeline;
+        boolean posed = timeline.targetSink(scriptedTick) != 0.0F || timeline.targetLean(scriptedTick) != 0.0F
+                || timeline.target(scriptedTick).pos().y > timeline.target(0.0F).pos().y + 0.2;
+        Impact.hit(level, level.getEntity(scripted.attackerId), target, posed);
     }
 
     /** Sword: face-off, leap, strike on empty ground, close-up, black slash. */
@@ -1658,7 +1703,7 @@ public final class FinisherClient {
             }
             case SwordFinisherTimeline.SCENE_2 -> {
                 sound(level, target, SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 0.7F);
-                if (target instanceof Player p) {
+                if (target instanceof Avatar p) {
                     ModAnimations.play(p, WeaponAnimations.FINISHER_LEAP, 2);
                 }
             }
@@ -1671,7 +1716,7 @@ public final class FinisherClient {
                 soundAt(level, was, ModSounds.DUAL_DASH.get(), 0.7F, 1.4F);
                 for (int i = 0; i < 18; i++) {
                     double y = i / 18.0 * 1.8;
-                    level.addParticle(ParticleTypes.END_ROD, was.x, was.y + y, was.z,
+                    glint(level, was.x, was.y + y, was.z,
                             (level.getRandom().nextDouble() - 0.5) * 0.05, 0.01, (level.getRandom().nextDouble() - 0.5) * 0.05);
                 }
                 ring(level, was, ParticleTypes.CLOUD, 12, 0.1);
@@ -1685,7 +1730,7 @@ public final class FinisherClient {
                     level.addParticle(ParticleTypes.CRIT, ground.x, ground.y + 0.1, ground.z,
                             (level.getRandom().nextDouble() - 0.5) * 0.4, 0.2, (level.getRandom().nextDouble() - 0.5) * 0.4);
                 }
-                if (target instanceof Player p) {
+                if (target instanceof Avatar p) {
                     ModAnimations.play(p, WeaponAnimations.HEAVY_SWING, 1);
                 } else if (target instanceof LivingEntity living) {
                     living.swing(InteractionHand.MAIN_HAND);
@@ -1704,7 +1749,7 @@ public final class FinisherClient {
             case SwordFinisherTimeline.TURN -> {
                 // A glint runs along the blade behind the enemy's back.
                 Vec3 blade = active.timeline.attacker(SwordFinisherTimeline.TURN).pos().add(0.0, 0.8, 0.0);
-                level.addParticle(ParticleTypes.END_ROD, blade.x, blade.y, blade.z, 0.0, 0.0, 0.0);
+                glint(level, blade.x, blade.y, blade.z, 0.0, 0.0, 0.0);
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, blade.x, blade.y, blade.z, 0.0, 0.02, 0.0);
                 soundAt(level, blade, ModSounds.DUAL_SLASH.get(), 0.25F, 2.0F);
                 sound(level, target, ModSounds.FINISHER_HEARTBEAT.get(), 1.0F, 0.75F);
@@ -1741,6 +1786,36 @@ public final class FinisherClient {
         }
     }
 
+    /**
+     * The shot at {@code t}. A cutscene opens in first person: it starts at the attacker's own eyes and
+     * pulls out to the script's first shot, unless that one is first person already.
+     */
+    private static CameraShot shot(Active active, float t, double targetEye) {
+        FinisherTimeline timeline = active.timeline;
+        CameraShot shot = timeline.camera(t, targetEye);
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (t >= OPENING_TICKS || me == null || me.getId() != active.attackerId || timeline.hideAttacker(t)
+                || shot.scene() != timeline.camera(0.0F, targetEye).scene()) {
+            return shot;
+        }
+        Pose pose = timeline.attacker(t);
+        Vec3 eyes = pose.pos().add(0.0, me.getEyeHeight(), 0.0);
+        float k = Cinema.ease(t / OPENING_TICKS);
+        return new CameraShot(Cinema.lerp(eyes, shot.pos(), k), Mth.rotLerp(k, pose.headYaw(), shot.yaw()),
+                Mth.lerp(k, pose.pitch(), shot.pitch()), Mth.lerp(k, EYES_FOV, shot.fov()), shot.scene(), shot.roll() * k,
+                shot.focus() == null ? null : eyes);
+    }
+
+    /** Whether the camera is still inside the local attacker's head. */
+    private static boolean inEyes(Active active, float t) {
+        LocalPlayer me = Minecraft.getInstance().player;
+        if (t >= OPENING_TICKS || me == null || me.getId() != active.attackerId) {
+            return false;
+        }
+        Vec3 eyes = active.timeline.attacker(t).pos().add(0.0, me.getEyeHeight(), 0.0);
+        return shot(active, t, 1.62).pos().distanceToSqr(eyes) < 0.65 * 0.65;
+    }
+
     /** Moves the camera marker to this tick's shot. Cuts between shots don't interpolate. */
     private static void moveCamera(Active active, float t, boolean force) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -1751,8 +1826,8 @@ public final class FinisherClient {
         // render lerp(shot(t), shot(t + 1)), which lines up with the angles (computed per frame
         // at t + partial). A cut inside this tick holds the current shot; the next tick jumps.
         int end = active.timeline.end();
-        CameraShot now = active.timeline.camera(Math.min(t, end), eye);
-        CameraShot next = active.timeline.camera(Math.min(t + 1.0F, end), eye);
+        CameraShot now = shot(active, Math.min(t, end), eye);
+        CameraShot next = shot(active, Math.min(t + 1.0F, end), eye);
         Marker camera = active.camera;
         active.lastScene = now.scene();
         Vec3 from = unblocked(minecraft.level, now, camera);
@@ -1837,7 +1912,7 @@ public final class FinisherClient {
         Entity target = minecraft.level.getEntity(active.targetId);
         double eye = target != null ? target.getEyeHeight() : 1.62;
         float t = Math.min(active.time(minecraft.level, (float) event.getPartialTick()), active.timeline.end());
-        CameraShot shot = active.timeline.camera(t, eye);
+        CameraShot shot = shot(active, t, eye);
         event.setYaw(shot.yaw());
         event.setPitch(shot.pitch());
         event.setRoll(shot.roll());
@@ -1863,7 +1938,7 @@ public final class FinisherClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (active != null && minecraft.level != null) {
             float t = Math.min(active.time(minecraft.level, (float) event.getPartialTick()), active.timeline.end());
-            event.setFOV(active.timeline.camera(t, 1.62).fov());
+            event.setFOV(shot(active, t, 1.62).fov() - Impact.zoom((float) event.getPartialTick()));
         }
     }
 
@@ -1882,6 +1957,15 @@ public final class FinisherClient {
         }
     }
 
+    /** No name tags over the actors' heads, except the "?" of the sword finisher. */
+    @SubscribeEvent
+    static void onNameTag(RenderNameTagEvent.CanRender event) {
+        Active active = cinematic;
+        if (active != null && !(active.renamed && event.getEntity().getId() == active.targetId)) {
+            event.setCanRender(TriState.FALSE);
+        }
+    }
+
     /** Scenes seen through the enemy's eyes don't draw the enemy itself. */
     @SubscribeEvent
     static void onRenderLiving(RenderLivingEvent.Pre<?, ?, ?> event) {
@@ -1891,7 +1975,7 @@ public final class FinisherClient {
             return;
         }
         float t = active.time(minecraft.level, (float) event.getPartialTick());
-        if (active.timeline.hideAttacker(t)
+        if ((active.timeline.hideAttacker(t) || inEyes(active, t))
                 && minecraft.level.getEntity(active.attackerId) instanceof LivingEntity attacker
                 && event.getRenderState().entityType == attacker.getType()
                 && attacker.position().distanceToSqr(event.getRenderState().x, event.getRenderState().y, event.getRenderState().z) < 0.25) {
@@ -2151,6 +2235,10 @@ public final class FinisherClient {
         poseStack.mulPose(Axis.YP.rotationDegrees(facing));
         poseStack.mulPose(Axis.XP.rotationDegrees(-lean)); // positive = top of the body forward
         poseStack.mulPose(Axis.YP.rotationDegrees(-facing));
+        Entity target = Minecraft.getInstance().level.getEntity(active.targetId);
+        if (target != null) {
+            Impact.pose(poseStack, event.getRenderState(), target, facing);
+        }
     }
 
     @SubscribeEvent
@@ -2168,10 +2256,11 @@ public final class FinisherClient {
         }
         for (Active active : ACTIVE.values()) {
             float t = active.time(minecraft.level, state.partialTick);
-            if (active.timeline.targetSink(t) == 0.0F && active.timeline.targetLean(t) == 0.0F) {
+            Entity target = minecraft.level.getEntity(active.targetId);
+            if (active.timeline.targetSink(t) == 0.0F && active.timeline.targetLean(t) == 0.0F
+                    && (target == null || !Impact.isRocking(target, state.partialTick))) {
                 continue;
             }
-            Entity target = minecraft.level.getEntity(active.targetId);
             if (target != null && state.entityType == target.getType()
                     && target.position().distanceToSqr(state.x, state.y, state.z) < 0.25) {
                 return active;
@@ -2211,7 +2300,9 @@ public final class FinisherClient {
     static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ACTIVE.clear();
         BURIED.clear();
+        Impact.clear();
         cinematic = null;
+        scripted = null;
         inverted = false;
         fadeStart = -1;
     }

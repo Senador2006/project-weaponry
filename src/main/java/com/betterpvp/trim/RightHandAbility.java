@@ -1,16 +1,21 @@
 package com.betterpvp.trim;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.jspecify.annotations.Nullable;
+
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -22,7 +27,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Braço Direito (v1.3.2; Anfitrião e Duna de ouro, alternados), the loyal second in command: links
@@ -45,6 +49,16 @@ public final class RightHandAbility implements TrimAbility {
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_GUARD;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.FIST;
     }
 
     @Override
@@ -77,6 +91,11 @@ public final class RightHandAbility implements TrimAbility {
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GOLD.value(), SoundSource.PLAYERS, 1.2F, 0.8F);
         level.playSound(null, ally.getX(), ally.getY(), ally.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 0.8F, 1.4F);
         tether(level, player, ally);
+        for (ServerPlayer one : List.of(player, ally)) {
+            LegendaryEffects.shockRing(level, one.position(), 2.0, COLOR, 0);
+            TrimVisuals.motes(level, TrimVisuals.middle(one), 14, 0.5, 0.8, COLOR, 0.1);
+        }
+        TrimVisuals.symbol(level, ally, TrimSymbol.SHIELD, COLOR, 0.32);
         ally.sendOverlayMessage(Component.translatable("betterpvp.trim.right_hand.guarded", player.getDisplayName()).withStyle(ChatFormatting.GOLD));
         player.sendOverlayMessage(Component.translatable("betterpvp.trim.right_hand.guarding", ally.getDisplayName()).withStyle(ChatFormatting.GOLD));
         return true;
@@ -158,6 +177,8 @@ public final class RightHandAbility implements TrimAbility {
         } finally {
             sharing = false;
         }
+        TrimVisuals.ray(guard.level(), ally.position().add(0.0, 1.0, 0.0), guard.position().add(0.0, 1.0, 0.0), 0xFF6A4A, 0.16, 7); // the wound it takes over
+        TrimVisuals.burst(guard.level(), ally, 10, COLOR, 0.1, 0.15);
         dash(guard, ally);
     }
 
@@ -172,20 +193,13 @@ public final class RightHandAbility implements TrimAbility {
         Vec3 push = new Vec3(to.x, 0.0, to.z).normalize().scale(Math.min(1.6, 0.4 + to.horizontalDistance() * 0.12));
         guard.setDeltaMovement(push.x, 0.35, push.z);
         guard.hurtMarked = true;
+        TrimVisuals.hoop(guard.level(), guard.position().add(0.0, 0.9, 0.0).subtract(push.scale(0.4)), push, 1.0, COLOR, 0);
         guard.level().playSound(null, guard.getX(), guard.getY(), guard.getZ(), SoundEvents.BREEZE_JUMP, SoundSource.PLAYERS, 0.8F, 1.2F);
     }
 
-    /** A golden line between the two. */
+    /** A golden bond between the two. */
     private static void tether(ServerLevel level, ServerPlayer player, ServerPlayer ally) {
-        Vec3 from = player.position().add(0.0, 1.1, 0.0);
-        Vec3 to = ally.position().add(0.0, 1.1, 0.0);
-        int points = (int) Math.min(40, from.distanceTo(to) * 2.0);
-        ParticleBurst line = ParticleBurst.of(new DustParticleOptions(COLOR, 0.8F), 1, 0.0, 0.0, 0.0, 0.0);
-        for (int i = 0; i <= points; i++) {
-            Vec3 at = from.lerp(to, i / (double) Math.max(1, points));
-            line.at(at.x, at.y, at.z);
-        }
-        line.send(level);
+        TrimVisuals.ray(level, player.position().add(0.0, 1.0, 0.0), ally.position().add(0.0, 1.0, 0.0), COLOR, 0.07, 5);
     }
 
     @SubscribeEvent

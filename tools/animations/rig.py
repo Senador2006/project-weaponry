@@ -1,12 +1,17 @@
-"""Minimal re-implementation of how vanilla + Player Animation Core (PAC) place the player model
-and the held items, so animation keyframes can be checked numerically and rendered to PNG.
+"""Minimal re-implementation of how vanilla + Player Animation Library (PAL) + Bendable Cuboids
+place the player model and the held items, so animation keyframes can be checked numerically and
+rendered to PNG.
 
 Model space: +Y down, forward = -Z, player's right = -X (units: pixels, 16 = 1 block).
 "Readable" vectors are (forward, up, right).
 
-A pose is a dict of bones -> {"rot": (x, y, z) degrees, "pos": (x, y, z) pixels}, using the PAC
-bone names (head, torso, right_arm, left_arm, right_leg, left_leg, body, right_item, left_item),
-plus "_items": {"right": kind, "left": kind} naming what is held (see ITEMS).
+A pose is a dict of bones -> {"rot": (x, y, z) degrees, "pos": (x, y, z) pixels, "bend": degrees},
+using the PAL bone names (head, torso, right_arm, left_arm, right_leg, left_leg, body, right_item,
+left_item), plus "_items": {"right": kind, "left": kind} naming what is held (see ITEMS).
+
+"bend" folds a limb in the middle, around its local X axis: elbows flex forward with a NEGATIVE
+bend, knees flex backward with a POSITIVE one, and a positive torso bend curls the chest forward
+over the hips. The held item follows the forearm.
 """
 import json
 import math
@@ -74,8 +79,9 @@ ITEMS = {
                 a=(2.5, 1.5), b=(9.5, 14.5), head=0.35, color=(150, 110, 70)),
     "mace": dict(rot=(0, -90, 55), trans=(0, 4, 1), scale=(1, 1, 1),
                  a=(1.5, 1.5), b=(13, 13), head=0.4, color=(120, 120, 130)),
+    # The in-hand spear and staff textures run down the OTHER diagonal (tip at the top left).
     "spear": dict(rot=(5, 270, -40), trans=(0, 2, 2), scale=(1.7, 1.7, 0.85),
-                  a=(0.5, 0.5), b=(15.5, 15.5), head=0.18, color=(150, 110, 70)),
+                  a=(15.5, 0.5), b=(0.5, 15.5), head=0.18, color=(150, 110, 70)),
     # Betterpvp scythe (models/item/scythe.json = vanilla handheld_mace): held by the bottom of the
     # snath; the blade hangs off the far end. Texture: tools/textures/scythes.py.
     "scythe": dict(rot=(0, -90, 55), trans=(0, 4, 1), scale=(1, 1, 1),
@@ -104,17 +110,38 @@ ITEMS = {
 }
 
 
+# Where each part folds (local y, pixels) and which half moves: arms and legs move their lower half,
+# the torso moves its upper half (the chest).
+BEND_AT = {"right_arm": 4, "left_arm": 4, "right_leg": 6, "left_leg": 6, "torso": 6}
+
+# Both PAL (item position) and Bendable Cuboids (elbow) hook the same point of ItemInHandLayer; this
+# is the order they end up in (checked in the exported class). True: the item's position is applied
+# before the elbow, so it has to be turned with it (see design._set_item).
+ITEM_POS_BEFORE_BEND = True
+
+
+def bend_of(pose, name):
+    return float(pose.get(name, {}).get("bend", 0.0))
+
+
+def bend_matrix(name, degrees):
+    """What a bend does to the moving half of a part, in the part's local space."""
+    y = BEND_AT[name]
+    return T(0, y, 0) @ RX(d(degrees)) @ T(0, -y, 0)
+
+
 def _pose_get(pose, bone):
     b = pose.get(bone, {})
     return tuple(b.get("pos", (0, 0, 0))), tuple(b.get("rot", (0, 0, 0)))
 
 
 def body_matrix(pose):
-    """PAC 'body' bone: moves/rotates the whole model around hip height (12 px)."""
+    """PAL 'body' bone: moves/rotates the whole model around hip height (12 px)."""
     p, r = _pose_get(pose, "body")
-    # PAC works in a y-up frame (scale -1,-1,1); in model space that is: x -> -x, y -> -y.
-    Sf = S3(-1, -1, 1)
-    return Sf @ T(p[0], p[1] + 12, p[2]) @ zyx(r) @ T(0, -12, 0) @ Sf
+    # PAL works from the feet, y up (x -> -x, y -> 24 - y), and flips the X and Y rotations of this
+    # bone only: like in Blockbench, + x leans the whole body forward.
+    to_feet = S3(-1, -1, 1) @ T(0, -24, 0)
+    return np.linalg.inv(to_feet) @ T(-p[0], p[1] + 12, p[2]) @ zyx((-r[0], -r[1], r[2])) @ T(0, -12, 0) @ to_feet
 
 
 def part_matrix(pose, name):
@@ -123,14 +150,23 @@ def part_matrix(pose, name):
     return body_matrix(pose) @ T(piv[0] + p[0], piv[1] - p[1], piv[2] + p[2]) @ zyx(r)
 
 
+def moving_matrix(pose, name):
+    """Matrix of the half that moves when the part bends: forearm, shin or chest."""
+    return part_matrix(pose, name) @ bend_matrix(name, bend_of(pose, name))
+
+
 def _right_item_matrix(pose, kind, mirror_item=False):
-    """ItemInHandLayer + PAC right_item bone + the item's thirdperson_righthand display."""
+    """ItemInHandLayer + the elbow + PAL right_item bone + the item's thirdperson_righthand display."""
     k = ITEMS[kind]
     M = part_matrix(pose, "right_arm")
     p, r = _pose_get(pose, "right_item")
-    M = M @ T(p[0], -p[1], p[2])  # PAC changeItemLocation (before vanilla's mulPose)
+    elbow = bend_matrix("right_arm", bend_of(pose, "right_arm"))
+    if ITEM_POS_BEFORE_BEND:
+        M = M @ T(p[0], -p[1], p[2]) @ elbow
+    else:
+        M = M @ elbow @ T(p[0], -p[1], p[2])
     M = M @ RX(d(-90)) @ RY(d(180)) @ T(1, 2, -10)
-    if r[2] != 0:  # PAC bug kept on purpose: each of Y/Z only applies when the other is non-zero
+    if r[2] != 0:  # PAL bug kept on purpose: each of Y/Z only applies when the other is non-zero
         M = M @ RZ(-d(r[1]))
     if r[1] != 0:
         M = M @ RY(-d(r[2]))
@@ -151,10 +187,14 @@ def mirror_pose(pose):
         if bone == "_items":
             out[bone] = {"right": v.get("left"), "left": v.get("right")}
             continue
+        if bone.startswith("_"):
+            continue
         nb = swap.get(bone, bone)
         p = v.get("pos", (0, 0, 0))
         r = v.get("rot", (0, 0, 0))
         out[nb] = {"pos": (-p[0], p[1], p[2]), "rot": (r[0], -r[1], -r[2])}
+        if "bend" in v:
+            out[nb]["bend"] = v["bend"]  # a mirrored X rotation is the same rotation
     return out
 
 
@@ -208,10 +248,20 @@ def item_points(pose, side="right"):
 
 
 def hand_point(pose, side="right"):
-    """Centre of the fist: 9 px down the arm from the shoulder pivot (arm box spans -2..10)."""
+    """Centre of the fist: 9 px down the (bent) arm from the shoulder pivot (arm box spans -2..10)."""
     arm = side + "_arm"
     sign = -1 if side == "right" else 1
-    return apply(part_matrix(pose, arm), (sign * 1, 9, 0))
+    return apply(moving_matrix(pose, arm), (sign * 1, 9, 0))
+
+
+def sole_corners(pose, leg):
+    M = moving_matrix(pose, leg)
+    return [apply(M, (x, 12, z)) for x in (-2, 2) for z in (-2, 2)]
+
+
+def foot_height(pose, leg):
+    """How far the lowest corner of a foot is above the ground (negative = inside it)."""
+    return 24 - max(c[1] for c in sole_corners(pose, leg))
 
 
 def grip_fix(item_rot, kind="sword"):
@@ -251,9 +301,7 @@ def report(label, pose):
                      f" off {dist:.1f} tip({tt[0]:+5.1f},{tt[1]:+5.1f},{tt[2]:+5.1f})")
     feet = []
     for leg in ("right_leg", "left_leg"):
-        M = part_matrix(pose, leg)
-        ys = [apply(M, (x, 12, z))[1] for x in (-2, 2) for z in (-2, 2)]
-        feet.append(24 - max(ys))
+        feet.append(foot_height(pose, leg))
     parts.append(f"feet R{feet[0]:+.1f} L{feet[1]:+.1f}")
     print(" | ".join(parts))
 
@@ -261,7 +309,7 @@ def report(label, pose):
 # ------------------------------------------------------------------ loading existing animations
 
 def load_keyposes(path, items=None):
-    """Reads a PAC/GeckoLib JSON and returns [(time, pose)] at every keyframe time (linear)."""
+    """Reads a PAL/GeckoLib JSON and returns [(time, pose)] at every keyframe time (linear)."""
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
     anim = next(iter(data["animations"].values()))
@@ -273,7 +321,7 @@ def sample_anim(anim, items=None, times=None):
     chans = {}
     key_times = set()
     for bone, bv in anim["bones"].items():
-        for ch, key in (("rotation", "rot"), ("position", "pos")):
+        for ch, key in (("rotation", "rot"), ("position", "pos"), ("bend", "bend")):
             if ch not in bv:
                 continue
             frames = sorted((float(t), (kf["vector"] if isinstance(kf, dict) else kf)) for t, kf in bv[ch].items())
@@ -285,7 +333,8 @@ def sample_anim(anim, items=None, times=None):
     for t in sorted(times):
         pose = {"_items": dict(items or {})}
         for (bone, key), frames in chans.items():
-            pose.setdefault(bone, {})[key] = tuple(_interp(frames, t))
+            v = tuple(_interp(frames, t))
+            pose.setdefault(bone, {})[key] = v[0] if key == "bend" else v
         out.append((t, pose))
     return out
 
@@ -308,10 +357,29 @@ VIEWS = {
 }
 
 
-def render(poses, path, scale=5, props=None, views=("side", "front"), labels=None):
+def pose_boxes(pose, colors, base=None):
+    """The model as boxes (matrix, min, size, color); every part that can bend is two boxes."""
+    out = []
+    for n, (_, mn, sz) in PARTS.items():
+        M = part_matrix(pose, n)
+        if base is not None:
+            M = base @ M
+        if n not in BEND_AT:
+            out.append((M, mn, sz, colors[n]))
+            continue
+        cut = BEND_AT[n]
+        B = M @ bend_matrix(n, bend_of(pose, n))
+        top, bottom = (B, M) if n == "torso" else (M, B)
+        dark = tuple(int(c * 0.86) for c in colors[n])
+        out.append((top, mn, (sz[0], cut - mn[1], sz[2]), colors[n]))
+        out.append((bottom, (mn[0], cut, mn[2]), (sz[0], mn[1] + sz[1] - cut, sz[2]), dark))
+    return out
+
+
+def render(poses, path, scale=5, props=None, views=("side", "front"), labels=None, width=90):
     """Renders each pose from each view, side by side. props: list of callables(pose_index) ->
     list of extra boxes [(model_matrix, box_min, box_size, color)] e.g. an enemy dummy."""
-    W, H = 90, 66
+    W, H = width, 66
     cw = W * scale // 2
     cols = len(poses) * len(views)
     img = np.full((H * scale, cw * cols, 3), 245, np.uint8)
@@ -323,7 +391,7 @@ def render(poses, path, scale=5, props=None, views=("side", "front"), labels=Non
             ox = (pi * len(views) + vi) * cw + cw // 2
             oy = int(18 * scale)
             prims = []
-            boxes = [(part_matrix(pose, n), mn, sz, colors[n]) for n, (_, mn, sz) in PARTS.items()]
+            boxes = pose_boxes(pose, colors)
             if props:
                 boxes += props(pi)
             for M0, mn, sz, col in boxes:

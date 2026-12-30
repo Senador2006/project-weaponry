@@ -8,7 +8,9 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModParticles;
+import com.betterpvp.util.ParticleBurst;
 import com.mojang.serialization.JsonOps;
 
 import net.minecraft.ChatFormatting;
@@ -177,6 +179,9 @@ public final class AltarRituals {
         // the result can't take (a sword's Sweeping Edge on the Lâmina do Abismo) are dropped.
         ItemStack result = held.transmuteCopy(ritual.result().value(), 1);
         result.remove(DataComponents.DAMAGE);
+        if (!result.is(net.minecraft.tags.ItemTags.TRIMMABLE_ARMOR)) {
+            result.remove(DataComponents.TRIM); // a trimmed golden helmet: the Coroa takes no trims
+        }
         net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(result,
                 enchantments -> enchantments.removeIf(enchantment -> !result.supportsEnchantment(enchantment)));
         held.shrink(1);
@@ -286,12 +291,20 @@ public final class AltarRituals {
         }
         level.playSound(null, pos, SoundEvents.WITHER_SPAWN, SoundSource.BLOCKS, 0.5F, 1.4F);
         level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 0.6F);
-        level.sendParticles(ModParticles.BLOOD.get(), top.x, top.y, top.z, 60, 0.4, 0.6, 0.4, 0.0);
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, top.x, top.y, top.z, 30, 0.3, 0.4, 0.3, 0.03);
-        if (level.getBlockState(pos).getBlock() instanceof AltarBlock altar && altar.kind() != AltarBlock.Kind.BLOOD) {
-            level.sendParticles(altar.kind().particle(), top.x, top.y, top.z, 40, 0.4, 0.6, 0.4, 0.05);
+        // The altar's own fire: a ring in its colour and its particles climbing in a double spiral.
+        if (level.getBlockState(pos).getBlock() instanceof AltarBlock altar) {
+            LegendaryEffects.shockRing(level, Vec3.atBottomCenterOf(pos), 4.0, altar.kind().rgb, 0);
+            LegendaryEffects.shockRing(level, Vec3.atBottomCenterOf(pos), 2.5, altar.kind().rgb, 5);
+            ParticleBurst spiral = ParticleBurst.of(altar.kind().particle(), 0, 0.0, 0.0, 0.0, 1.0);
+            for (int i = 0; i < 56; i++) {
+                double turn = i / 2 * 0.42 + (i % 2) * Math.PI;
+                double x = Math.cos(turn);
+                double z = Math.sin(turn);
+                spiral.at(top.x + x * 0.75, top.y - 0.4 + i * 0.045, top.z + z * 0.75, -z * 0.03, 0.03, x * 0.03);
+            }
+            spiral.send(level);
         }
-        level.sendParticles(ModParticles.BLOOD.get(), player.getX(), player.getY(0.6), player.getZ(), 25, 0.3, 0.4, 0.3, 0.0);
+        level.sendParticles(ModParticles.BLOOD.get(), player.getX(), player.getY(0.6), player.getZ(), 25, 0.3, 0.4, 0.3, 0.0); // its price
     }
 
     private AltarRituals() {}

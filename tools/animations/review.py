@@ -10,9 +10,24 @@ from rig import load_keyposes, render, report  # noqa: E402
 
 
 def items_for(name):
-    if name.startswith("finisher_dual"):
+    if name.startswith("perk_"):
+        return {"blade": {"right": "sword"}, "dual": {"right": "sword", "left": "sword"}, "heavy": {"right": "axe"},
+                "pole": {"right": "spear"}, "dagger": {"right": "dagger"}}.get(name[5:], {})
+    if name.startswith("attack_"):
+        kind = name.split("_")[1]
+        if name == "attack_dagger_left":
+            return {"left": "dagger"}
+        return {"dual": {"right": "sword", "left": "sword"}, "punch": {}, "katana": {"right": "sword"},
+                "staff": {"right": "spear"}, "trident": {"right": "spear"}}.get(kind, {"right": kind})
+    if name.startswith("finisher_dual") or name.startswith("dual_attack"):
         return {"right": "sword", "left": "sword"}
-    for prefix, kind in (("finisher_axe", "axe"), ("finisher_mace", "mace"), ("finisher_spear", "spear"),
+    for prefix, kind in (("finisher_axe", "axe"), ("axe_attack", "axe"), ("finisher_mace", "mace"),
+                         ("mace_attack", "mace"), ("finisher_spear", "spear"), ("spear_attack", "spear"),
+                         ("staff_", "spear"), ("finisher_staff", "spear"), ("atomic_", "atomic_katana"),
+                         ("abyss_blade", "abyss_blade"), ("earthbreaker", "earthbreaker"),
+                         ("scythe", "scythe"), ("finisher_scythe", "scythe"),
+                         ("dagger", "dagger"), ("finisher_dagger", "dagger"), ("glove", None),
+                         ("finisher_glove", None), ("trim", None), ("hit_", None), ("combo_", None),
                          ("finisher_trident", None), ("finisher_bow", None), ("finisher_crossbow", None),
                          ("slide", None)):
         if name.startswith(prefix):

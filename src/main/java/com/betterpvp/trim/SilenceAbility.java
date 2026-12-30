@@ -1,13 +1,17 @@
 package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -33,9 +37,22 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
  */
 @EventBusSubscriber(modid = BetterPvP.MODID)
 public final class SilenceAbility implements TrimAbility {
+    private static final int ECHO = 0x33E1EE;
+    private static final int DEEP = 0x0B5C68;
+
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_ROAR;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.MOON;
     }
 
     @Override
@@ -56,16 +73,20 @@ public final class SilenceAbility implements TrimAbility {
         darken(player, radius);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_ROAR, SoundSource.PLAYERS, 1.2F, 1.0F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_EMERGE, SoundSource.PLAYERS, 0.8F, 1.2F);
-        ParticleBurst.of(ParticleTypes.SCULK_SOUL, 30, 1.0, 0.8, 1.0, 0.05).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
-        ParticleBurst.of(ParticleTypes.SONIC_BOOM, 1, 0.0, 0.0, 0.0, 0.0).at(player.getX(), player.getY() + 1.2, player.getZ()).send(level);
+        ParticleBurst.of(ParticleTypes.SCULK_SOUL, 14, 1.0, 0.8, 1.0, 0.05).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        for (int i = 0; i < 4; i++) { // the roar, ring after ring
+            LegendaryEffects.shockRing(level, player.position().add(0.0, 0.02 * i, 0.0), Math.min(radius, 12.0) * (1.0 - i * 0.18), i % 2 == 0 ? DEEP : ECHO, i * 3);
+        }
+        TrimVisuals.perimeter(level, player.position(), radius, ECHO);
+        TrimVisuals.fireRing(level, player.position(), 0.8, 24, ECHO, 0.3);
+        TrimVisuals.flames(level, TrimVisuals.middle(player), 20, 0.6, 0.8, DEEP, 0.28);
         return true;
     }
 
     @Override
     public void tick(ServerPlayer player, TrimState state, int age) {
         if (age % 3 == 0) {
-            ParticleBurst.of(ParticleTypes.SCULK_SOUL, 1, 0.4, 0.6, 0.4, 0.01).at(player.getX(), player.getY() + 1.0, player.getZ())
-                    .send(player.level());
+            TrimVisuals.flames(player.level(), player.position().add(0.0, 0.6, 0.0), 1, 0.45, 0.6, age % 2 == 0 ? DEEP : ECHO, 0.2);
         }
         if (age % 10 == 0) {
             ParticleBurst.of(ParticleTypes.SCULK_CHARGE_POP, 3, 0.5, 0.1, 0.5, 0.0).at(player.getX(), player.getY() + 0.1, player.getZ())
@@ -74,6 +95,7 @@ public final class SilenceAbility implements TrimAbility {
         if (age % 40 == 20) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS,
                     1.0F, 1.0F);
+            LegendaryEffects.shockRing(player.level(), player.position(), 2.6, ECHO, 0);
         }
     }
 

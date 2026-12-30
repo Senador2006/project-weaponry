@@ -157,6 +157,10 @@ public final class Combos {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 1.8F);
         level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY(1.0), player.getZ(), 20, 0.4, 0.4, 0.4, 0.3);
+        net.minecraft.resources.Identifier flourish = com.betterpvp.combat.WeaponAnimations.perk(type);
+        if (flourish != null) {
+            com.betterpvp.combat.ServerCombat.broadcastAnimation(player, flourish, true);
+        }
     }
 
     /** Perk over: the Reload Time starts now (it counts from the end of the perk). */

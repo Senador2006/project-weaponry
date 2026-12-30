@@ -33,7 +33,7 @@ public final class HeavyChargeHud {
 
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null) {
+        if (minecraft.player == null || minecraft.gui.hud.isHidden()) {
             return;
         }
         float progress = ClientCombat.chargeProgress(minecraft.player, deltaTracker.getGameTimeDeltaPartialTick(false));

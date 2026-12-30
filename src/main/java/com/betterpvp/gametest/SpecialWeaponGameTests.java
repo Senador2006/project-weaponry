@@ -1162,6 +1162,51 @@ final class SpecialWeaponGameTests {
             });
         });
 
+        test("crown_protects_like_netherite", 20, helper -> {
+            ServerPlayer player = holding(helper, Items.AIR, Items.AIR);
+            var attributes = java.util.List.of(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                    net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+                    net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+            player.doTick();
+            java.util.List<Double> netherite = attributes.stream().map(player::getAttributeValue).toList();
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(com.betterpvp.registry.ModItems.CROWN.get()));
+            player.doTick();
+            java.util.List<Double> crown = attributes.stream().map(player::getAttributeValue).toList();
+            helper.assertTrue(netherite.equals(crown) && netherite.get(0) > 0.0, "armor, toughness and knockback resistance: "
+                    + netherite + " with the netherite helmet, " + crown + " with the crown");
+            helper.assertTrue(new ItemStack(com.betterpvp.registry.ModItems.CROWN.get()).getMaxDamage()
+                    == new ItemStack(Items.NETHERITE_HELMET).getMaxDamage(), "and the same durability");
+            helper.runAfterDelay(3, () -> {
+                // Every hit wears it down, which vanilla sees as new equipment: the hearts must not flicker nor refill.
+                player.setHealth(33.0F);
+                player.getItemBySlot(EquipmentSlot.HEAD).setDamageValue(10);
+                player.doTick();
+                helper.runAfterDelay(3, () -> {
+                    helper.assertTrue(player.getMaxHealth() == 40.0F && player.getHealth() == 33.0F,
+                            "a worn crown keeps the hearts as they were (" + player.getHealth() + "/" + player.getMaxHealth() + ")");
+                    helper.succeed();
+                });
+            });
+        });
+
+        test("crown_enchants_like_a_helmet", 20, helper -> {
+            ItemStack crown = new ItemStack(com.betterpvp.registry.ModItems.CROWN.get());
+            ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
+            var enchantments = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            enchantments.listElements().forEach(enchantment -> helper.assertTrue(
+                    crown.supportsEnchantment(enchantment) == helmet.supportsEnchantment(enchantment)
+                            && crown.isPrimaryItemFor(enchantment) == helmet.isPrimaryItemFor(enchantment),
+                    "the same enchantments as a netherite helmet: " + enchantment.getRegisteredName()));
+            helper.assertTrue(crown.supportsEnchantment(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)),
+                    "Protection goes on it");
+            helper.assertTrue(crown.isEnchantable() && crown.get(net.minecraft.core.component.DataComponents.ENCHANTABLE)
+                    .equals(helmet.get(net.minecraft.core.component.DataComponents.ENCHANTABLE)), "and so does the enchanting table");
+            helper.assertTrue(crown.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT)), "netherite repairs it");
+            helper.assertTrue(!crown.is(net.minecraft.tags.ItemTags.TRIMMABLE_ARMOR), "but it takes no trims");
+            helper.succeed();
+        });
+
         test("crown_speed", 20, helper -> {
             ServerPlayer player = holding(helper, Items.AIR, Items.AIR);
             double base = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
@@ -1204,7 +1249,8 @@ final class SpecialWeaponGameTests {
             com.betterpvp.altar.AltarRituals.perform(helper.getLevel(), altar, player, InteractionHand.MAIN_HAND, helmet, ritual, plan);
             ItemStack result = player.getMainHandItem();
             helper.assertTrue(com.betterpvp.item.CrownItem.isCrown(result), "the golden helmet became the Coroa");
-            helper.assertTrue(result.getEnchantments().isEmpty(), "no enchantments carry over (the Coroa takes none)");
+            helper.assertTrue(result.getEnchantments().getLevel(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)) == 4,
+                    "the helmet's enchantments carry over");
             helper.assertTrue(result.getDamageValue() == 0, "no leftover damage");
             helper.succeed();
         });

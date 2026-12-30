@@ -8,11 +8,12 @@ import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModEntities;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -42,7 +43,8 @@ import net.minecraft.world.phys.Vec3;
  * Slowness I while it stays (bosses: neither). Only particles; places nothing, never saved.
  */
 public class WardDome extends Entity {
-    private static final int COLOR = 0x1FB5B5;
+    private static final int COLOR = 0x35D6D6;
+    private static final int PLATES = 60;
     /** Damage a stopped projectile does to the dome when it isn't an arrow (a trident, a fireball...). */
     private static final float OTHER_PROJECTILE_DAMAGE = 4.0F;
     private static final int SLOW_TICKS = 10;
@@ -68,6 +70,8 @@ public class WardDome extends Entity {
         dome.health = health;
         dome.setPos(at);
         level.addFreshEntity(dome);
+        dome.shine(level, PLATES, 14);
+        LegendaryEffects.shockRing(level, at, radius, COLOR, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.8F, 1.3F);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 0.8F);
         return dome;
@@ -125,7 +129,10 @@ public class WardDome extends Entity {
             float damage = projectile instanceof AbstractArrow
                     ? (float) Math.ceil(ARROW_BASE_DAMAGE * projectile.getDeltaMovement().length())
                     : OTHER_PROJECTILE_DAMAGE;
-            ParticleBurst.of(ParticleTypes.SCULK_CHARGE_POP, 6, 0.1, 0.1, 0.1, 0.05).at(from.x, from.y, from.z).send(level);
+            Vec3 out = from.subtract(center).normalize();
+            Vec3 at = center.add(out.scale(radius));
+            TrimVisuals.plates(radius * 0.24, 0xC8FFFF, 10).at(at.x, at.y, at.z, out.x, out.y, out.z).send(level);
+            TrimVisuals.hoop(level, at, out, 1.0, 0xC8FFFF, 0);
             level.playSound(null, from.x, from.y, from.z, SoundEvents.SCULK_BLOCK_HIT, SoundSource.PLAYERS, 1.2F, 0.8F);
             level.playSound(null, from.x, from.y, from.z, SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 0.6F, 0.7F);
             projectile.discard();
@@ -193,7 +200,9 @@ public class WardDome extends Entity {
             return;
         }
         if (level() instanceof ServerLevel level) {
-            ParticleBurst.of(ParticleTypes.SCULK_SOUL, 30, radius / 2.0, radius / 3.0, radius / 2.0, 0.05)
+            shine(level, PLATES, 9);
+            LegendaryEffects.shockRing(level, position(), radius * 1.5, COLOR, 0);
+            ParticleBurst.of(ParticleTypes.SCULK_SOUL, 16, radius / 2.0, radius / 3.0, radius / 2.0, 0.05)
                     .at(getX(), getY() + radius / 3.0, getZ()).send(level);
             level.playSound(null, getX(), getY(), getZ(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.2F, 0.8F);
             Player player = owner == null ? null : level.getPlayerByUUID(owner);
@@ -205,27 +214,36 @@ public class WardDome extends Entity {
         discard();
     }
 
-    /** The upper half of a sphere of dots, turning slowly, and a ring on the ground. */
+    /** The dome's plates, a few lighting up at a time, and its edge on the ground. */
     private void particles(ServerLevel level) {
-        ParticleBurst shell = ParticleBurst.of(new DustParticleOptions(COLOR, 1.2F), 1, 0.0, 0.0, 0.0, 0.0);
-        double spin = tickCount * 0.04;
-        int rings = 6;
-        for (int ring = 0; ring < rings; ring++) {
-            double polar = Math.PI / 2.0 * ring / rings; // 0 = ground, up to near the top
-            double r = radius * Math.cos(polar);
-            double y = radius * Math.sin(polar);
-            int points = Math.max(4, (int) (r * 4.0));
-            for (int i = 0; i < points; i++) {
-                double angle = spin + (ring % 2) * 0.3 + Math.PI * 2.0 * i / points;
-                shell.at(getX() + Math.cos(angle) * r, getY() + y, getZ() + Math.sin(angle) * r);
-            }
+        shine(level, PLATES / 5, 16);
+        if (tickCount % 9 == 0) {
+            TrimVisuals.perimeter(level, position(), radius, COLOR);
         }
-        shell.at(getX(), getY() + radius, getZ());
-        shell.send(level);
         if (tickCount % 12 == 0) {
             ParticleBurst.of(ParticleTypes.SCULK_CHARGE_POP, 6, radius / 2.0, 0.1, radius / 2.0, 0.0).at(getX(), getY() + 0.1, getZ())
                     .send(level);
         }
+    }
+
+    /** Lights up {@code count} of the plates (all of them: {@link #PLATES}), for {@code ticks}. */
+    private void shine(ServerLevel level, int count, int ticks) {
+        ParticleBurst plates = TrimVisuals.plates(radius * 0.21, COLOR, ticks);
+        int first = level.getRandom().nextInt(PLATES);
+        int step = count >= PLATES ? 1 : 13; // no common factor with PLATES: never the same one twice
+        for (int i = 0; i < count; i++) {
+            Vec3 out = plate((first + i * step) % PLATES);
+            plates.at(getX() + out.x * radius, getY() + out.y * radius, getZ() + out.z * radius, out.x, out.y, out.z);
+        }
+        plates.send(level);
+    }
+
+    /** Where plate {@code index} is on a dome of radius 1: a spiral from the ground to the top, evenly spread. */
+    private static Vec3 plate(int index) {
+        double y = 0.06 + 0.94 * (index + 0.5) / PLATES;
+        double r = Math.sqrt(Math.max(0.0, 1.0 - y * y));
+        double a = index * Math.PI * (3.0 - Math.sqrt(5.0));
+        return new Vec3(Math.cos(a) * r, y, Math.sin(a) * r);
     }
 
     @Override

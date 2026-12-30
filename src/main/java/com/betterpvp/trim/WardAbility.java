@@ -1,7 +1,9 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -15,6 +17,16 @@ public final class WardAbility implements TrimAbility {
     @Override
     public int tier() {
         return 4;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_GUARD;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SHIELD;
     }
 
     @Override

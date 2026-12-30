@@ -5,6 +5,7 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.config.ServerConfig;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModEntities;
 import com.betterpvp.util.ParticleBurst;
 
@@ -42,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
  * {@code towerHealth} damage, and its owner gets Slow Falling. Never saved.
  */
 public class ClayTower extends Entity {
+    private static final int CLAY = 0xD08A5C;
     public static final float WIDTH = 3.0F;
     public static final int RISE_TICKS = 10;
     /** How high above the top the merlons guard (the owner stands there). */
@@ -110,6 +112,7 @@ public class ClayTower extends Entity {
             pushOut(level);
             if (tickCount % 2 == 0) {
                 dust(level, 12, groundY + 0.1);
+                LegendaryEffects.shockRing(level, new Vec3(getX(), groundY, getZ()), 3.0, CLAY, 0);
             }
         }
         guard(level);
@@ -157,6 +160,7 @@ public class ClayTower extends Entity {
         }
         if (level() instanceof ServerLevel level) {
             dust(level, 60, groundY + towerHeight() / 2.0);
+            LegendaryEffects.shockRing(level, new Vec3(getX(), groundY, getZ()), 4.0, CLAY, 0);
             level.playSound(null, getX(), topY(), getZ(), SoundEvents.DECORATED_POT_SHATTER, SoundSource.PLAYERS, 1.5F, 0.7F);
             level.playSound(null, getX(), groundY, getZ(), SoundEvents.PACKED_MUD_BREAK, SoundSource.PLAYERS, 1.5F, 0.6F);
             Player player = owner == null ? null : level.getPlayerByUUID(owner);

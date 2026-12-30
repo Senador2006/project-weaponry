@@ -717,6 +717,8 @@ final class TrimGameTests {
             } finally {
                 tornado.discard();
             }
+            // Aimed at the floor nearby: far ahead may be a chunk the test server hasn't loaded.
+            player.snapTo(center.x - 5.0, center.y, center.z, 0.0F, 60.0F);
             helper.assertTrue(ServerTrims.activate(player), "Fluxo");
             TrimState state = ServerTrims.state(player);
             helper.assertTrue(level.getEntity(state.linked) instanceof FlowTornado, "its tornado");

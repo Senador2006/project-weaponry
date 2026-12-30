@@ -7,6 +7,7 @@ import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.item.BloodTridentItem;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModEffects;
 import com.betterpvp.registry.ModParticles;
 
@@ -24,7 +25,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
@@ -123,15 +123,10 @@ public final class BloodTrident {
         ServerLevel level = attacker.level();
         level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.WARDEN_HEARTBEAT, SoundSource.PLAYERS, 1.2F, 0.7F);
         level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.8F, 0.6F);
-        // A stream of blood from the target to the attacker.
-        Vec3 from = victim.position().add(0.0, victim.getBbHeight() * 0.6, 0.0);
-        Vec3 to = attacker.position().add(0.0, attacker.getBbHeight() * 0.6, 0.0);
-        com.betterpvp.util.ParticleBurst stream = com.betterpvp.util.ParticleBurst.of(ModParticles.BLOOD.get(), 2, 0.05, 0.05, 0.05, 0.0);
-        for (int i = 0; i <= 12; i++) {
-            Vec3 p = from.lerp(to, i / 12.0);
-            stream.at(p.x, p.y, p.z);
-        }
-        stream.send(level);
+        // The blood bursts out of the target and flows, drop by drop, to whoever drinks it.
+        LegendaryEffects.scatter(level, ModParticles.BLOOD.get(), victim, 14, 0.16);
+        LegendaryEffects.stream(level, ModParticles.BLOOD_STREAM.get(), victim, attacker, 44);
+        LegendaryEffects.shockRing(level, attacker.position(), 1.4, LegendaryEffects.CRIMSON, 12); // as it arrives
         TrainingDummy.annotate(victim, Component.translatable("betterpvp.blood_trident.drain", hearts).withStyle(ChatFormatting.DARK_RED));
         attacker.sendOverlayMessage(Component.translatable("betterpvp.blood_trident.drain", hearts).withStyle(ChatFormatting.DARK_RED));
     }

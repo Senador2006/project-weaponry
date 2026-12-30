@@ -29,6 +29,68 @@ Regras:
 
 ---
 
+## [1.4.0] — 2026-12-30 — New Animations
+
+Todas as animações de ataque, combo e finalização refeitas, com cotovelos, joelhos e cintura que dobram.
+
+### Adicionado
+- **Dobras de verdade:** braços, pernas e tronco dobram no meio em todas as animações do jogador.
+- **Ataques animados:** o clique esquerdo tem golpes próprios por arma, que se encadeiam quando você ataca em sequência: espada (3), katana (3), machado, mace, adaga, foice, bastão, duas espadas e punhos/luvas (2 cada), lança e tridente. Minerar continua com o balanço normal. Só muda o visual: alcance, dano e velocidade são os mesmos.
+- **Primeira pessoa própria:** 63 movimentos feitos para a visão de dentro (ataques, estocada, parry, ataque pesado, foice, luva, katana, bastão, Lâmina do Abismo, Rompe-Terra, perks e trims), no lugar do boneco de terceira pessoa visto de dentro.
+- **Floreio de perk:** quando um combo ativa o perk, o jogador comemora com um gesto curto do tipo da arma (giro da lâmina, choque das espadas, brado, giro da haste, adaga na mão, punhos batidos, puxada da corda). Espera o golpe terminar e qualquer ataque novo o interrompe.
+- **Impacto nas finalizações:** a vítima reage a cada golpe (jogadores com animação própria; mobs balançam e tremem), a animação do atacante trava por um instante nos golpes fortes, um anel dourado abre no ponto do golpe e a câmera dá um tranco.
+- As finalizações **começam em primeira pessoa** e a câmera sai dos seus olhos até o primeiro plano da cena.
+- Config de cliente `animations`: `animatedAttacks` e `animatedAttacksFirstPerson`.
+- `/betterpvp finisher <tipo> [distância] player`: a prévia com uma vítima de corpo de jogador.
+- **Efeitos próprios para cada lendário**, no lugar das partículas vanilla soltas. Os cortes e anéis agora ficam deitados no plano do golpe, em vez de virados para a câmera:
+  - **Lâmina do Abismo:** um arco preto e carmesim de verdade em volta do jogador; o giro são três arcos seguidos; a Fúria abre anéis no chão e solta fogo negro enquanto dura.
+  - **Katana Atômica:** cada corte é uma linha de luz (a volta cruza a ida em X); o Átomo desenha no chão um círculo com órbitas que gira, e os cortes vêm de todos os lados.
+  - **Tridente de Sangue:** no dreno, as gotas saem do alvo e correm até você; arremessado, ele pinga no caminho.
+  - **Alabarda do Dragão:** fogo de dragão violeta na Carga e no rastro; as Asas se abrem nas costas em chamas e deixam um risco em cada ponta no voo.
+  - **Rompe-Terra:** o chão racha com brilho âmbar que esfria, e a terra quebra em onda, do centro para fora.
+  - **Ceifadora:** o Corte Ceifador é uma lua crescente que deixa cópias se apagando; as almas dos efeitos roubados voam até você.
+  - **Besta Sônica:** a onda são anéis que se abrem um depois do outro pelo caminho e não tapam mais a mira.
+  - **Martelo do Trovão:** arcos elétricos no alvo, anel no chão, faíscas correndo para o martelo na Ira do Trovão e raios saltando para os inimigos próximos.
+  - **Coroa:** anel e brilhos dourados ao vestir, e um brilho de vez em quando em quem usa (não na sua primeira pessoa).
+  - **Altares:** partículas e celebração do ritual na cor e no tema de cada um.
+- **Efeitos próprios para cada habilidade de trim**, no lugar das partículas vanilla soltas. Ao ativar, um círculo mágico abre no chão e o símbolo da habilidade aparece sobre a cabeça, na cor do trim do peitoral. Alguns exemplos:
+  - **Costa:** uma onda de verdade, com crista de espuma, rola para a frente. **Protetor:** a cúpula é feita de placas hexagonais, que acendem onde ela barra um projétil.
+  - **Olho, Parafuso e Braço Direito:** feixe, raio e laço contínuos, em vez de linhas de pontos.
+  - **Duna, Fluxo, Nevasca e Tempestade:** lençóis de vento girando, com areia, neve ou chuva. Quem tem área mostra a borda dela no chão.
+  - **Olho do Tempo:** um relógio no chão e uma ampulheta sobre cada alvo lento. **Custos Legis:** um feixe e a balança sobre o condenado.
+  - **Inferno, Costela, Silêncio, Deus do Sangue e 1 vs 100:** fogo na cor de cada um. **Piada Mortal e Horse Gambler:** confete.
+- **15 gestos novos de trim:** cada habilidade tem o seu (brado, braços ao céu, soco no chão, braços cruzados, mão na testa...), em terceira e primeira pessoa. Antes todas usavam o mesmo.
+- 6 GameTests novos (299 no total).
+
+### Alterado
+- **Canhão Orbital:** em vez de marcar o bloco que você olha, a habilidade te dá a **Vara Orbital** por **20 s**. Lance o anzol (até 40 blocos) e **puxe: o ataque cai onde ele estiver**, mesmo no ar ou preso em alguém (cai no chão embaixo). O resto é igual: 2 s de aviso e 64 TNT.
+  - A vara entra na mão, e o que você segurava volta para ela no fim. Com o inventário cheio, a habilidade não ativa.
+  - Se você **não puxar**, a recarga de 300 s **não é gasta**. Jogar a vara fora ou guardá-la cancela a habilidade, e ela some ao morrer ou sair.
+  - Config `trims.combos.orbitalCannon`: `rodTicks` é nova, e `range` agora é o alcance do anzol.
+- **Dependências:** sai o Player Animation Core, entram a **Player Animation Library** (1.2.10) e o **Bendable Cuboids** (2.0.4). Troque os jars ao atualizar.
+- Estocada, parry, ataque pesado, foice, luva, adaga, queda do mace e as finalizações ganharam postura de pernas, giro de tronco e cotovelos dobrados.
+- Nomes não aparecem mais em cima dos personagens durante a cena.
+
+### Balanceamento
+- **Coroa:** agora protege como um **capacete de netherite** (3 de armadura, 3 de resistência, 0,1 de resistência a recuo) e aceita **todo encantamento de capacete**, na mesa e na bigorna. Os encantamentos do capacete de ouro do ritual continuam nela. Em troca, ela passa a gastar: 407 de durabilidade, como o de netherite, e conserta com lingote de netherite. Vale para as Coroas que já existem.
+
+### Corrigido
+- Com o HUD escondido (F1), os elementos do mod continuavam na tela: ícone do trim, combo e parry, ataque pesado, furtividade, Quick Swap, bolsa de combate e placar da corrida de cavalos.
+- Um capacete de ouro com trim passava o trim para a Coroa no ritual.
+- As cenas começavam com a câmera mais de 1 bloco alta demais, e a visão voltava subindo do chão no fim.
+- **Adaga:** a câmera da aproximação ficava dentro das costas do jogador. **Luva:** o inimigo tapava o close antes do último soco.
+- **Katana:** a vítima morta parava inclinada no ar; agora cai de frente.
+- Brilhos brancos que ficavam segundos na frente da câmera somem na hora.
+
+### Técnico
+- **Blockbench:** `python tools/animations/blockbench.py export` gera um `.bbmodel` por arma, e `import` traz as suas edições de volta. Veja [tools/animations/README.md](tools/animations/README.md).
+- **Partículas em um plano do mundo:** `PlaneParticleOptions` (direção, inclinação, tamanho e cor) e `LegendaryEffects` (anel, círculo, fluxo...); sprites em `tools/textures/particles.py`. Cada forma custa um pacote por jogador (o círculo do Átomo custava 24).
+- **Partículas dos trims:** formas em `particle/TrimVisuals`, desenho em `client/particle/TrimParticles`, sprites em `tools/textures/trim_particles.py`. As formas inteiras são vistas a até 96 blocos, e uma faísca nunca cresce na frente da câmera.
+- `TrimAbility` ganhou `castAnimation()` e `symbol()`.
+- `PROTOCOL_VERSION` continua 13.
+
+---
+
 ## [1.3.3] — 2026-12-15 — Horse Gambler e Copycat
 
 Duas combinações de trims novas, um bug do HUD corrigido e balanceamento.

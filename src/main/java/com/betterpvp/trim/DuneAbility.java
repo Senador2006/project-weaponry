@@ -1,18 +1,22 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,7 +32,8 @@ import net.minecraft.world.phys.Vec3;
  * 70% of their speed and drop. A defense against archers: it holds arrows, it doesn't blind.
  */
 public final class DuneAbility implements TrimAbility {
-    private static final int SAND_COLOR = 0xDBC28A;
+    private static final int SAND_COLOR = 0xE6CD92;
+    private static final int DARK_SAND = 0xB08A52;
     /** Slowness given every {@link #EFFECT_EVERY} ticks inside: it runs out soon after leaving. */
     private static final int SLOW_TICKS = 15;
     private static final int EFFECT_EVERY = 10;
@@ -36,6 +41,16 @@ public final class DuneAbility implements TrimAbility {
     @Override
     public int tier() {
         return 1;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_WHIRL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SPIRAL;
     }
 
     @Override
@@ -53,6 +68,7 @@ public final class DuneAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, 1.2F, 0.6F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SAND_BREAK, SoundSource.PLAYERS, 1.0F, 0.7F);
+        LegendaryEffects.shockRing(level, player.position(), radius(), SAND_COLOR, 0);
         return true;
     }
 
@@ -67,6 +83,9 @@ public final class DuneAbility implements TrimAbility {
         }
         if (age % 2 == 0) {
             particles(level, player, radius, age);
+        }
+        if (age % 8 == 0) {
+            TrimVisuals.perimeter(level, player.position(), radius, SAND_COLOR);
         }
         if (age % 20 == 10) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WHIRL, SoundSource.PLAYERS, 0.6F, 0.5F);
@@ -104,27 +123,21 @@ public final class DuneAbility implements TrimAbility {
         }
     }
 
-    /** Sand spinning around the player in three rings, the outer one at the edge. */
+    /** The storm: sheets of sand turning around the player, higher and lower, and grains falling out of them. */
     private static void particles(ServerLevel level, ServerPlayer player, double radius, int age) {
-        ParticleBurst sand = ParticleBurst.of(new DustParticleOptions(SAND_COLOR, 1.6F), 1, 0.05, 0.1, 0.05, 0.0);
-        ParticleBurst grains = ParticleBurst.of(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
-                1, 0.1, 0.2, 0.1, 0.0);
-        double spin = age * 0.25;
-        for (int ring = 1; ring <= 3; ring++) {
-            double r = radius * ring / 3.0;
-            int points = 6 + ring * 6;
-            for (int i = 0; i < points; i++) {
-                double angle = spin * (1.5 - ring * 0.3) + Math.PI * 2.0 * i / points;
-                double height = (i % 4) * 0.7 + 0.1;
-                double x = player.getX() + Math.cos(angle) * r;
-                double z = player.getZ() + Math.sin(angle) * r;
-                sand.at(x, player.getY() + height, z);
-                if (i % 3 == 0) {
-                    grains.at(x, player.getY() + height + 0.4, z);
-                }
-            }
+        RandomSource random = level.getRandom();
+        if (age % 4 == 0) {
+            int layer = age / 4 % 3;
+            double height = layer == 0 ? 0.2 : layer == 1 ? 0.8 : 2.5;
+            TrimVisuals.wind(level, player.position().add(0.0, height, 0.0), radius * (1.05 - layer * 0.06), SAND_COLOR, 0.42 - layer * 0.05, 0);
+            TrimVisuals.wind(level, player.position().add(0.0, height + 0.5, 0.0), radius * (0.85 + random.nextDouble() * 0.2), DARK_SAND, 0.36, 2);
         }
-        sand.send(level);
+        ParticleBurst grains = ParticleBurst.of(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()), 1, 0.1, 0.2, 0.1, 0.0);
+        for (int i = 0; i < 6; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double r = radius * Math.sqrt(0.2 + 0.8 * random.nextDouble());
+            grains.at(player.getX() + Math.cos(angle) * r, player.getY() + 0.4 + random.nextDouble() * 2.4, player.getZ() + Math.sin(angle) * r);
+        }
         grains.send(level);
     }
 

@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.RegisterParticleGroupsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 
 /**
@@ -21,13 +22,19 @@ import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
  * <li>{@code blood}: a drop of blood that falls and splats; nothing at all when the player turned
  * {@code showBlood} off;</li>
  * <li>{@code reaper_soul}: a violet soul wisp rising and burning out (Ceifadora);</li>
- * <li>{@code abyss_sweep}: a black-and-crimson sweep (Lâmina do Abismo);</li>
- * <li>{@code amber_ember}: an amber ember thrown up by the ground (Rompe-Terra).</li>
+ * <li>{@code amber_ember}: an amber ember thrown up by the ground (Rompe-Terra);</li>
+ * <li>{@code impact_ring}: a golden shock ring, dx = how big (the finishers' blows).</li>
  * </ul>
+ * The other legendaries' are in {@link LegendaryParticles}, the trim abilities' in {@link TrimParticles}.
  * The velocity given to {@code sendParticles}/{@code addParticle} is used as is.
  */
 @EventBusSubscriber(modid = BetterPvP.MODID, value = Dist.CLIENT)
 public final class ModParticleProviders {
+
+    @SubscribeEvent
+    static void registerGroups(RegisterParticleGroupsEvent event) {
+        event.register(PlaneParticle.GROUP, PlaneParticle.Group::new);
+    }
 
     @SubscribeEvent
     static void register(RegisterParticleProvidersEvent event) {
@@ -35,10 +42,12 @@ public final class ModParticleProviders {
                 ClientConfig.showBlood() ? new BloodDrop(level, x, y, z, dx, dy, dz, sprites) : null);
         event.registerSpriteSet(ModParticles.REAPER_SOUL.get(), sprites -> (type, level, x, y, z, dx, dy, dz, random) ->
                 new ReaperSoul(level, x, y, z, dx, dy, dz, sprites));
-        event.registerSpriteSet(ModParticles.ABYSS_SWEEP.get(), sprites -> (type, level, x, y, z, dx, dy, dz, random) ->
-                new AbyssSweep(level, x, y, z, dx, sprites));
+        LegendaryParticles.register(event);
+        TrimParticles.register(event);
         event.registerSpriteSet(ModParticles.AMBER_EMBER.get(), sprites -> (type, level, x, y, z, dx, dy, dz, random) ->
                 new AmberEmber(level, x, y, z, dx, dy, dz, sprites));
+        event.registerSpriteSet(ModParticles.IMPACT_RING.get(), sprites -> (type, level, x, y, z, dx, dy, dz, random) ->
+                new ImpactRing(level, x, y, z, dx, sprites));
     }
 
     /** A drop of blood: one of four shapes, falls with gravity, shrinks away at the end. */
@@ -121,45 +130,6 @@ public final class ModParticleProviders {
         }
     }
 
-    /** The Lâmina do Abismo's sweep: like the vanilla sweep (dx = size: 0 big, 1 small), black and crimson. */
-    static final class AbyssSweep extends SingleQuadParticle {
-        private final SpriteSet sprites;
-
-        AbyssSweep(ClientLevel level, double x, double y, double z, double size, SpriteSet sprites) {
-            super(level, x, y, z, sprites.first());
-            this.sprites = sprites;
-            this.lifetime = 5;
-            float k = 0.85F + this.random.nextFloat() * 0.15F;
-            this.setColor(k, k, k);
-            this.quadSize = 1.1F - (float) size * 0.5F;
-            this.roll = (this.random.nextFloat() - 0.5F) * 0.5F;
-            this.oRoll = this.roll;
-            this.setSpriteFromAge(sprites);
-        }
-
-        @Override
-        public void tick() {
-            this.xo = this.x;
-            this.yo = this.y;
-            this.zo = this.z;
-            if (this.age++ >= this.lifetime) {
-                this.remove();
-            } else {
-                this.setSpriteFromAge(this.sprites);
-            }
-        }
-
-        @Override
-        public int getLightCoords(float partialTick) {
-            return LightCoordsUtil.FULL_BRIGHT;
-        }
-
-        @Override
-        protected Layer getLayer() {
-            return Layer.OPAQUE;
-        }
-    }
-
     /** An amber ember: jumps up out of the ground, falls, bounces and cools down; glows. */
     static final class AmberEmber extends SingleQuadParticle {
         private final SpriteSet sprites;
@@ -184,6 +154,50 @@ public final class ModParticleProviders {
             if (!this.removed) {
                 this.setSpriteFromAge(this.sprites);
             }
+        }
+
+        @Override
+        public int getLightCoords(float partialTick) {
+            return LightCoordsUtil.FULL_BRIGHT;
+        }
+
+        @Override
+        protected Layer getLayer() {
+            return Layer.OPAQUE;
+        }
+    }
+
+    /** A golden shock ring opening where a blow lands; stays put, always faces the camera, glows. */
+    static final class ImpactRing extends SingleQuadParticle {
+        private final SpriteSet sprites;
+
+        ImpactRing(ClientLevel level, double x, double y, double z, double size, SpriteSet sprites) {
+            super(level, x, y, z, sprites.first());
+            this.sprites = sprites;
+            this.lifetime = 7;
+            // Up close it would cover the whole picture.
+            double away = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position().distanceTo(new net.minecraft.world.phys.Vec3(x, y, z));
+            this.quadSize = (float) Math.min(size, away * 0.22);
+            this.roll = this.random.nextFloat() * Mth.TWO_PI;
+            this.oRoll = this.roll;
+            this.setSpriteFromAge(sprites);
+        }
+
+        @Override
+        public void tick() {
+            this.xo = this.x;
+            this.yo = this.y;
+            this.zo = this.z;
+            if (this.age++ >= this.lifetime) {
+                this.remove();
+            } else {
+                this.setSpriteFromAge(this.sprites);
+            }
+        }
+
+        @Override
+        public float getQuadSize(float partialTick) {
+            return this.quadSize * (0.75F + 0.25F * (this.age + partialTick) / this.lifetime);
         }
 
         @Override

@@ -1,57 +1,54 @@
+"""The stab (right click with a sword), 0.35 s: the first animation built on the articulated rig.
+
+A fencer's lunge: the blade is chambered at the hip with the chest turned away, then the hips, the
+chest and the arm uncoil in one line into a deep lunge, and it settles back into the vanilla
+"holding an item" pose so the end doesn't pop. The hit lands on the click, so the thrust is out
+within two ticks. Gameplay animation: the head isn't turned (it would lock the look).
+"""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from design import main  # noqa: E402
 
-# Right-handed lunge thrust: chamber at the hip, snap forward with a step, short follow-through,
-# then settle back into the vanilla "holding an item" pose so the end does not pop.
+IDLE = {  # vanilla "holding an item"
+    "right_arm": {"rot": (-18, 0, 0), "pos": (0, 0, 0)},
+    "right_item": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
+    "left_arm": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
+    "torso": {"rot": (0, 0, 0)},
+    "head": {"pos": (0, 0, 0)},
+    "body": {"pos": (0, 0, 0)},
+    "right_leg": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
+    "left_leg": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
+}
+
+LUNGE = {  # everything in one line behind the point
+    "spine": {"lean": 17, "twist": -26, "curl": 8},
+    "aim": {"hand": (14.5, -4.5, 3), "pitch": 1, "yaw": -3},
+    "left_arm": {"rot": (44, -4, -20)},
+    "elbow": {"left": 34},
+    "body": {"pos": (0, 0, -1.2)},
+    "feet": {"right": (9.5, 2.4, 4), "left": (-7.5, 2.0 * -1, 30)},
+}
 STAB = [
-    (0.0, None, {  # chamber: sword drawn back at the hip, blade level, right shoulder back
-        "right_arm": {"rot": (14, 8, 8), "pos": (0, 0, 1.5)},
-        "blade": 2,
-        "left_arm": {"rot": (-36, 14, -4), "pos": (0, 0, -1.2)},
-        "torso": {"rot": (2, 16, 0)},
-        "body": {"pos": (0, -0.3, 0)},
-        "right_leg": {"rot": (-10, 0, 2)},
-        "left_leg": {"rot": (10, 0, -2)},
+    (0.0, None, {  # chambered at the hip, the off hand pointing at the target
+        "spine": {"lean": 4, "twist": 22, "curl": 4},
+        "aim": {"hand": (-1.5, -8.5, 6.5), "pitch": 3, "yaw": 2},
+        "hands": {"left": (7.5, -4.5, -3)},
+        "body": {"pos": (0, -0.8, 0.4)},
+        "feet": {"right": (-3.5, 2.6, 28), "left": (4, -2, 6)},
     }),
-    (0.05, "easeOutQuad", {  # wind-up peak
-        "right_arm": {"rot": (20, 10, 10), "pos": (0, 0, 2)},
-        "blade": 4,
-        "left_arm": {"rot": (-44, 16, -4), "pos": (0, 0, -1.4)},
-        "torso": {"rot": (0, 20, 0)},
-        "body": {"pos": (0, -0.4, 0.4)},
-        "right_leg": {"rot": (-12, 0, 2)},
-        "left_leg": {"rot": (12, 0, -2)},
+    (0.04, "easeOutQuad", {
+        "spine": {"lean": 6, "twist": 28, "curl": 5},
+        "aim": {"hand": (-3, -8, 6.8), "pitch": 4, "yaw": 2},
+        "hands": {"left": (8, -4, -2.5)},
+        "body": {"pos": (0, -1.4, 0.6)},
+        "feet": {"right": (-3.5, 2.6, 28), "left": (4, -2, 6)},
     }),
-    (0.11, "easeOutExpo", {  # full extension: step in, shoulder drives forward, off hand back
-        "right_arm": {"rot": (-86, -6, 0), "pos": (0, 0, -2.6)},
-        "blade": 2,
-        "left_arm": {"rot": (30, -6, -14), "pos": (0, 0, 1.5)},
-        "torso": {"rot": (8, -18, 0)},
-        "body": {"pos": (0, -0.7, -0.8)},
-        "right_leg": {"rot": (-30, 0, 3), "pos": (0, 0, 1.2)},
-        "left_leg": {"rot": (22, 0, -3), "pos": (0, 0, 1.2)},
-    }),
-    (0.18, "easeOutSine", {  # follow-through: hold the thrust a beat
-        "right_arm": {"rot": (-88, -6, 0), "pos": (0, 0, -2.2)},
-        "blade": 0,
-        "left_arm": {"rot": (26, -6, -12), "pos": (0, 0, 1.3)},
-        "torso": {"rot": (7, -15, 0)},
-        "body": {"pos": (0, -0.6, -0.7)},
-        "right_leg": {"rot": (-28, 0, 3), "pos": (0, 0, 1)},
-        "left_leg": {"rot": (20, 0, -3), "pos": (0, 0, 1)},
-    }),
-    (0.35, "easeInOutSine", {  # recovered: vanilla "holding an item" arm pose
-        "right_arm": {"rot": (-18, 0, 0), "pos": (0, 0, 0)},
-        "blade": 8,
-        "left_arm": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
-        "torso": {"rot": (0, 0, 0)},
-        "body": {"pos": (0, 0, 0)},
-        "right_leg": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
-        "left_leg": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
-    }),
+    (0.1, "easeOutExpo", LUNGE),
+    (0.18, "easeOutSine", {**LUNGE, "spine": {"lean": 18, "twist": -24, "curl": 10},
+                           "aim": {"hand": (14, -4.8, 3), "pitch": -1, "yaw": -3}}),
+    (0.35, "easeInOutSine", IDLE),
 ]
 
 if __name__ == "__main__":

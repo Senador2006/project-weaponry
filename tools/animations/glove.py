@@ -30,22 +30,18 @@ IDLE = {
     "left_leg": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
 }
 
-LOADED = {  # right fist pulled back by the shoulder, left guard up, hips turned away
-    "right_arm": {"rot": (-40, 22, 18), "pos": (0, 0, 2.0)},
-    "left_arm": {"rot": (-70, -20, 0), "pos": (0, 0, -0.6)},
-    "torso": {"rot": (4, 26, 0)},
-    "body": {"pos": (0, 0.2, 0.6)},
-    "right_leg": {"rot": (-8, 0, 3), "pos": (0, 0, 0.4)},
-    "left_leg": {"rot": (14, 0, -3), "pos": (0, 0, 0.4)},
+LOADED = {  # right fist pulled back by the ribs, left guard up, hips turned away and sunk
+    "hands": {"right": (-3.5, -5, 8), "left": (8, -1.5, -2)},
+    "spine": {"lean": 8, "twist": 40, "curl": 8},
+    "body": {"pos": (0, -1.8, 1)},
+    "feet": {"right": (-5.5, 3, 36), "left": (4.5, -2.6, 8)},
 }
 
-EXTENDED = {  # the straight right fully extended, shoulder through, a step in
-    "right_arm": {"rot": (-92, -14, 0), "pos": (0, 0, -3.0)},
-    "left_arm": {"rot": (-40, 10, -8), "pos": (0, 0, 1.2)},
-    "torso": {"rot": (8, -24, 0)},
-    "body": {"pos": (0, -0.1, -1.0)},
-    "right_leg": {"rot": (24, 0, 3), "pos": (0, 0, 1.0)},
-    "left_leg": {"rot": (-26, 0, -3), "pos": (0, 0, 1.0)},
+EXTENDED = {  # the straight right fully extended, shoulder through, a deep step in
+    "hands": {"right": (17, -1.5, 0.5), "left": (3, -4, -6)},
+    "spine": {"lean": 17, "twist": -36, "curl": 9},
+    "body": {"pos": (0, -0.6, -2)},
+    "feet": {"right": (-6.5, 2.6, 30), "left": (7.5, -2.4, 4)},
 }
 
 HEAVY = [
@@ -57,21 +53,22 @@ HEAVY = [
 ]
 
 # ------------------------------------------------------------------ finisher
-RIGHT_OUT = {  # right straight extended, left fist back at the chin
-    "right_arm": {"rot": (-90, -10, 0), "pos": (0, 0, -2.0)},
-    "left_arm": {"rot": (-62, -24, 0), "pos": (0, 0, 0.8)},
-    "torso": {"rot": (6, -16, 0)},
-    "body": {"pos": (0, 0.2, -0.4)},
-    "right_leg": {"rot": (14, 0, 3), "pos": (0, 0, 0.4)},
-    "left_leg": {"rot": (-14, 0, -3), "pos": (0, 0, 0.4)},
+BOXING = {"right": (-5, 3.2, 26), "left": (4, -2.6, 6)}  # planted; only the hips and the shoulders whip
+RIGHT_OUT = {  # right straight extended behind the shoulder, left fist back at the chin
+    "right_arm": {"rot": (-92, -8, 0), "pos": (0, 0, -1.6)},
+    "left_arm": {"rot": (-58, -10, 0), "pos": (0, 0, 0.8), "bend": -72},
+    "spine": {"lean": 8, "twist": -30, "tilt": 3, "curl": 6},
+    "head": {"rot": (4, 0, 0)},
+    "body": {"pos": (0, -1.5, -1.0)},
+    "feet": BOXING,
 }
-LEFT_OUT = {  # the mirror: left straight extended, right back at the chin
-    "right_arm": {"rot": (-62, 24, 0), "pos": (0, 0, 0.8)},
-    "left_arm": {"rot": (-90, 10, 0), "pos": (0, 0, -2.0)},
-    "torso": {"rot": (6, 16, 0)},
-    "body": {"pos": (0, 0.2, -0.4)},
-    "right_leg": {"rot": (14, 0, 3), "pos": (0, 0, 0.4)},
-    "left_leg": {"rot": (-14, 0, -3), "pos": (0, 0, 0.4)},
+LEFT_OUT = {  # the left straight, right fist back at the chin
+    "right_arm": {"rot": (-58, 10, 0), "pos": (0, 0, 0.8), "bend": -72},
+    "left_arm": {"rot": (-92, 8, 0), "pos": (0, 0, -1.6)},
+    "spine": {"lean": 8, "twist": 26, "tilt": -3, "curl": 6},
+    "head": {"rot": (4, 0, 0)},
+    "body": {"pos": (0, -1.2, -0.6)},
+    "feet": BOXING,
 }
 BARRAGE = [
     (0.0, None, RIGHT_OUT),

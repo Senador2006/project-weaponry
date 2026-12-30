@@ -63,29 +63,34 @@ GRAB_LEFT = {"rot": (-112, 26, 0), "pos": (0, 0, -0.8)}
 RELEASE_LEFT = {"rot": (-30, 10, 0), "pos": (0, 0, 0)}
 
 
-def stab_pose(left, arm_x, blade, torso_x, step=0.0):
+def stab_pose(left, arm_x, blade, lean, twist, curl=0.0, step=0.0, sink=0.0):
+    """One foot planted by the enemy's heels, the other braced behind; the whole trunk drives the blade."""
     return {
         "right_arm": {"rot": (arm_x, -14, 4), "pos": (0, 0, -0.6)},
         "blade": blade,
         "left_arm": left,
-        "torso": {"rot": (torso_x, -8, 0)},
-        "body": {"pos": (0, -0.2, step)},
+        "spine": {"lean": lean, "twist": twist, "tilt": 0, "curl": curl},
+        "body": {"pos": (0, -1.0 - sink, step)},
+        "feet": {"right": (-5.5, 3.2, 24), "left": (3.5, -2.8, 6)},
     }
 
 
-WINDUP = lambda left=GRAB_LEFT: stab_pose(left, -150, 272, 2)          # noqa: E731
+# Winding up: arched back, dagger shoulder pulled away, the mouth held. Striking: folds onto the back.
+WINDUP = lambda left=GRAB_LEFT: stab_pose(left, -150, 272, -7, -22, -8, 0.6)          # noqa: E731
 STRIKE = lambda deep=False: stab_pose(GRAB_LEFT, -66 if deep else -72,  # noqa: E731
-                                      306 if deep else 300, 14 if deep else 10, -0.4 if deep else -0.2)
+                                      306 if deep else 300, 15 if deep else 10, 16 if deep else 11,
+                                      16 if deep else 10, -1.2 if deep else -0.6, 1.0 if deep else 0.4)
 
 STAB = [
     (0.0, None, {  # reaching in from the creep (stood up)
         "right_arm": {"rot": (-40, -12, 6), "pos": (0, 0, 0)},
         "blade": 282,
         "left_arm": {"rot": (-60, 20, 0), "pos": (0, 0, 0)},
-        "torso": {"rot": (0, 0, 0)},
-        "body": {"pos": (0, 0, 0)},
+        "spine": {"lean": 10, "twist": 0, "tilt": 0, "curl": 12},
+        "body": {"pos": (0, -1.6, 0)},
+        "feet": {"right": (-3.5, 2.6, 14), "left": (3, -2.4, 4)},
     }),
-    (0.05, "easeOutCubic", stab_pose(GRAB_LEFT, -110, 300, 4)),   # hand over the mouth
+    (0.05, "easeOutCubic", stab_pose(GRAB_LEFT, -110, 300, -3, -8)),   # hand over the mouth
     (0.17, "easeOutQuad", WINDUP()),
     (0.25, "easeInQuad", STRIKE()),                                 # stab 1
     (0.45, "easeOutQuad", WINDUP()),
@@ -93,7 +98,7 @@ STAB = [
     (0.74, "easeOutQuad", WINDUP()),
     (0.85, "easeInExpo", STRIKE(True)),                             # stab 3, deep
     (0.95, "linear", STRIKE(True)),
-    (1.1, "easeInOutSine", stab_pose(RELEASE_LEFT, -50, 300, 6)),   # lets go
+    (1.1, "easeInOutSine", stab_pose(RELEASE_LEFT, -50, 300, 4, 6, 4)),   # lets go
 ]
 
 if __name__ == "__main__":

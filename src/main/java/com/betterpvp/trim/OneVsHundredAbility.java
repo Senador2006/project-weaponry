@@ -1,13 +1,17 @@
 package com.betterpvp.trim;
 
+import java.util.List;
+
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -37,6 +41,16 @@ public final class OneVsHundredAbility implements TrimAbility {
     }
 
     @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_ROAR;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SWORDS;
+    }
+
+    @Override
     public ServerConfig.TrimToggle config() {
         return ServerConfig.ONE_VS_HUNDRED;
     }
@@ -51,7 +65,9 @@ public final class OneVsHundredAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
-        ParticleBurst.of(new DustParticleOptions(COLOR, 1.5F), 40, 0.8, 1.0, 0.8, 0.0).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        TrimVisuals.fireRing(level, player.position(), 0.8, 24, COLOR, 0.28);
+        LegendaryEffects.shockRing(level, player.position(), 4.5, COLOR, 0);
+        LegendaryEffects.shockRing(level, player.position(), 2.8, 0xD9B8FF, 4);
         update(player, -1);
         return true;
     }
@@ -65,12 +81,15 @@ public final class OneVsHundredAbility implements TrimAbility {
 
     /** Counts the crowd and gives the levels it is worth; returns the level. */
     public static int update(ServerPlayer player, int age) {
-        int level = level(enemies(player));
+        List<LivingEntity> crowd = crowd(player);
+        int level = level(crowd.size());
         if (level > 0) {
             player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, COUNT_EVERY + 10, level - 1, true, true, true));
             player.addEffect(new MobEffectInstance(MobEffects.STRENGTH, COUNT_EVERY + 10, level - 1, true, true, true));
-            ParticleBurst.of(new DustParticleOptions(COLOR, 1.0F + level * 0.3F), 4 * level, 0.4, 0.8, 0.4, 0.0)
-                    .at(player.getX(), player.getY() + 1.0, player.getZ()).send(player.level());
+            TrimVisuals.flames(player.level(), player.position().add(0.0, 0.5, 0.0), 4 * level, 0.45, 0.45, COLOR, 0.13 + level * 0.03);
+            for (LivingEntity enemy : crowd.subList(0, Math.min(crowd.size(), 6))) { // each one of them feeds it
+                TrimVisuals.ray(player.level(), TrimVisuals.middle(enemy), player.position().add(0.0, 0.9, 0.0), COLOR, 0.05, 9);
+            }
         }
         if (age < 0 || age % 40 == 0) {
             player.sendOverlayMessage(Component.translatable("betterpvp.trim.one_vs_hundred.level", level).withStyle(ChatFormatting.LIGHT_PURPLE));
@@ -80,9 +99,13 @@ public final class OneVsHundredAbility implements TrimAbility {
 
     /** Enemy players and hostile mobs (and training dummies, to test with) inside the radius. */
     public static int enemies(ServerPlayer player) {
+        return crowd(player).size();
+    }
+
+    private static List<LivingEntity> crowd(ServerPlayer player) {
         double radius = ServerConfig.SPEC.isLoaded() ? ServerConfig.ONE_VS_HUNDRED_RADIUS.get() : 8.0;
         return player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(radius),
-                entity -> entity.distanceToSqr(player) <= radius * radius && counts(player, entity)).size();
+                entity -> entity.distanceToSqr(player) <= radius * radius && counts(player, entity));
     }
 
     private static boolean counts(ServerPlayer player, Entity entity) {

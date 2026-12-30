@@ -15,13 +15,13 @@ import com.betterpvp.combo.Combos;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
 import com.betterpvp.item.GrimReaperItem;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.PlaneParticleOptions;
 import com.betterpvp.registry.ModEffects;
 import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -75,8 +75,6 @@ public final class GrimReaper {
     private static final double SLASH_SPEED = 1.2;
     /** Height of the slash's hit box, in blocks. */
     private static final double SLASH_HEIGHT = 2.0;
-    private static final int SLASH_COLOR = 0x6A1FB0;
-    private static final DustParticleOptions DUST = new DustParticleOptions(SLASH_COLOR, 1.6F);
 
     private static final List<Slash> SLASHES = new ArrayList<>();
     /** True while the slash takes buffs away (lets the hearts of the Tridente de Sangue be stolen). */
@@ -215,19 +213,14 @@ public final class GrimReaper {
             return ap.subtract(ab.scale(t)).length();
         }
 
-        /** A crescent across the path, its tips trailing back. */
+        /**
+         * A crescent across the path, its tips trailing back, tilted like the uppercut that threw it. Each one lives a few
+         * ticks going slower than the slash, so the flight leaves fading copies behind.
+         */
         private void particles(Vec3 at, double half) {
-            // The crescent goes out every tick of the flight: one packet for the whole curve.
-            com.betterpvp.util.ParticleBurst crescent = com.betterpvp.util.ParticleBurst.of(DUST, 1, 0.0, 0.05, 0.0, 0.0);
-            int points = Math.max(5, (int) Math.round(half * 6));
-            for (int i = -points; i <= points; i++) {
-                double s = (double) i / points;
-                crescent.at(at.x + side.x * s * half - dir.x * 0.8 * s * s,
-                        at.y + side.y * s * half - dir.y * 0.8 * s * s,
-                        at.z + side.z * s * half - dir.z * 0.8 * s * s);
-            }
-            crescent.send(level);
-            level.sendParticles(ModParticles.REAPER_SOUL.get(), at.x, at.y, at.z, 3, half * 0.45, 0.25, half * 0.45, 0.01);
+            LegendaryEffects.plane(level, PlaneParticleOptions.along(ModParticles.REAPER_SLASH.get(), dir, 38.0, -20.0, half * 1.15), at,
+                    dir.x * 0.45, dir.y * 0.45, dir.z * 0.45);
+            level.sendParticles(ModParticles.REAPER_SOUL.get(), at.x, at.y, at.z, 2, half * 0.4, 0.2, half * 0.4, 0.01);
         }
     }
 
@@ -241,8 +234,10 @@ public final class GrimReaper {
             return; // blocked (a shield facing it) or immune
         }
         int stolen = reap(owner, target);
-        level.sendParticles(ModParticles.REAPER_SOUL.get(), target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.45, 0.3, 0.03);
-        level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY(0.6), target.getZ(), 3, 0.25, 0.3, 0.25, 0.02);
+        level.sendParticles(ModParticles.REAPER_SOUL.get(), target.getX(), target.getY(0.6), target.getZ(), 10, 0.3, 0.45, 0.3, 0.03);
+        if (stolen > 0) {
+            LegendaryEffects.stream(level, ModParticles.SOUL_STREAM.get(), target, owner, Math.min(24, 6 + stolen * 4)); // the buffs changing hands
+        }
         level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.7F);
         if (stolen > 0) {
             owner.sendOverlayMessage(Component.translatable("betterpvp.reaper.reaped", stolen).withStyle(ChatFormatting.DARK_PURPLE));

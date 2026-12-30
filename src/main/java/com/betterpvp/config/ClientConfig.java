@@ -25,6 +25,22 @@ public final class ClientConfig {
             .comment("Show the red particles of Sangramento (bleeding) and of the finishers")
             .define("showBlood", true);
 
+    static {
+        BUILDER.push("animations");
+    }
+
+    public static final ModConfigSpec.BooleanValue ANIMATED_ATTACKS = BUILDER
+            .comment("Each weapon has its own left-click swings instead of vanilla's")
+            .define("animatedAttacks", true);
+
+    public static final ModConfigSpec.BooleanValue ANIMATED_ATTACKS_FIRST_PERSON = BUILDER
+            .comment("Show those swings in your own first person too (off = vanilla's first-person hands)")
+            .define("animatedAttacksFirstPerson", true);
+
+    static {
+        BUILDER.pop();
+    }
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     public static BackSlotShow backSlotShow() {
@@ -33,6 +49,14 @@ public final class ClientConfig {
 
     public static boolean showBlood() {
         return !SPEC.isLoaded() || SHOW_BLOOD.getAsBoolean();
+    }
+
+    public static boolean animatedAttacks() {
+        return !SPEC.isLoaded() || ANIMATED_ATTACKS.getAsBoolean();
+    }
+
+    public static boolean animatedAttacksFirstPerson() {
+        return !SPEC.isLoaded() || ANIMATED_ATTACKS_FIRST_PERSON.getAsBoolean();
     }
 
     private ClientConfig() {}

@@ -92,8 +92,65 @@ public final class WeaponAnimations {
     // Staff finisher cutscene: the strikes on the body, then the sweep that sends it away
     public static final Identifier FINISHER_STAFF_STRIKES = id("finisher_staff_strikes");
     public static final Identifier FINISHER_STAFF_SWEEP = id("finisher_staff_sweep");
-    /** Trims for the Win (v1.3.0, tools/animations/trim.py): both hands pushed out when a trim ability goes off. */
+    // Trims for the Win (v1.3.0, tools/animations/trim.py): what a trim ability is cast with; a gesture per kind since v1.4.0
+    /** Both hands pushed out in front. */
     public static final Identifier TRIM_CAST = id("trim_cast");
+    /** An arm raised to the sky, that brings something down. */
+    public static final Identifier TRIM_CALL = id("trim_call");
+    /** Both arms raised to the sky, wide open. */
+    public static final Identifier TRIM_STORM = id("trim_storm");
+    /** Both fists brought down on the ground. */
+    public static final Identifier TRIM_SLAM = id("trim_slam");
+    /** Curled up, then the chest and arms thrown open. */
+    public static final Identifier TRIM_ROAR = id("trim_roar");
+    /** An arm thrust at the target. */
+    public static final Identifier TRIM_POINT = id("trim_point");
+    /** Arms crossed low, then swept up and out: something rises. */
+    public static final Identifier TRIM_SUMMON = id("trim_summon");
+    /** The forearms closed over the face, like a cloak. */
+    public static final Identifier TRIM_VEIL = id("trim_veil");
+    /** Something brought to the mouth. */
+    public static final Identifier TRIM_FEAST = id("trim_feast");
+    /** Head down, arms back: the charge of the Focinho. */
+    public static final Identifier TRIM_CHARGE = id("trim_charge");
+    /** Both arms swung around the body. */
+    public static final Identifier TRIM_WHIRL = id("trim_whirl");
+    /** The forearms knocked together in front of the chest. */
+    public static final Identifier TRIM_GUARD = id("trim_guard");
+    /** A hand turning the hands of a clock in the air. */
+    public static final Identifier TRIM_TIME = id("trim_time");
+    /** A hand over the brow, looking around. */
+    public static final Identifier TRIM_GAZE = id("trim_gaze");
+    /** The Vara Orbital thrown and reeled in. */
+    public static final Identifier ORBITAL_CAST = id("orbital_cast");
+    public static final Identifier ORBITAL_REEL = id("orbital_reel");
+
+    /** How a victim with a player's body takes a finisher's blows (v1.4.0, tools/animations/reactions.py). */
+    public static final Identifier HIT_LEFT = id("hit_left");
+    public static final Identifier HIT_RIGHT = id("hit_right");
+    public static final Identifier HIT_GUT = id("hit_gut");
+    public static final Identifier HIT_HEAVY = id("hit_heavy");
+
+    /** Combo perks (v1.4.0, tools/animations/perks.py): the flourish when one starts. */
+    private static final String PERK = "perk_";
+
+    /** The flourish of {@code type}'s perk, or null (the Lâmina do Abismo roars: {@link #ABYSS_BLADE_FURY}). */
+    public static Identifier perk(com.betterpvp.combo.ComboType type) {
+        return switch (type) {
+            case SWORD, KATANA, ATOMIC, GUARDIAN, MAIN_GAUCHE, GLADIATOR -> id(PERK + "blade");
+            case DUAL, TWINS -> id(PERK + "dual");
+            case AXE, MACE, BULWARK, EARTHBREAKER, THUNDER_HAMMER -> id(PERK + "heavy");
+            case SPEAR_LUNGE, TRIDENT, BLOOD_TRIDENT, STAFF, SCYTHE, REAPER -> id(PERK + "pole");
+            case DAGGER -> id(PERK + "dagger");
+            case GLOVE, BRAWLER -> id(PERK + "fists");
+            case BOW, CROSSBOW, SONIC_CROSSBOW, CART -> id(PERK + "ranged");
+            case ABYSS_BLADE, SPEAR_PIERCE, DRAGON_HALBERD -> null; // its own, or won while flying with an elytra
+        };
+    }
+
+    public static boolean isPerk(Identifier animation) {
+        return animation.getPath().startsWith(PERK);
+    }
 
     /**
      * The heavy attack charge for what {@code player} holds (the Lâmina do Abismo has its own Giro,

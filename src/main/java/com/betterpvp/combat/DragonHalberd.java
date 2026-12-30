@@ -6,7 +6,10 @@ import com.betterpvp.combo.Combos;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.item.DragonHalberdItem;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModAttachments;
+import com.betterpvp.registry.ModParticles;
+import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -129,11 +132,12 @@ public final class DragonHalberd {
             return;
         }
         Combos.hit(attacker, ComboType.DRAGON_HALBERD, victim);
+        LegendaryEffects.scatter(attacker.level(), ModParticles.DRAGON_FLAME.get(), victim, 5, 0.09);
         if (Combos.isPerkActive(attacker, ComboType.DRAGON_HALBERD)) {
             attacker.sendOverlayMessage(Component.translatable("betterpvp.dragon_halberd.wings").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
             ServerLevel level = attacker.level();
             level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.8F, 1.1F);
-            level.sendParticles(ParticleTypes.REVERSE_PORTAL, attacker.getX(), attacker.getY(1.0), attacker.getZ(), 60, 0.6, 0.5, 0.6, 0.12);
+            unfoldWings(level, attacker);
         }
     }
 
@@ -174,9 +178,40 @@ public final class DragonHalberd {
             }
         }
         if (wings && player.isFallFlying() && player instanceof ServerPlayer serverPlayer && player.tickCount % 2 == 0) {
-            serverPlayer.level().sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY(0.6), player.getZ(),
-                    2, 0.4, 0.2, 0.4, 0.01);
+            // A streak of fire off each wing tip.
+            Vec3 side = side(player).scale(1.25);
+            ParticleBurst.of(ModParticles.DRAGON_FLAME.get(), 1, 0.06, 0.06, 0.06, 0.004)
+                    .at(player.getX() + side.x, player.getY(0.5), player.getZ() + side.z)
+                    .at(player.getX() - side.x, player.getY(0.5), player.getZ() - side.z)
+                    .send(serverPlayer.level());
         }
+    }
+
+    /** To the right of where {@code player}'s body faces. */
+    private static Vec3 side(Player player) {
+        return Vec3.directionFromRotation(0.0F, player.getYRot() + 90.0F);
+    }
+
+    /** Asas do Dragão: two wings of fire open behind the back, bones first and then the membrane. */
+    private static void unfoldWings(ServerLevel level, ServerPlayer player) {
+        Vec3 side = side(player);
+        Vec3 behind = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(-0.35);
+        ParticleBurst wings = ParticleBurst.of(ModParticles.DRAGON_FLAME.get(), 0, 0.0, 0.0, 0.0, 1.0);
+        for (int s = -1; s <= 1; s += 2) {
+            for (int i = 0; i <= 16; i++) {
+                double k = i / 16.0;
+                double out = 0.25 + 1.95 * k;
+                double top = 1.35 + 1.0 * Math.sin(Math.PI * Math.min(1.0, k * 0.75 + 0.1));
+                // The membrane hangs from the bone in scallops, down to nothing at the tip.
+                double hang = 1.25 * (1.0 - k * k) * (0.72 + 0.28 * Math.abs(Math.cos(k * Math.PI * 3.0)));
+                for (double y = 0.0; y <= hang; y += 0.2) {
+                    wings.at(player.getX() + side.x * out * s + behind.x * (1.0 + k), player.getY() + top - y,
+                            player.getZ() + side.z * out * s + behind.z * (1.0 + k), side.x * s * 0.05 * k, 0.012, side.z * s * 0.05 * k);
+                }
+            }
+        }
+        wings.send(level);
+        LegendaryEffects.shockRing(level, player.position(), 2.4, LegendaryEffects.DRAGON, 0);
     }
 
     /** One server tick of the holder (public for the GameTests). */
@@ -222,13 +257,18 @@ public final class DragonHalberd {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 0.7F, 1.3F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.6F);
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY(0.5), player.getZ(), 40, 0.4, 0.6, 0.4, 0.15);
+        LegendaryEffects.shockRing(level, player.position(), 2.6, LegendaryEffects.DRAGON, 0);
+        LegendaryEffects.circle(level, ModParticles.DRAGON_FLAME.get(), player.position().add(0.0, 0.15, 0.0), 0.5, 18, 0.12, 0.04);
     }
 
     private static void cargaTick(ServerPlayer player, CombatState state, long now) {
         ServerLevel level = player.level();
-        level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.2, player.getZ(), 4, 0.3, 0.15, 0.3, 0.01);
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, player.getX(), player.getY(0.6), player.getZ(), 3, 0.25, 0.3, 0.25, 0.02);
+        // Fire at the heels and off the shoulders: behind the run, so it doesn't cover the holder's own view.
+        Vec3 behind = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(-0.45);
+        ParticleBurst.of(ModParticles.DRAGON_FLAME.get(), 2, 0.16, 0.12, 0.16, 0.012)
+                .at(player.getX() + behind.x, player.getY() + 0.2, player.getZ() + behind.z)
+                .at(player.getX() + behind.x, player.getY(0.6), player.getZ() + behind.z)
+                .send(level);
         if ((now & 1) == 0) {
             state.dragonTrail.addLast(new double[] {player.getX(), player.getY(), player.getZ(), now + TRAIL_TICKS});
         }
@@ -261,7 +301,7 @@ public final class DragonHalberd {
         ServerLevel level = player.level();
         int fire = ServerConfig.DRAGON_FIRE_TICKS.getAsInt();
         AABB area = player.getBoundingBox().inflate(TRAIL_RADIUS);
-        com.betterpvp.util.ParticleBurst flames = com.betterpvp.util.ParticleBurst.of(ParticleTypes.FLAME, 1, 0.2, 0.05, 0.2, 0.005);
+        ParticleBurst flames = ParticleBurst.of(ModParticles.DRAGON_FLAME.get(), 1, 0.2, 0.05, 0.2, 0.005);
         for (double[] p : state.dragonTrail) {
             area = area.minmax(new AABB(p[0], p[1], p[2], p[0], p[1] + 1.8, p[2]).inflate(TRAIL_RADIUS));
             if (((long) p[3] + now) % 4 == 0) {
@@ -325,7 +365,7 @@ public final class DragonHalberd {
         copy.setDeltaMovement(Vec3.ZERO);
         item.discard();
         target.addFreshEntity(copy);
-        target.sendParticles(ParticleTypes.REVERSE_PORTAL, copy.getX(), copy.getY() + 0.5, copy.getZ(), 40, 0.3, 0.6, 0.3, 0.1);
+        LegendaryEffects.circle(target, ModParticles.DRAGON_FLAME.get(), copy.position(), 0.4, 20, 0.05, 0.12);
         target.playSound(null, copy.getX(), copy.getY(), copy.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.6F);
     }
 

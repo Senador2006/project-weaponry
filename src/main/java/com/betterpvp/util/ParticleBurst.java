@@ -27,6 +27,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class ParticleBurst {
     /** Vanilla's {@code sendParticles} range (the client also drops particles farther than this). */
     private static final double RANGE = 32.0;
+    /** For the types drawn whatever the particle settings (a beam, a mark on the ground): they are to be seen from afar too. */
+    private static final double FAR_RANGE = 96.0;
 
     private final ParticleOptions particle;
     private final int count;
@@ -101,7 +103,7 @@ public final class ParticleBurst {
         }
         ParticleBurstPayload payload = new ParticleBurstPayload(particle, originX, originY, originZ, count,
                 (float) xDist, (float) yDist, (float) zDist, (float) speed, Arrays.copyOf(points, size));
-        double reach = RANGE + Math.sqrt(radiusSqr);
+        double reach = (particle.getType().getOverrideLimiter() ? FAR_RANGE : RANGE) + Math.sqrt(radiusSqr);
         double reachSqr = reach * reach;
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(originX, originY, originZ) > reachSqr) {
@@ -117,14 +119,15 @@ public final class ParticleBurst {
 
     /** One vanilla packet per point (each checks its own range), for a client without the mod. */
     private void sendVanilla(ServerLevel level, ServerPlayer player) {
+        boolean far = particle.getType().getOverrideLimiter();
         for (int i = 0; i + stride <= size; i += stride) {
             double x = originX + points[i];
             double y = originY + points[i + 1];
             double z = originZ + points[i + 2];
             if (stride == 6) {
-                level.sendParticles(player, particle, false, false, x, y, z, 0, points[i + 3], points[i + 4], points[i + 5], speed);
+                level.sendParticles(player, particle, far, false, x, y, z, 0, points[i + 3], points[i + 4], points[i + 5], speed);
             } else {
-                level.sendParticles(player, particle, false, false, x, y, z, count, xDist, yDist, zDist, speed);
+                level.sendParticles(player, particle, far, false, x, y, z, count, xDist, yDist, zDist, speed);
             }
         }
     }

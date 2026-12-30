@@ -1,11 +1,15 @@
 package com.betterpvp.trim;
 
+import org.jspecify.annotations.Nullable;
+
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,11 +23,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import org.jspecify.annotations.Nullable;
 
 /**
  * Guarda Perfeita (v1.3.2; Ala, Sentinela, Ala, Sentinela, all iron), for the shield players of UHC:
@@ -35,11 +39,22 @@ import org.jspecify.annotations.Nullable;
 public final class PerfectGuardAbility implements TrimAbility {
     public static final String NAME = "perfect_guard";
     public static final String ID = BetterPvP.MODID + ":" + NAME;
+    private static final int STEEL = 0xFFD98A;
     private static final Identifier MAX_ABSORPTION = Identifier.fromNamespaceAndPath(BetterPvP.MODID, "trim.perfect_guard");
 
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_GUARD;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SHIELD;
     }
 
     @Override
@@ -61,7 +76,13 @@ public final class PerfectGuardAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.2F, 0.7F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.5F, 1.5F);
-        ParticleBurst.of(ParticleTypes.WAX_ON, 24, 0.6, 0.9, 0.6, 0.2).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        ParticleBurst plates = TrimVisuals.plates(0.55, STEEL, 22);
+        for (int i = 0; i < 6; i++) { // a wall of plates closing around the player
+            double a = Math.PI / 3.0 * i;
+            plates.at(player.getX() + Math.cos(a) * 1.15, player.getY() + 0.75, player.getZ() + Math.sin(a) * 1.15, Math.cos(a), 0.0, Math.sin(a));
+        }
+        plates.send(level);
+        LegendaryEffects.shockRing(level, player.position(), 2.4, STEEL, 0);
         undisable(player);
         return true;
     }
@@ -70,7 +91,7 @@ public final class PerfectGuardAbility implements TrimAbility {
     public void tick(ServerPlayer player, TrimState state, int age) {
         undisable(player);
         if (age % 10 == 0 && player.isUsingItem() && shield(player) != null) {
-            ParticleBurst.of(ParticleTypes.WAX_ON, 3, 0.5, 0.7, 0.5, 0.0).at(player.getX(), player.getY() + 1.0, player.getZ()).send(player.level());
+            plate(player, Vec3.directionFromRotation(0.0F, player.getYRot()), 0.42, 12);
         }
     }
 
@@ -139,7 +160,16 @@ public final class PerfectGuardAbility implements TrimAbility {
             attacker.knockback(knockback, player.getX() - attacker.getX(), player.getZ() - attacker.getZ(), source, damage);
             attacker.hurtMarked = true;
         }
-        ParticleBurst.of(ParticleTypes.CRIT, 8, 0.3, 0.3, 0.3, 0.2).at(player.getX(), player.getY(0.6), player.getZ()).send(level);
+        Vec3 from = source.getSourcePosition();
+        Vec3 toward = from == null ? Vec3.directionFromRotation(0.0F, player.getYRot()) : new Vec3(from.x - player.getX(), 0.0, from.z - player.getZ());
+        plate(player, toward.lengthSqr() < 1.0E-4 ? new Vec3(0.0, 0.0, 1.0) : toward.normalize(), 0.62, 9);
+        TrimVisuals.burst(level, player, 12, STEEL, 0.1, 0.2);
+    }
+
+    /** A plate in front of the player's chest (below its own eyes), facing {@code out}. */
+    private static void plate(ServerPlayer player, Vec3 out, double size, int ticks) {
+        TrimVisuals.plates(size, STEEL, ticks).at(player.getX() + out.x * 1.05, player.getY() + 0.8, player.getZ() + out.z * 1.05, out.x, 0.0, out.z)
+                .send(player.level());
     }
 
     private static double maxAbsorption() {

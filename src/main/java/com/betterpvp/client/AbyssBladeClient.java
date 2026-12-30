@@ -7,6 +7,7 @@ import com.betterpvp.BetterPvP;
 import com.betterpvp.client.animation.ModAnimations;
 import com.betterpvp.combat.AbyssBlade;
 import com.betterpvp.combat.Earthbreaker;
+import com.betterpvp.config.ClientConfig;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
@@ -125,7 +126,8 @@ public final class AbyssBladeClient {
         } else if (newSwing) {
             state.swingTicks = weapon.swingTicks;
             state.pose = Pose.SWING;
-            ModAnimations.playOn(player, LAYER, weapon.swing, 1); // restarts on every swing
+            // Restarts on every swing.
+            ModAnimations.playOn(player, LAYER, weapon.swing, 1, !ModAnimations.isPlaying(player) && ClientConfig.animatedAttacksFirstPerson());
         } else if (state.swingTicks <= 0 || state.pose != Pose.SWING) {
             set(player, state, Pose.HOLD, weapon.hold, state.pose == Pose.NONE ? 4 : 3);
         }

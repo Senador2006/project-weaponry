@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * Server → client: play (or stop, when empty) a Player Animation Core animation on a player,
+ * Server → client: play (or stop, when empty) a Player Animation Library animation on a player,
  * so everyone nearby sees it. The acting player animates locally and isn't sent this.
  */
 public record PlayAnimationPayload(int entityId, Optional<Identifier> animation) implements CustomPacketPayload {

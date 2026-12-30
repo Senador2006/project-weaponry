@@ -22,7 +22,7 @@ import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEve
 
 /**
  * Draws the slide: the whole body leans back around the hips and drops toward the ground
- * (feet first, like a football slide), while Player Animation Core poses the arms, legs and head.
+ * (feet first, like a football slide), while Player Animation Library poses the arms, legs and head.
  *
  * The player's real pose during a slide is SWIMMING (for the 0.6-block hitbox), so the vanilla
  * swim/crawl rendering is switched off here while the slide visual is active.

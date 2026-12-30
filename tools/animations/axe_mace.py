@@ -81,7 +81,7 @@ AXE_SLAM = [
     # A full forward flip on the way down (body bone rotates the whole model around the hips),
     # the weapon whipping around with it into the impact.
     (0.0, None, {**AIRBORNE, "body": {"pos": (0, 0, 0), "rot": (0, 0, 0)}}),
-    (0.06, "easeInQuad", {"body": {"pos": (0, 0, 0), "rot": (-120, 0, 0)}}),
+    (0.06, "easeInQuad", {"body": {"pos": (0, 0, 0), "rot": (120, 0, 0)}}),
     (0.09, "easeInQuad", {  # coming over the top
         "right_arm": {"rot": (-140, -2, 6), "pos": (0, 0, 0)},
         "blade": 110,
@@ -91,11 +91,11 @@ AXE_SLAM = [
         "head": {"rot": (0, 0, 0)},
         "right_leg": {"rot": (-30, 0, 5), "pos": (0, 0, 1.5)},
         "left_leg": {"rot": (14, 0, -5), "pos": (0, 0, 1.5)},
-        "body": {"pos": (0, 0, 0), "rot": (-250, 0, 0)},
+        "body": {"pos": (0, 0, 0), "rot": (250, 0, 0)},
     }),
-    (0.17, "easeOutExpo", {**SLAMMED, "body": {"pos": (0, -2.4, -0.6), "rot": (-360, 0, 0)},
+    (0.17, "easeOutExpo", {**SLAMMED, "body": {"pos": (0, -2.4, -0.6), "rot": (360, 0, 0)},
                            **{k: v for k, v in legs(-40, 40, z=3.8, spread=7).items() if k != "body"}}),  # impact
-    (0.4, "easeOutSine", {**SLAMMED, "body": {"pos": (0, -1.6, -0.4), "rot": (-360, 0, 0)}}),
+    (0.4, "easeOutSine", {**SLAMMED, "body": {"pos": (0, -1.6, -0.4), "rot": (360, 0, 0)}}),
 ]
 
 # ------------------------------------------------------------------ mace
@@ -106,17 +106,17 @@ FALL_A = {
     "blade": 200,
     "grab": (0.0, 0.3),
     "left_arm": {"rot": (-160, 10, 0), "pos": (0, 0, 0.6)},
-    "torso": {"rot": (-10, 0, 0)},
-    "head": {"rot": (24, 0, 0)},  # looking down at the target
-    "right_leg": {"rot": (-40, 0, 8), "pos": (0, 0, 0)},
-    "left_leg": {"rot": (16, 0, -10), "pos": (0, 0, 0)},
+    "spine": {"lean": -12, "twist": 6, "tilt": 0, "curl": -18},  # arched like a bow under the mace
+    "head": {"rot": (30, 0, 0)},  # looking down at the target
+    "right_leg": {"rot": (-62, 0, 10), "pos": (0, 0, 0), "bend": 84},
+    "left_leg": {"rot": (14, 0, -8), "pos": (0, 0, 0), "bend": 52},
 }
 FALL_B = {**FALL_A,
           "right_arm": {"rot": (-176, 4, 18), "pos": (0, 0, 0.6)},
           "blade": 206,
-          "torso": {"rot": (-14, 2, 0)},
-          "right_leg": {"rot": (-30, 0, 10), "pos": (0, 0, 0)},
-          "left_leg": {"rot": (24, 0, -12), "pos": (0, 0, 0)}}
+          "spine": {"lean": -16, "twist": 9, "tilt": 0, "curl": -24},
+          "right_leg": {"rot": (-52, 0, 12), "pos": (0, 0, 0), "bend": 70},
+          "left_leg": {"rot": (24, 0, -10), "pos": (0, 0, 0), "bend": 66}}
 MACE_FALL = [
     (0.0, None, FALL_A),
     (0.5, "easeInOutSine", FALL_B),

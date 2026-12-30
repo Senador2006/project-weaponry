@@ -59,13 +59,13 @@ public class AltarBlock extends Block {
     /** How an altar looks and feels: title colour and the particles rising from its basin. */
     public enum Kind implements StringRepresentable {
         BLOOD(ChatFormatting.DARK_RED, 0xC0182B, () -> ModParticles.BLOOD.get()),
-        REAPER(ChatFormatting.DARK_AQUA, 0x7A2BD0, () -> ParticleTypes.SCULK_SOUL),
-        ABYSS(ChatFormatting.DARK_RED, 0xF0601E, () -> ParticleTypes.SMALL_FLAME),
-        ROYAL(ChatFormatting.GOLD, 0xF5C842, () -> ParticleTypes.WAX_ON),
-        EARTH(ChatFormatting.YELLOW, 0xB8823A, () -> ParticleTypes.DUST_PLUME),
-        THUNDER(ChatFormatting.AQUA, 0x57D6FF, () -> ParticleTypes.ELECTRIC_SPARK),
+        REAPER(ChatFormatting.DARK_AQUA, 0x7A2BD0, () -> ModParticles.REAPER_SOUL.get()),
+        ABYSS(ChatFormatting.DARK_RED, 0xF0601E, () -> ModParticles.ABYSS_MOTE.get()),
+        ROYAL(ChatFormatting.GOLD, 0xF5C842, () -> ModParticles.CROWN_GLINT.get()),
+        EARTH(ChatFormatting.YELLOW, 0xB8823A, () -> ModParticles.AMBER_EMBER.get()),
+        THUNDER(ChatFormatting.AQUA, 0x57D6FF, () -> ModParticles.THUNDER_ARC.get()),
         ECHO(ChatFormatting.DARK_AQUA, 0x18A89A, () -> ParticleTypes.SCULK_CHARGE_POP),
-        DRAGON(ChatFormatting.LIGHT_PURPLE, 0xE46FD6, () -> ParticleTypes.REVERSE_PORTAL),
+        DRAGON(ChatFormatting.LIGHT_PURPLE, 0xE46FD6, () -> ModParticles.DRAGON_FLAME.get()),
         /** v1.2.0: on the terrace of the Torre do Vento. */
         WIND(ChatFormatting.GREEN, 0x9CE8C0, () -> ParticleTypes.CHERRY_LEAVES);
 

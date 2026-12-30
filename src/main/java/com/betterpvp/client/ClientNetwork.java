@@ -35,7 +35,13 @@ public final class ClientNetwork {
         Entity entity = context.player().level().getEntity(payload.entityId());
         if (entity instanceof Player player) {
             payload.animation().ifPresentOrElse(
-                    animation -> ModAnimations.play(player, animation, REMOTE_FADE_TICKS),
+                    animation -> {
+                        if (com.betterpvp.combat.WeaponAnimations.isPerk(animation)) {
+                            AttackAnimations.playPerk(player, animation);
+                        } else {
+                            ModAnimations.play(player, animation, REMOTE_FADE_TICKS);
+                        }
+                    },
                     () -> ModAnimations.stop(player));
         }
     }

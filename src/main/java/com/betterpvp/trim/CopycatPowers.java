@@ -8,6 +8,8 @@ import org.jspecify.annotations.Nullable;
 import com.betterpvp.BetterPvP;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.movement.MovementRules;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.core.BlockPos;
@@ -300,7 +302,9 @@ public final class CopycatPowers {
                 target.push(away.x * 1.5, 0.4, away.z * 1.5);
                 target.hurtMarked = true;
             }
-            ParticleBurst.of(ParticleTypes.POOF, 40, 2.0, 0.4, 2.0, 0.1).at(player.getX(), player.getY() + 0.5, player.getZ()).send(level);
+            LegendaryEffects.shockRing(level, player.position(), 5.0, 0xC9B8A0, 0);
+            LegendaryEffects.shockRing(level, player.position(), 3.2, 0xFFFFFF, 3);
+            ParticleBurst.of(ParticleTypes.POOF, 14, 2.0, 0.2, 2.0, 0.05).at(player.getX(), player.getY() + 0.3, player.getZ()).send(level);
             play(player, SoundEvents.RAVAGER_ROAR, 1.0F);
             return true;
         }
@@ -316,7 +320,8 @@ public final class CopycatPowers {
                 target.hurtMarked = true;
             }
             play(player, SoundEvents.IRON_GOLEM_ATTACK, 1.0F);
-            ParticleBurst.of(ParticleTypes.CRIT, 30, 2.0, 0.3, 2.0, 0.2).at(player.getX(), player.getY() + 0.3, player.getZ()).send(level);
+            LegendaryEffects.shockRing(level, player.position(), 4.5, 0xE8DCC4, 0);
+            LegendaryEffects.shockRing(level, player.position(), 2.8, 0xFFFFFF, 3);
             return true;
         }
     };
@@ -326,7 +331,8 @@ public final class CopycatPowers {
         public boolean activate(ServerPlayer player, TrimState state) {
             for (LivingEntity target : around(player, 8.0)) {
                 target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, 60, 0), player);
-                ParticleBurst.of(ParticleTypes.END_ROD, 10, 0.3, 0.6, 0.3, 0.02).at(target.getX(), target.getY(0.5), target.getZ()).send(player.level());
+                TrimVisuals.motes(player.level(), TrimVisuals.middle(target), 12, 0.4, 0.8, 0xD59BE6, 0.11);
+                LegendaryEffects.shockRing(player.level(), target.position(), 1.2, 0xD59BE6, 0);
             }
             play(player, SoundEvents.SHULKER_SHOOT, 1.0F);
             return true;

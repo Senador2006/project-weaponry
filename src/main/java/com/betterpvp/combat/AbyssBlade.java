@@ -9,9 +9,12 @@ import com.betterpvp.config.ComboConfig;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.item.AbyssBladeItem;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.PlaneParticleOptions;
 import com.betterpvp.registry.ModAttachments;
 import com.betterpvp.registry.ModEffects;
 import com.betterpvp.registry.ModParticles;
+import com.betterpvp.util.ParticleBurst;
 import com.betterpvp.util.ServerScheduler;
 
 import net.minecraft.ChatFormatting;
@@ -218,7 +221,7 @@ public final class AbyssBlade {
         } finally {
             state.bladeSweeping = false;
         }
-        arcParticles(attacker, look, halfAngle, Math.min(reach - 0.5, 2.5));
+        sweepEffect(attacker, look, halfAngle, Math.min(reach, 3.2));
         level.playSound(null, attacker.getX(), attacker.getY(), attacker.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 1.0F, 0.6F);
     }
@@ -253,7 +256,7 @@ public final class AbyssBlade {
         if (first != null) {
             countSwing(player, first, 2);
         }
-        arcParticles(player, horizontal(player.getViewVector(1.0F)), Math.PI, radius * 0.6);
+        spinEffect(player, radius);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.PLAYERS, 1.2F, 0.45F);
     }
@@ -280,17 +283,39 @@ public final class AbyssBlade {
         return flat.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : flat.normalize();
     }
 
-    private static void arcParticles(ServerPlayer player, Vec3 look, double halfAngle, double radius) {
-        ServerLevel level = player.level();
-        int steps = Math.max(2, (int) Math.round(halfAngle / Math.toRadians(30.0)));
-        com.betterpvp.util.ParticleBurst arc = com.betterpvp.util.ParticleBurst.of(ModParticles.ABYSS_SWEEP.get(), 1, 0.0, 0.0, 0.0, 0.0);
-        for (int i = -steps; i <= steps; i++) {
-            double a = halfAngle * i / steps;
-            double x = look.x * Math.cos(a) - look.z * Math.sin(a);
-            double z = look.x * Math.sin(a) + look.z * Math.cos(a);
-            arc.at(player.getX() + x * radius, player.getY(0.55), player.getZ() + z * radius);
+    /** The blade's arc in front of {@code player}: a crescent lying on the plane of the swing, shedding black fire. */
+    private static void sweepEffect(ServerPlayer player, Vec3 look, double halfAngle, double radius) {
+        boolean toTheLeft = player.getRandom().nextBoolean();
+        crescent(player, look, radius, (toTheLeft ? -1 : 1) * (8.0 + player.getRandom().nextInt(12)), toTheLeft, 0);
+        wake(player, look, halfAngle * 0.85, radius);
+    }
+
+    /** The spin: three crescents, each picking up where the last one ends. */
+    private static void spinEffect(ServerPlayer player, double radius) {
+        Vec3 look = horizontal(player.getViewVector(1.0F));
+        for (int i = 0; i < 3; i++) {
+            crescent(player, look.yRot((float) (Math.PI * 2.0 / 3.0 * i)), radius, 5.0 - 5.0 * i, true, i * 2);
         }
-        arc.send(level);
+        wake(player, look, Math.PI, radius);
+        LegendaryEffects.shockRing(player.level(), player.position(), radius, LegendaryEffects.CRIMSON, 2);
+    }
+
+    private static void crescent(ServerPlayer player, Vec3 look, double radius, double roll, boolean toTheLeft, int delay) {
+        LegendaryEffects.plane(player.level(),
+                PlaneParticleOptions.along(ModParticles.ABYSS_SWEEP.get(), look, 0.0, roll, toTheLeft ? radius : -radius),
+                new Vec3(player.getX(), player.getY(0.55), player.getZ()), delay, 0.0, 0.0);
+    }
+
+    private static void wake(ServerPlayer player, Vec3 look, double halfAngle, double radius) {
+        ParticleBurst wake = ParticleBurst.of(ModParticles.ABYSS_MOTE.get(), 0, 0.0, 0.0, 0.0, 1.0);
+        int flakes = 4 + (int) Math.round(halfAngle * 5.0);
+        for (int i = 0; i < flakes; i++) {
+            Vec3 way = look.yRot((float) (halfAngle * (player.getRandom().nextDouble() * 2.0 - 1.0)));
+            double r = radius * (0.75 + 0.25 * player.getRandom().nextDouble());
+            wake.at(player.getX() + way.x * r, player.getY(0.4 + 0.3 * player.getRandom().nextDouble()), player.getZ() + way.z * r,
+                    way.x * 0.05, 0.02, way.z * 0.05);
+        }
+        wake.send(player.level());
     }
 
     /** {@code hits} Massacre hits; starts the Fúria if they complete the combo. */
@@ -315,7 +340,12 @@ public final class AbyssBlade {
         ServerLevel level = player.level();
         ServerCombat.broadcastAnimation(player, WeaponAnimations.ABYSS_BLADE_FURY, true); // the roar
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_ROAR, SoundSource.PLAYERS, 0.8F, 0.7F);
-        level.sendParticles(ModParticles.BLOOD.get(), player.getX(), player.getY(0.6), player.getZ(), 30, 0.4, 0.6, 0.4, 0.05);
+        // The roar: a crimson ring runs out from the feet and black fire bursts up around them. While it lasts, the
+        // effect itself sheds the same fire (FuryEffect).
+        LegendaryEffects.shockRing(level, player.position(), 3.5, LegendaryEffects.CRIMSON, 0);
+        LegendaryEffects.shockRing(level, player.position(), 2.2, LegendaryEffects.CRIMSON, 4);
+        LegendaryEffects.circle(level, ModParticles.ABYSS_MOTE.get(), player.position().add(0.0, 0.1, 0.0), 0.7, 28, 0.06, 0.16);
+        LegendaryEffects.scatter(level, ModParticles.ABYSS_MOTE.get(), player, 20, 0.12);
         player.sendOverlayMessage(Component.translatable("betterpvp.abyss_blade.fury").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
     }
 
