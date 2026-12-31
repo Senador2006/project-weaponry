@@ -943,6 +943,11 @@ public final class ServerConfig {
                     "bigger radius takes longer but never freezes the server.")
             .defineInRange("altarCompassRadius", 12, 1, 64);
 
+    public static final ModConfigSpec.IntValue ALTAR_CEREMONY_TICKS = BUILDER
+            .comment("How long an altar ritual's ceremony takes, in ticks (v1.4.0): the offerings are drawn into the weapon,",
+                    "the lightning strikes and the result goes to the player. 0 = the weapon changes in the hand at once.")
+            .defineInRange("altarCeremonyTicks", 60, 0, 200);
+
     // ---------------------------------------------------------------- rare drops (v1.3.3)
     static {
         BUILDER.pop();

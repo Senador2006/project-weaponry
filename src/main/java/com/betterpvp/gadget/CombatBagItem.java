@@ -4,6 +4,8 @@ import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
 
+import com.betterpvp.combat.ServerCombat;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.registry.ModDataComponents;
 
 import net.minecraft.ChatFormatting;
@@ -68,7 +70,8 @@ public class CombatBagItem extends Item {
             return false;
         }
         gadget.throwFrom((ServerLevel) player.level(), player, one);
-        player.swing(InteractionHand.MAIN_HAND, true);
+        // thrown with the free hand (v1.4.0): the one with the weapon stays ready
+        ServerCombat.broadcastAnimation(player, WeaponAnimations.leftHanded(gadget.throwGesture()), true);
         if (!player.hasInfiniteMaterials()) {
             bag.set(ModDataComponents.COMBAT_BAG.get(), contents.spendSelected());
         }

@@ -4,7 +4,7 @@
     "property": "minecraft:display_context",
     "cases": [
       {
-        "when": "fixed",
+        "when": ["fixed", "none"],
         "model": {
           "type": "minecraft:model",
           "model": "betterpvp:item/netherite_katana_sheathed"

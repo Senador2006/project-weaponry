@@ -1,6 +1,8 @@
 package com.betterpvp.backslot;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.ServerCombat;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.combat.WeaponRules;
 import com.betterpvp.registry.ModAttachments;
 
@@ -138,6 +140,9 @@ public final class BackSlot {
         }
         player.stopUsingItem();
         player.inventoryMenu.broadcastChanges();
+        show(player); // now, not on the next check: the weapon would show in both places
+        // the hand goes to where the weapon is carried (v1.4.0); only for show, the trade is already done
+        ServerCombat.broadcastAnimation(player, WeaponAnimations.reach(back.isEmpty() ? hand : back, back.isEmpty()), true);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC.value(),
                 SoundSource.PLAYERS, 0.8F, 1.2F);
     }
@@ -183,6 +188,10 @@ public final class BackSlot {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % CHECK_EVERY != 0) {
             return;
         }
+        show(player);
+    }
+
+    private static void show(ServerPlayer player) {
         BackItems now = pick(player);
         if (!now.sameAs(player.getData(ModAttachments.BACK_ITEMS))) {
             player.setData(ModAttachments.BACK_ITEMS, now); // synced to everyone tracking the player

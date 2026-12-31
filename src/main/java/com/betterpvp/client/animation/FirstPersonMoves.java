@@ -105,7 +105,23 @@ public final class FirstPersonMoves {
     /** Where each hand was when the move started: it blends from there. */
     private static final Map<InteractionHand, float[]> FROM = new HashMap<>();
 
+    /** Seconds into a throw when the thing thrown leaves the hand (gestures.py). */
+    private static final float RELEASE = 0.08F;
+    /** Thrown from the combat bag: shown in the empty off hand until it leaves it. */
+    private static ItemStack inOffHand = ItemStack.EMPTY;
+
+    /**
+     * The last move drew the weapon from the back: vanilla would hold a weapon just changed low until its
+     * attack recharges, so it would sink again right after coming up. It stays up instead.
+     */
+    private static boolean drawn;
+
     // ------------------------------------------------------------------ playing
+
+    /** The next move is a throw with the off hand, of {@code stack} (which was never in it). Call it before playing. */
+    public static void showInOffHand(ItemStack stack) {
+        inOffHand = stack;
+    }
 
     /** Plays {@code animation}'s first-person twin. False if {@code player} isn't the local one or there is none. */
     static boolean play(net.minecraft.world.entity.Entity player, Identifier animation, int fade) {
@@ -118,6 +134,7 @@ public final class FirstPersonMoves {
             return false;
         }
         begin(next, Math.max(1, Math.min(fade, 3)));
+        drawn = animation.getPath().startsWith("draw_");
         return true;
     }
 
@@ -135,6 +152,7 @@ public final class FirstPersonMoves {
             FROM.put(hand, pose == null ? REST : pose);
         }
         move = next;
+        drawn = false;
         active = true;
         startedAt = now;
         fadeTicks = fade;
@@ -191,11 +209,28 @@ public final class FirstPersonMoves {
         }
         float now = now(event.getPartialTick());
         float[] pose = pose(hand, now);
+        boolean up = drawn && hand == InteractionHand.MAIN_HAND;
+        float swing = 0.0F;
+        if (pose == null && up) {
+            if (event.getEquipProgress() < 0.05F) {
+                drawn = false; // recharged: vanilla holds it here too
+                return;
+            }
+            pose = REST;
+            swing = event.getSwingProgress();
+        }
         if (pose == null) {
             return;
         }
         ItemStack stack = hand == InteractionHand.OFF_HAND && WeaponRules.wearsGloves(player)
                 ? player.getMainHandItem() : event.getItemStack();
+        if (hand == InteractionHand.OFF_HAND && !inOffHand.isEmpty()) {
+            if ((now - startedAt) / 20.0F >= RELEASE) {
+                inOffHand = ItemStack.EMPTY;
+            } else if (stack.isEmpty()) {
+                stack = inOffHand;
+            }
+        }
         event.setCanceled(true);
         HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
         float side = arm == HumanoidArm.RIGHT ? 1.0F : -1.0F;
@@ -208,7 +243,7 @@ public final class FirstPersonMoves {
         poses.translate(-side * HAND_X, -HAND_Y, -HAND_Z);
         // The move replaces vanilla's swing; its "item lowered while the attack recharges" comes back at the end.
         minecraft.gameRenderer.itemInHandRenderer.submitArmWithItem(player, event.getPartialTick(), event.getInterpolatedPitch(),
-                hand, 0.0F, stack, event.getEquipProgress() * settled(now), poses, event.getSubmitNodeCollector(), event.getPackedLight());
+                hand, swing, stack, up ? 0.0F : event.getEquipProgress() * settled(now), poses, event.getSubmitNodeCollector(), event.getPackedLight());
         poses.popPose();
     }
 

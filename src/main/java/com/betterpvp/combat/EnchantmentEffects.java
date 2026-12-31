@@ -133,6 +133,7 @@ public final class EnchantmentEffects {
             MovementState movement = player.getData(ModAttachments.MOVEMENT);
             movement.grappleAllowedUntil = level.getGameTime() + GRAPPLE_WINDOW_TICKS;
             PacketDistributor.sendToPlayer(player, new GrapplePayload(hit.getLocation()));
+            ServerCombat.broadcastAnimation(player, WeaponAnimations.GRAPPLE_FLY); // the others see the pose
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CROSSBOW_LOADING_END.value(),
                     SoundSource.PLAYERS, 0.5F, 1.4F);
             level.playSound(null, player.getX(), player.getY(), player.getZ(), ModSounds.GRAPPLE_REEL.get(),

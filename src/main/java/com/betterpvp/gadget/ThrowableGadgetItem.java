@@ -57,6 +57,7 @@ public abstract class ThrowableGadgetItem extends Item implements BagGadget {
         } else {
             Gadgets.startSharedCooldown(player); // the client shows the darkened icons at once
         }
+        com.betterpvp.combat.Gestures.thrown(player, hand, throwGesture());
         stack.consume(1, player);
         return InteractionResult.SUCCESS;
     }

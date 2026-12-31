@@ -2,6 +2,8 @@ package com.betterpvp.throwing;
 
 import java.util.function.Consumer;
 
+import com.betterpvp.combat.Gestures;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.gadget.Gadgets;
 import com.betterpvp.registry.ModDataComponents;
@@ -141,6 +143,7 @@ public class ThrowingWeaponItem extends Item {
         } else {
             startCooldown(player, stack);
         }
+        Gestures.thrown(player, hand, kind == Kind.SHURIKEN ? WeaponAnimations.THROW_SIDE : WeaponAnimations.THROW_OVER);
         return InteractionResult.SUCCESS;
     }
 

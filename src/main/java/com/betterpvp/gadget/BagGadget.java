@@ -15,4 +15,9 @@ public interface BagGadget {
      * recharge. The recharge and the on/off switch were checked by the caller.
      */
     void throwFrom(ServerLevel level, Player player, ItemStack stack);
+
+    /** How the arm throws it (v1.4.0): swung low, unless the gadget says otherwise. */
+    default net.minecraft.resources.Identifier throwGesture() {
+        return com.betterpvp.combat.WeaponAnimations.THROW_UNDER;
+    }
 }

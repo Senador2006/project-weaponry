@@ -18,7 +18,7 @@ the spine. Mirrored, the edge is the top-left side, the one a held sword turns d
             glowing violet groove, a thinner hamon side whose wavy temper line glows, and a plasma
             edge (light_emission) that runs into the kissaki;
   sheathed  the same hilt in a white lacquer saya with glowing cyan bands and end cap (shown at the
-            waist: the back slot draws items in the "fixed" context, see items/atomic_katana.json).
+            waist: the back slot draws items without a display context, see items/atomic_katana.json).
 
 Run from the project root:  python tools/textures/atomic_katana.py [preview.png]
 """
@@ -349,7 +349,7 @@ def main():
     write_json(os.path.join(ASSETS, "items", NAME + ".json"), {"model": {
         "type": "minecraft:select",
         "property": "minecraft:display_context",
-        "cases": [{"when": "fixed", "model": {"type": "minecraft:model", "model": f"betterpvp:item/{NAME}_sheathed"}}],
+        "cases": [{"when": ["fixed", "none"], "model": {"type": "minecraft:model", "model": f"betterpvp:item/{NAME}_sheathed"}}],
         "fallback": {"type": "minecraft:model", "model": f"betterpvp:item/{NAME}"},
     }}, indent=2)
     if len(sys.argv) > 1:

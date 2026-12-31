@@ -1,0 +1,79 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "grapple_fly": {
+      "loop": true,
+      "animation_length": 0.8,
+      "bones": {
+        "main_hand": {
+          "rotation": {
+            "0": {
+              "vector": [
+                6.0,
+                6.0,
+                4.0
+              ]
+            },
+            "0.2": {
+              "vector": [
+                8.0,
+                7.0,
+                5.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.6": {
+              "vector": [
+                4.0,
+                5.0,
+                3.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.8": {
+              "vector": [
+                6.0,
+                6.0,
+                4.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          },
+          "position": {
+            "0": {
+              "vector": [
+                -3.0,
+                4.0,
+                -6.0
+              ]
+            },
+            "0.2": {
+              "vector": [
+                -3.3,
+                4.4,
+                -6.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.6": {
+              "vector": [
+                -2.7,
+                3.6,
+                -6.0
+              ],
+              "easing": "easeInOutSine"
+            },
+            "0.8": {
+              "vector": [
+                -3.0,
+                4.0,
+                -6.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        }
+      }
+    }
+  }
+}

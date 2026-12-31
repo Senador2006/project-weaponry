@@ -70,6 +70,7 @@ public final class ServerMovement {
                 if (now <= state.grappleAllowedUntil) {
                     state.grappleAllowedUntil = 0;
                     player.resetFallDistance();
+                    com.betterpvp.combat.ServerCombat.broadcastAnimation(player, null, false);
                     // Quick Swap "Abordagem" (crossbow -> axe): arriving opens the window.
                     com.betterpvp.swap.Swaps.open(player, com.betterpvp.swap.SwapPair.BOARDING, 1.0F, null);
                 }

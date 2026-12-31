@@ -125,6 +125,35 @@ public final class WeaponAnimations {
     public static final Identifier ORBITAL_CAST = id("orbital_cast");
     public static final Identifier ORBITAL_REEL = id("orbital_reel");
 
+    // Gestures that aren't blows (v1.4.0, tools/animations/gestures.py)
+    /** Over the shoulder (kunai, dart), flicked across the chest (shuriken) and swung low (the other gadgets). */
+    public static final Identifier THROW_OVER = id("throw_over");
+    public static final Identifier THROW_SIDE = id("throw_side");
+    public static final Identifier THROW_UNDER = id("throw_under");
+    /** Hanging from the Grappling Hook's rope (looped). */
+    public static final Identifier GRAPPLE_FLY = id("grapple_fly");
+
+    /** The same throw with the off hand. */
+    public static Identifier leftHanded(Identifier gesture) {
+        return gesture.withSuffix("_left");
+    }
+
+    /** The hand goes to where {@code stack} is carried: to draw it, or ({@code stow}) to put it away. */
+    public static Identifier reach(net.minecraft.world.item.ItemStack stack, boolean stow) {
+        String place = WeaponRules.isDagger(stack) || WeaponRules.isGlove(stack) ? "belt"
+                : com.betterpvp.backslot.BackSlot.placeOf(stack) == com.betterpvp.backslot.BackSlot.Place.WAIST ? "hip" : "back";
+        return id((stow ? "stow_" : "draw_") + place);
+    }
+
+    public static boolean isThrow(Identifier animation) {
+        return animation.getPath().startsWith("throw_");
+    }
+
+    /** A throw, a draw or a stow: shown at once on the attack layer. */
+    public static boolean isGesture(Identifier animation) {
+        return isThrow(animation) || animation.getPath().startsWith("draw_") || animation.getPath().startsWith("stow_");
+    }
+
     /** How a victim with a player's body takes a finisher's blows (v1.4.0, tools/animations/reactions.py). */
     public static final Identifier HIT_LEFT = id("hit_left");
     public static final Identifier HIT_RIGHT = id("hit_right");

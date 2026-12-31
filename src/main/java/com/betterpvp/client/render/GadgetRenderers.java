@@ -42,10 +42,14 @@ public final class GadgetRenderers {
         event.registerEntityRenderer(ModEntities.WARD_DOME.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
     }
 
+    /** An entity drawn as its item, turned its own way. */
+    static final class TurnedItemState extends ThrownItemRenderState {
+        float yaw;
+    }
+
     /** The web on the ground: the vanilla cobweb sprite lying flat, a block wide, turned at random. */
-    static final class WebSnareRenderer extends EntityRenderer<WebSnare, ThrownItemRenderState> {
+    static final class WebSnareRenderer extends EntityRenderer<WebSnare, TurnedItemState> {
         private final ItemModelResolver itemModelResolver;
-        private float yaw;
 
         WebSnareRenderer(EntityRendererProvider.Context context) {
             super(context);
@@ -53,22 +57,22 @@ public final class GadgetRenderers {
         }
 
         @Override
-        public ThrownItemRenderState createRenderState() {
-            return new ThrownItemRenderState();
+        public TurnedItemState createRenderState() {
+            return new TurnedItemState();
         }
 
         @Override
-        public void extractRenderState(WebSnare entity, ThrownItemRenderState state, float partialTicks) {
+        public void extractRenderState(WebSnare entity, TurnedItemState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
             this.itemModelResolver.updateForNonLiving(state.item, entity.getItem(), ItemDisplayContext.GROUND, entity);
-            this.yaw = entity.getYRot();
+            state.yaw = entity.getYRot();
         }
 
         @Override
-        public void submit(ThrownItemRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        public void submit(TurnedItemState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.03F, 0.0F); // just above the ground, no z-fighting
-            poseStack.mulPose(Axis.YP.rotationDegrees(yaw));
+            poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw));
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
             poseStack.scale(1.8F, 1.8F, 1.8F); // the ground item is drawn at half size
             state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
@@ -131,9 +135,8 @@ public final class GadgetRenderers {
      * The honey puddle: a honey block squashed flat over the 3 × 3, just above the ground, with the
      * corners a little rounded off by three overlapping layers turned against each other.
      */
-    static final class HoneyPuddleRenderer extends EntityRenderer<com.betterpvp.gadget.HoneyPuddle, ThrownItemRenderState> {
+    static final class HoneyPuddleRenderer extends EntityRenderer<com.betterpvp.gadget.HoneyPuddle, TurnedItemState> {
         private final ItemModelResolver itemModelResolver;
-        private float yaw;
 
         HoneyPuddleRenderer(EntityRendererProvider.Context context) {
             super(context);
@@ -141,25 +144,25 @@ public final class GadgetRenderers {
         }
 
         @Override
-        public ThrownItemRenderState createRenderState() {
-            return new ThrownItemRenderState();
+        public TurnedItemState createRenderState() {
+            return new TurnedItemState();
         }
 
         @Override
-        public void extractRenderState(com.betterpvp.gadget.HoneyPuddle entity, ThrownItemRenderState state, float partialTicks) {
+        public void extractRenderState(com.betterpvp.gadget.HoneyPuddle entity, TurnedItemState state, float partialTicks) {
             super.extractRenderState(entity, state, partialTicks);
             this.itemModelResolver.updateForNonLiving(state.item, entity.getItem(), ItemDisplayContext.NONE, entity);
-            this.yaw = entity.getYRot();
+            state.yaw = entity.getYRot();
         }
 
         @Override
-        public void submit(ThrownItemRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        public void submit(TurnedItemState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
             float[][] layers = {{0.0F, 2.6F}, {30.0F, 2.9F}, {60.0F, 2.4F}};
             for (int i = 0; i < layers.length; i++) {
                 poseStack.pushPose();
                 // the item model is centered on the origin: lift it by half its (squashed) height
                 poseStack.translate(0.0F, 0.035F + i * 0.004F, 0.0F);
-                poseStack.mulPose(Axis.YP.rotationDegrees(yaw + layers[i][0]));
+                poseStack.mulPose(Axis.YP.rotationDegrees(state.yaw + layers[i][0]));
                 poseStack.scale(layers[i][1], 0.05F, layers[i][1]);
                 state.item.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
                 poseStack.popPose();

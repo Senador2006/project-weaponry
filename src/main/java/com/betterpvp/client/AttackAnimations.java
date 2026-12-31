@@ -8,6 +8,7 @@ import com.betterpvp.client.animation.ModAnimations;
 import com.betterpvp.client.finisher.FinisherClient;
 import com.betterpvp.combat.AbyssBlade;
 import com.betterpvp.combat.Earthbreaker;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.combat.WeaponRules;
 import com.betterpvp.config.ClientConfig;
 
@@ -50,6 +51,8 @@ public final class AttackAnimations {
     private static final int PERK_OVERLAP_TICKS = 3;
     /** The longest flourish (perk_pole, 0.7 s) and one tick more. */
     private static final int PERK_TICKS = 15;
+    /** The longest gesture (0.4 s) and one tick more. */
+    private static final int GESTURE_TICKS = 9;
     /** A swing at a block this close is mining, not an attack. */
     private static final double MINING_REACH = 4.5;
 
@@ -141,6 +144,8 @@ public final class AttackAnimations {
         /** A perk's flourish waiting for the swing that won it to finish, and how much longer it may wait. */
         Identifier perk;
         int perkWait;
+        /** What's playing is a gesture: the vanilla swing of the throw itself doesn't stop it. */
+        boolean gesture;
     }
 
     private static final Map<Integer, State> STATES = new HashMap<>();
@@ -186,7 +191,7 @@ public final class AttackAnimations {
         }
         Moves moves = Moves.of(player, player.swingingArm == null ? InteractionHand.MAIN_HAND : player.swingingArm);
         if (moves == null || isMining(minecraft, player, self)) {
-            if (state.playing > 0) {
+            if (state.playing > 0 && !(moves == null && state.gesture)) {
                 state.playing = 0;
                 ModAnimations.stopOn(player, LAYER);
             }
@@ -198,6 +203,7 @@ public final class AttackAnimations {
         state.step = moves == state.moves && state.since < CHAIN_TICKS ? (state.step + 1) % moves.chain.length : 0;
         state.moves = moves;
         state.since = 0;
+        state.gesture = false;
         state.playing = moves.ticks + 1; // the last frame is vanilla's own pose
         ModAnimations.playOn(player, LAYER, moves.chain[state.step], 1, self && ClientConfig.animatedAttacksFirstPerson());
     }
@@ -214,11 +220,31 @@ public final class AttackAnimations {
         }
     }
 
+    /** A throw, or a weapon drawn or put away ({@link WeaponAnimations#isGesture}): shows at once, over whatever swing was on. */
+    public static void playGesture(Player player, Identifier animation) {
+        boolean self = player == Minecraft.getInstance().player;
+        if (!ClientConfig.animatedAttacks()) {
+            if (WeaponAnimations.isThrow(animation)) { // vanilla's swing instead
+                player.swing(animation.getPath().endsWith("_left") ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, false);
+            }
+            return;
+        }
+        if (!canShow(player) || ModAnimations.isPlaying(player)) {
+            return;
+        }
+        State state = STATES.computeIfAbsent(player.getId(), id -> new State());
+        state.playing = GESTURE_TICKS;
+        state.gesture = true;
+        state.perk = null;
+        ModAnimations.playOn(player, LAYER, animation, 1, self && ClientConfig.animatedAttacksFirstPerson());
+    }
+
     private static void tickPerk(Player player, State state, boolean self) {
         if (state.perkWait-- <= 0) {
             state.perk = null;
         } else if (state.playing <= PERK_OVERLAP_TICKS && canShow(player) && !ModAnimations.isPlaying(player)) {
             state.playing = PERK_TICKS;
+            state.gesture = false;
             ModAnimations.playOn(player, LAYER, state.perk, 3, self && ClientConfig.animatedAttacksFirstPerson());
             state.perk = null;
         }

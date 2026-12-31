@@ -180,6 +180,27 @@ ROD_OUT = gesture(0.5, (0.1, "easeOutQuad", (1, 6, 4), (46, 0, 0)), (0.2, "easeI
 ROD_BACK = [(0.0, None, *THROWN), (0.12, "easeOutBack", (0, 5, 3), (28, -4, -4)), (0.3, "easeOutSine", (0, 5, 3), (32, -4, -4)),
             (0.55, "easeInOutSine", *REST)]
 
+
+# The gestures (gestures.py): the thrown thing has already left; a drawn weapon only changes in the hand
+# about 0.15 s in, so the hand is out of the view by then.
+def flick(coil, out, end, length):
+    return [(0.0, None, *coil), (0.07, "easeInQuad", *out), (0.15, "easeOutCubic", *end), (length, "easeInOutSine", *REST)]
+
+
+def reach(away, out, length):
+    return [(0.0, None, *REST), (0.1, "easeInQuad", *away), (0.17, "linear", *away), (0.28, "easeOutCubic", *out), (length, "easeInOutSine", *REST)]
+
+
+OVERHAND = flick(((0, 6, 4), (44, 0, 0)), ((-5, 3, -8), (-70, 6, 0)), ((-6, -4, -6), (-110, 12, 0)), 0.35)
+SIDEARM = flick(((-10, 1, -1), (-60, 66, 10)), ((-4, 2, -7), (-84, 4, 0)), ((5, 2, -5), (-84, -48, -10)), 0.35)
+UNDERHAND = flick(((2, -9, 5), (-80, 0, 0)), ((-4, 0, -8), (-60, 8, 0)), ((-4, 7, -6), (0, 8, 0)), 0.4)
+FROM_BACK = reach(((5, 14, 8), (70, 0, -10)), ((-3, 2, -5), (-52, 8, 6)), 0.42)
+FROM_HIP = reach(((-16, -13, 2), (-70, 60, 30)), ((3, 2, -4), (-70, -40, -8)), 0.42)
+FROM_BELT = reach(((6, -14, 8), (-60, -20, 0)), ((-3, 2, -5), (-34, 12, 0)), 0.36)
+HANGING = [
+    (0.0, None, (-3, 4, -6), (6, 6, 4)), (0.2, "easeInOutSine", (-3.3, 4.4, -6), (8, 7, 5)),
+    (0.6, "easeInOutSine", (-2.7, 3.6, -6), (4, 5, 3)), (0.8, "easeInOutSine", (-3, 4, -6), (6, 6, 4))]
+
 MOVES = {  # name: (keys of the main hand, keys of the off hand, loop)
     "attack_sword_1": (TO_LEFT,), "attack_sword_2": (TO_RIGHT,), "attack_sword_3": (DOWN,),
     "attack_dual_1": (slower(TO_LEFT, 0.4, 0.075),), "attack_dual_2": (None, slower(TO_LEFT, 0.4, 0.075)),
@@ -200,6 +221,11 @@ MOVES = {  # name: (keys of the main hand, keys of the off hand, loop)
     "trim_point": (POINT,), "trim_summon": (SUMMON, SUMMON), "trim_veil": (VEIL, VEIL), "trim_feast": (LOWERED, BITE),
     "trim_charge": (CHARGING, CHARGING), "trim_whirl": (WHIRL,), "trim_guard": (LOCK, LOCK), "trim_time": (DIAL,), "trim_gaze": (LOWERED, TO_BROW),
     "orbital_cast": (ROD_OUT,), "orbital_reel": (ROD_BACK,),
+    "throw_over": (OVERHAND,), "throw_side": (SIDEARM,), "throw_under": (UNDERHAND,),
+    "throw_over_left": (None, OVERHAND), "throw_side_left": (None, SIDEARM), "throw_under_left": (None, UNDERHAND),
+    "draw_back": (FROM_BACK,), "draw_hip": (FROM_HIP,), "draw_belt": (FROM_BELT,),
+    "stow_back": (FROM_BACK,), "stow_hip": (FROM_HIP,), "stow_belt": (FROM_BELT,),
+    "grapple_fly": (HANGING, None, True),
     "stab": (STAB,),
     "parry": (PARRY,),
     "heavy_charge": (CHARGE, None, "hold_on_last_frame"), "heavy_swing": (HEAVY_SWING,),

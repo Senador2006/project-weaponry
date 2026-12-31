@@ -36,7 +36,7 @@ Todas as animações de ataque, combo e finalização refeitas, com cotovelos, j
 ### Adicionado
 - **Dobras de verdade:** braços, pernas e tronco dobram no meio em todas as animações do jogador.
 - **Ataques animados:** o clique esquerdo tem golpes próprios por arma, que se encadeiam quando você ataca em sequência: espada (3), katana (3), machado, mace, adaga, foice, bastão, duas espadas e punhos/luvas (2 cada), lança e tridente. Minerar continua com o balanço normal. Só muda o visual: alcance, dano e velocidade são os mesmos.
-- **Primeira pessoa própria:** 63 movimentos feitos para a visão de dentro (ataques, estocada, parry, ataque pesado, foice, luva, katana, bastão, Lâmina do Abismo, Rompe-Terra, perks e trims), no lugar do boneco de terceira pessoa visto de dentro.
+- **Primeira pessoa própria:** 76 movimentos feitos para a visão de dentro (ataques, estocada, parry, ataque pesado, foice, luva, katana, bastão, Lâmina do Abismo, Rompe-Terra, perks e trims), no lugar do boneco de terceira pessoa visto de dentro.
 - **Floreio de perk:** quando um combo ativa o perk, o jogador comemora com um gesto curto do tipo da arma (giro da lâmina, choque das espadas, brado, giro da haste, adaga na mão, punhos batidos, puxada da corda). Espera o golpe terminar e qualquer ataque novo o interrompe.
 - **Impacto nas finalizações:** a vítima reage a cada golpe (jogadores com animação própria; mobs balançam e tremem), a animação do atacante trava por um instante nos golpes fortes, um anel dourado abre no ponto do golpe e a câmera dá um tranco.
 - As finalizações **começam em primeira pessoa** e a câmera sai dos seus olhos até o primeiro plano da cena.
@@ -60,7 +60,12 @@ Todas as animações de ataque, combo e finalização refeitas, com cotovelos, j
   - **Olho do Tempo:** um relógio no chão e uma ampulheta sobre cada alvo lento. **Custos Legis:** um feixe e a balança sobre o condenado.
   - **Inferno, Costela, Silêncio, Deus do Sangue e 1 vs 100:** fogo na cor de cada um. **Piada Mortal e Horse Gambler:** confete.
 - **15 gestos novos de trim:** cada habilidade tem o seu (brado, braços ao céu, soco no chão, braços cruzados, mão na testa...), em terceira e primeira pessoa. Antes todas usavam o mesmo.
-- 6 GameTests novos (299 no total).
+- **Rituais dos altares com cerimônia (3 s):** as oferendas sobem em espiral para a arma que flutua sobre o altar, o raio cai, ela vira a lendária no ar e desce para a sua mão. Tudo é pago no começo e a lendária já existe desde então: se você morrer, sair ou estiver com o inventário cheio, ela espera sobre o altar e só você pode pegar. Config `altarCeremonyTicks` (0 = na hora, como antes).
+- **Oferendas flutuando:** o que está sobre um altar sobe e gira em volta dele, em vez de ficar caído.
+- **Gestos de arremesso:** kunai e dardo por cima do ombro, shuriken num corte lateral, teias e outros apetrechos por baixo. Em terceira e primeira pessoa, com as duas mãos.
+- **Pose do gancho:** puxado pelo Grappling Hook, você se pendura na besta com o corpo inclinado na direção da corda e as pernas soltas, e a corda sai da mão erguida.
+- **Sacar e guardar a arma das costas:** a mão vai até onde a arma está (ombro, quadril ou cintura) e volta com ela. A troca continua instantânea.
+- 7 GameTests novos (300 no total).
 
 ### Alterado
 - **Canhão Orbital:** em vez de marcar o bloco que você olha, a habilidade te dá a **Vara Orbital** por **20 s**. Lance o anzol (até 40 blocos) e **puxe: o ataque cai onde ele estiver**, mesmo no ar ou preso em alguém (cai no chão embaixo). O resto é igual: 2 s de aviso e 64 TNT.
@@ -69,12 +74,18 @@ Todas as animações de ataque, combo e finalização refeitas, com cotovelos, j
   - Config `trims.combos.orbitalCannon`: `rodTicks` é nova, e `range` agora é o alcance do anzol.
 - **Dependências:** sai o Player Animation Core, entram a **Player Animation Library** (1.2.10) e o **Bendable Cuboids** (2.0.4). Troque os jars ao atualizar.
 - Estocada, parry, ataque pesado, foice, luva, adaga, queda do mace e as finalizações ganharam postura de pernas, giro de tronco e cotovelos dobrados.
+- **Arma nas costas:** cada tipo tem o seu lugar e tamanho. Armas longas, machados e maces cruzam as costas com a cabeça no ombro direito; a Lâmina do Abismo fica com o cabo no ombro; espadas e katanas, no quadril esquerdo; a adaga atravessa a cintura; a luva pende do cinto. Elas balançam com os passos, se afastam do corpo na corrida e na queda, acompanham o tronco que dobra e ficam por cima da capa, do peitoral e do élitro.
+- **Bolsa de combate:** a tecla arremessa com a mão livre; a da arma fica parada.
 - Nomes não aparecem mais em cima dos personagens durante a cena.
 
 ### Balanceamento
 - **Coroa:** agora protege como um **capacete de netherite** (3 de armadura, 3 de resistência, 0,1 de resistência a recuo) e aceita **todo encantamento de capacete**, na mesa e na bigorna. Os encantamentos do capacete de ouro do ritual continuam nela. Em troca, ela passa a gastar: 407 de durabilidade, como o de netherite, e conserta com lingote de netherite. Vale para as Coroas que já existem.
 
 ### Corrigido
+- O escudo ficava nas costas virado ao contrário, com a alça para fora, e o Tridente de Sangue, de cabeça para baixo.
+- Arremessar pela tecla da bolsa mostrava um golpe de espada.
+- Todas as teias e poças de mel na tela ficavam giradas para o mesmo lado.
+- No criativo com o inventário cheio, um ritual podia apagar a lendária feita.
 - Com o HUD escondido (F1), os elementos do mod continuavam na tela: ícone do trim, combo e parry, ataque pesado, furtividade, Quick Swap, bolsa de combate e placar da corrida de cavalos.
 - Um capacete de ouro com trim passava o trim para a Coroa no ritual.
 - As cenas começavam com a câmera mais de 1 bloco alta demais, e a visão voltava subindo do chão no fim.
@@ -87,7 +98,8 @@ Todas as animações de ataque, combo e finalização refeitas, com cotovelos, j
 - **Partículas em um plano do mundo:** `PlaneParticleOptions` (direção, inclinação, tamanho e cor) e `LegendaryEffects` (anel, círculo, fluxo...); sprites em `tools/textures/particles.py`. Cada forma custa um pacote por jogador (o círculo do Átomo custava 24).
 - **Partículas dos trims:** formas em `particle/TrimVisuals`, desenho em `client/particle/TrimParticles`, sprites em `tools/textures/trim_particles.py`. As formas inteiras são vistas a até 96 blocos, e uma faísca nunca cresce na frente da câmera.
 - `TrimAbility` ganhou `castAnimation()` e `symbol()`.
-- `PROTOCOL_VERSION` continua 13.
+- `Gestures` e `AttackAnimations.playGesture` (gestos na camada dos ataques), `GrappleRenderer`, `AltarCeremony` e `AltarRenderer`; animações em `tools/animations/gestures.py`.
+- `PROTOCOL_VERSION` 13 → 14 (novo `AltarCeremonyPayload`): cliente e servidor precisam da mesma versão.
 
 ---
 

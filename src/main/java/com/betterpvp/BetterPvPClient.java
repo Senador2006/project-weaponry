@@ -30,6 +30,7 @@ public class BetterPvPClient {
         event.enqueueWork(() -> ModAnimations.registerLayer());
         event.enqueueWork(com.betterpvp.client.AbyssBladeClient::registerLayer);
         event.enqueueWork(com.betterpvp.client.AttackAnimations::registerLayer);
+        event.enqueueWork(com.betterpvp.client.animation.GrappleRenderer::registerLayer);
         BetterPvP.LOGGER.info("Project Weaponry client setup");
     }
 

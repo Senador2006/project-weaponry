@@ -449,6 +449,7 @@
   "item.betterpvp.altar_compass.where.dragon": "Lies in the End's highlands",
   "betterpvp.configuration.altarCompassChance": "Altar Compass Chance in Chests",
   "betterpvp.configuration.altarCompassRadius": "Altar Compass Search Radius",
+  "betterpvp.configuration.altarCeremonyTicks": "Altar Ceremony Length (ticks)",
   "item.betterpvp.flint_dart": "Flint Dart",
   "item.betterpvp.flint_dart.desc": "Thrown by hand. From behind, the target bleeds",
   "entity.betterpvp.flint_dart": "Flint Dart",

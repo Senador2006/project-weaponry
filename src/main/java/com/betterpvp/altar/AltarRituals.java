@@ -8,6 +8,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.config.ServerConfig;
 import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
@@ -97,6 +98,9 @@ public final class AltarRituals {
 
     /** {@code player} used the altar at {@code pos} holding {@code held} in {@code hand}. */
     public static Result tryRitual(ServerLevel level, BlockPos pos, ServerPlayer player, InteractionHand hand, ItemStack held) {
+        if (AltarCeremony.isRunning(level, pos)) {
+            return Result.FAILED; // one at a time
+        }
         List<ItemEntity> onAltar = offeringsOn(level, pos);
         net.minecraft.world.level.block.Block altar = level.getBlockState(pos).getBlock();
         AltarRitual best = null;
@@ -146,7 +150,12 @@ public final class AltarRituals {
             return Result.FAILED;
         }
 
-        perform(level, pos, player, hand, held, best, plan);
+        int ticks = ServerConfig.ALTAR_CEREMONY_TICKS.getAsInt();
+        if (ticks > 0) {
+            AltarCeremony.start(level, pos, player, hand, held, best, plan, ticks);
+        } else {
+            perform(level, pos, player, hand, held, best, plan);
+        }
         return Result.DONE;
     }
 
@@ -155,9 +164,23 @@ public final class AltarRituals {
         return level.dimensionType().hasFixedTime() || !level.isBrightOutside();
     }
 
-    /** Does {@code ritual} (all checks passed): pays with {@code plan} and the blood, and transforms {@code held}. */
+    /**
+     * Does {@code ritual} at once (all checks passed): pays with {@code plan} and the blood, and transforms
+     * {@code held}. Since v1.4.0 only without the ceremony ({@code altarCeremonyTicks} = 0).
+     */
     public static ItemStack perform(ServerLevel level, BlockPos pos, ServerPlayer player, InteractionHand hand, ItemStack held,
                                     AltarRitual ritual, Map<ItemEntity, Integer> plan) {
+        ItemStack result = payAndTransform(level, player, held, ritual, plan);
+        if (!give(player, hand, result)) {
+            player.drop(result, false);
+        }
+        celebrate(level, pos, player);
+        done(level, pos, player, result);
+        return result;
+    }
+
+    /** Uses up the offerings, the blood and one {@code held}: what that one became. */
+    static ItemStack payAndTransform(ServerLevel level, ServerPlayer player, ItemStack held, AltarRitual ritual, Map<ItemEntity, Integer> plan) {
         // Pay: the offerings, then the blood.
         plan.forEach((entity, count) -> {
             ItemStack stack = entity.getItem().copy();
@@ -185,22 +208,28 @@ public final class AltarRituals {
         net.minecraft.world.item.enchantment.EnchantmentHelper.updateEnchantments(result,
                 enchantments -> enchantments.removeIf(enchantment -> !result.supportsEnchantment(enchantment)));
         held.shrink(1);
-        if (held.isEmpty()) {
-            player.setItemInHand(hand, result);
-        } else if (!player.getInventory().add(result)) {
-            player.drop(result, false);
-        }
+        return result;
+    }
 
-        celebrate(level, pos, player);
+    /** Into {@code hand} if it's free, else into the inventory. False when there's no room: {@code result} is still whole. */
+    static boolean give(ServerPlayer player, InteractionHand hand, ItemStack result) {
+        if (player.getItemInHand(hand).isEmpty()) {
+            player.setItemInHand(hand, result);
+            return true;
+        }
+        // checked here: in creative, add() to a full inventory says yes and throws the item away
+        return player.getInventory().getFreeSlot() >= 0 && player.getInventory().add(result);
+    }
+
+    static void done(ServerLevel level, BlockPos pos, ServerPlayer player, ItemStack result) {
         player.sendSystemMessage(Component.translatable("betterpvp.altar.done", result.getHoverName()).withStyle(ChatFormatting.DARK_RED));
         com.betterpvp.combat.SpecialItems.announceMade(player, result, level.getBlockState(pos).getBlock());
-        return result;
     }
 
     /** The item entities lying on top of the altar. */
     public static List<ItemEntity> offeringsOn(ServerLevel level, BlockPos pos) {
         AABB area = new AABB(pos.above()).inflate(OFFERING_SPREAD, 0.5, OFFERING_SPREAD);
-        return level.getEntitiesOfClass(ItemEntity.class, area, entity -> entity.isAlive() && !entity.getItem().isEmpty());
+        return level.getEntitiesOfClass(ItemEntity.class, area, entity -> entity.isAlive() && !entity.getItem().isEmpty() && !AltarCeremony.isResult(entity));
     }
 
     /**
@@ -281,7 +310,7 @@ public final class AltarRituals {
         level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 12, 0.25, 0.1, 0.25, 0.01);
     }
 
-    private static void celebrate(ServerLevel level, BlockPos pos, ServerPlayer player) {
+    static void celebrate(ServerLevel level, BlockPos pos, ServerPlayer player) {
         Vec3 top = Vec3.atCenterOf(pos).add(0.0, 0.6, 0.0);
         LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
         if (bolt != null) {

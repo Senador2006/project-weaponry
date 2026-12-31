@@ -449,6 +449,7 @@
   "item.betterpvp.altar_compass.where.dragon": "Fica nos planaltos do End",
   "betterpvp.configuration.altarCompassChance": "Chance da Bússola do Altar nos Baús",
   "betterpvp.configuration.altarCompassRadius": "Raio de Busca da Bússola do Altar",
+  "betterpvp.configuration.altarCeremonyTicks": "Duração da Cerimônia do Altar (ticks)",
   "item.betterpvp.flint_dart": "Dardo de Sílex",
   "item.betterpvp.flint_dart.desc": "Arremessado com a mão. Pelas costas, o alvo sangra",
   "entity.betterpvp.flint_dart": "Dardo de Sílex",

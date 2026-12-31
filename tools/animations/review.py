@@ -29,7 +29,7 @@ def items_for(name):
                          ("dagger", "dagger"), ("finisher_dagger", "dagger"), ("glove", None),
                          ("finisher_glove", None), ("trim", None), ("hit_", None), ("combo_", None),
                          ("finisher_trident", None), ("finisher_bow", None), ("finisher_crossbow", None),
-                         ("slide", None)):
+                         ("slide", None), ("throw_", None), ("grapple", None)):
         if name.startswith(prefix):
             return {"right": kind} if kind else {}
     return {"right": "sword"}
