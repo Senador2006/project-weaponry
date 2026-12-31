@@ -8,8 +8,11 @@ import com.betterpvp.combo.Combos;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.item.EarthbreakerItem;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModAttachments;
 import com.betterpvp.registry.ModParticles;
+import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.util.ServerScheduler;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -190,26 +193,38 @@ public final class Earthbreaker {
             ground = net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState();
         }
         BlockParticleOption dust = new BlockParticleOption(ParticleTypes.BLOCK, ground);
-        // A ring of broken ground every block out to the radius (one packet for all the rings).
-        com.betterpvp.util.ParticleBurst rings = com.betterpvp.util.ParticleBurst.of(dust, 3, 0.15, 0.05, 0.15, 0.15);
-        for (double r = 1.0; r <= radius + 0.01; r += 1.0) {
-            int points = (int) Math.ceil(r * 8);
-            for (int i = 0; i < points; i++) {
-                double a = Math.PI * 2 * i / points;
-                rings.at(player.getX() + Math.cos(a) * r, player.getY() + 0.1, player.getZ() + Math.sin(a) * r);
+        Vec3 feet = player.position();
+        LegendaryEffects.onGround(level, ModParticles.QUAKE_CRACK.get(), feet, radius);
+        LegendaryEffects.shockRing(level, feet, radius, LegendaryEffects.AMBER, 0);
+        // The ground breaks in a wave: a ring of dust every block out to the radius, one block per tick.
+        for (int r = 1; r <= radius + 0.01; r++) {
+            double ring = r;
+            if (r == 1) {
+                groundRing(level, dust, feet, ring);
+            } else {
+                ServerScheduler.schedule(r - 1, () -> groundRing(level, dust, feet, ring));
             }
         }
-        rings.send(level);
-        level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.2, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
         // Amber embers out of the cracked ground, more the bigger the quake.
         level.sendParticles(ModParticles.AMBER_EMBER.get(), player.getX(), player.getY() + 0.15, player.getZ(),
                 (int) Math.round(10 + radius * (abalo ? 8 : 5)), radius * 0.35, 0.05, radius * 0.35, 0.12);
         if (abalo) {
-            level.sendParticles(ParticleTypes.DUST_PLUME, player.getX(), player.getY() + 0.3, player.getZ(), 40, radius / 2, 0.2, radius / 2, 0.05);
+            LegendaryEffects.shockRing(level, feet, radius, LegendaryEffects.AMBER, 4);
+            LegendaryEffects.circle(level, ParticleTypes.DUST_PLUME, feet.add(0.0, 0.2, 0.0), radius * 0.7, 28, 0.06, 0.05);
         }
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.2F, 0.6F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS,
                 abalo ? 0.8F : 0.4F, 0.5F);
+    }
+
+    private static void groundRing(ServerLevel level, BlockParticleOption dust, Vec3 feet, double radius) {
+        ParticleBurst ring = ParticleBurst.of(dust, 3, 0.15, 0.05, 0.15, 0.15);
+        int points = (int) Math.ceil(radius * 8);
+        for (int i = 0; i < points; i++) {
+            double a = Math.PI * 2 * i / points;
+            ring.at(feet.x + Math.cos(a) * radius, feet.y + 0.1, feet.z + Math.sin(a) * radius);
+        }
+        ring.send(level);
     }
 
     private Earthbreaker() {}

@@ -5,8 +5,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
@@ -14,6 +18,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -41,9 +46,21 @@ public final class SnoutAbility implements TrimAbility {
     /** Each charging player's direction (flat): the charge goes straight, wherever it looks. */
     private static final Map<UUID, Vec3> DIRECTIONS = new HashMap<>();
 
+    private static final int DUST = 0xE0B983;
+
     @Override
     public int tier() {
         return 3;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_CHARGE;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.TUSK;
     }
 
     @Override
@@ -90,6 +107,9 @@ public final class SnoutAbility implements TrimAbility {
         player.resetFallDistance();
         ram(player, state, direction, speed);
         dust(player);
+        if (age % 2 == 0) {
+            TrimVisuals.hoop(player.level(), player.position().add(0.0, 0.9, 0.0).subtract(direction.scale(0.7)), direction, 1.1, DUST, 0);
+        }
     }
 
     @Override
@@ -123,6 +143,8 @@ public final class SnoutAbility implements TrimAbility {
             }
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.HOGLIN_ATTACK, SoundSource.PLAYERS, 1.0F, 1.0F);
             ParticleBurst.of(ParticleTypes.CRIT, 12, 0.3, 0.4, 0.3, 0.3).at(target.getX(), target.getY(0.5), target.getZ()).send(level);
+            ParticleBurst.of(ModParticles.IMPACT_RING.get(), 0, 0.0, 0.0, 0.0, 1.0).at(target.getX(), target.getY(0.6), target.getZ(), 1.0, 0.0, 0.0).send(level);
+            LegendaryEffects.shockRing(level, target.position(), 1.8, DUST, 0);
             TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.snout.hit").withStyle(ChatFormatting.RED));
         }
     }

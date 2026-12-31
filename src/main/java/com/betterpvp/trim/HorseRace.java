@@ -2,7 +2,6 @@ package com.betterpvp.trim;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -18,7 +17,10 @@ import com.betterpvp.backslot.BackSlot;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.network.HorseRacePayload;
 import com.betterpvp.network.HorseRacePickPayload;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModAttachments;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
@@ -328,7 +330,9 @@ public final class HorseRace {
             rider.horse = horse.getUUID();
             speedUp(horse, rider, now);
             player.startRiding(horse, true, true);
-            ParticleBurst.of(ParticleTypes.CLOUD, 20, 0.6, 0.4, 0.6, 0.05).at(horse.getX(), horse.getY() + 0.5, horse.getZ()).send(level);
+            ParticleBurst.of(ParticleTypes.CLOUD, 10, 0.6, 0.2, 0.6, 0.05).at(horse.getX(), horse.getY() + 0.3, horse.getZ()).send(level);
+            LegendaryEffects.shockRing(level, horse.position(), 2.6, LegendaryEffects.GOLD, 0);
+            TrimVisuals.symbol(level, player, TrimSymbol.HORSESHOE, LegendaryEffects.GOLD, 0.34);
             level.playSound(null, horse.getX(), horse.getY(), horse.getZ(), SoundEvents.HORSE_SADDLE.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         giveSpear(player);
@@ -449,7 +453,8 @@ public final class HorseRace {
         }
         player.sendOverlayMessage(Component.translatable("betterpvp.trim.horse_gambler.duel_won", duration / 20).withStyle(ChatFormatting.GOLD));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.8F, 1.2F);
-        ParticleBurst.of(ParticleTypes.TOTEM_OF_UNDYING, 30, 0.5, 0.8, 0.5, 0.3).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        LegendaryEffects.scatter(level, ModParticles.TRIM_CONFETTI.get(), player, 60, 0.34);
+        TrimVisuals.beam(level, player.position().add(0.0, 2.4, 0.0), 12.0, LegendaryEffects.GOLD, 0.35, 16);
     }
 
     /** The ride's end: every duel nobody won by a kill goes to who dealt the more damage. */

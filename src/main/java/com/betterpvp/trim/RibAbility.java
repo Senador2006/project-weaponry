@@ -1,13 +1,15 @@
 package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -33,9 +35,23 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
  */
 @EventBusSubscriber(modid = BetterPvP.MODID)
 public final class RibAbility implements TrimAbility {
+    private static final int SOUL = 0x4FDCD2;
+    /** Fire this dark burns black. */
+    private static final int ASH = 0x23292C;
+
     @Override
     public int tier() {
         return 3;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_ROAR;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SKULL;
     }
 
     @Override
@@ -55,7 +71,9 @@ public final class RibAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WITHER_SKELETON_AMBIENT, SoundSource.PLAYERS, 1.2F, 0.7F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.6F, 0.6F);
-        ParticleBurst.of(ParticleTypes.SOUL_FIRE_FLAME, 20, 0.4, 0.6, 0.4, 0.03).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        TrimVisuals.fireRing(level, player.position(), 0.7, 20, SOUL, 0.26);
+        TrimVisuals.flames(level, TrimVisuals.middle(player), 22, 0.5, 0.8, ASH, 0.26);
+        LegendaryEffects.shockRing(level, player.position(), 2.8, SOUL, 0);
         return true;
     }
 
@@ -65,8 +83,8 @@ public final class RibAbility implements TrimAbility {
             player.clearFire();
         }
         if (age % 4 == 0) {
-            ParticleBurst.of(ParticleTypes.SMOKE, 2, 0.3, 0.5, 0.3, 0.01).at(player.getX(), player.getY() + 1.0, player.getZ())
-                    .send(player.level());
+            TrimVisuals.flames(player.level(), player.position().add(0.0, 0.6, 0.0), 1, 0.4, 0.5, ASH, 0.2);
+            TrimVisuals.flames(player.level(), player.position().add(0.0, 0.15, 0.0), 1, 0.35, 0.05, SOUL, 0.14);
         }
     }
 
@@ -97,8 +115,8 @@ public final class RibAbility implements TrimAbility {
         int ticks = ServerConfig.SPEC.isLoaded() ? ServerConfig.RIB_WITHER_TICKS.getAsInt() : 80;
         // renewed: the new one replaces a weaker or shorter one, never stacks on it
         victim.addEffect(new MobEffectInstance(MobEffects.WITHER, ticks, level - 1), player);
-        ParticleBurst.of(ParticleTypes.SMOKE, 8, 0.2, 0.4, 0.2, 0.02).at(victim.getX(), victim.getY(0.6), victim.getZ())
-                .send(player.level());
+        TrimVisuals.flames(player.level(), TrimVisuals.middle(victim), 9, 0.3, 0.6, ASH, 0.24);
+        TrimVisuals.symbol(player.level(), victim, TrimSymbol.SKULL, 0x9BD8D2, 0.22);
         TrainingDummy.annotate(victim, Component.translatable("betterpvp.trim.rib.hit",
                 Component.translatable("enchantment.level." + level)).withStyle(ChatFormatting.DARK_GRAY));
     }

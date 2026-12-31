@@ -2,9 +2,11 @@ package com.betterpvp.trim;
 
 import org.jspecify.annotations.Nullable;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
@@ -45,6 +47,16 @@ public interface TrimAbility {
 
     /** Once, when it ends for any reason: take back what it gave. */
     default void end(ServerPlayer player, TrimState state) {
+    }
+
+    /** The gesture that casts it (v1.4.0): one of the {@code TRIM_*} of {@link WeaponAnimations}. */
+    default Identifier castAnimation() {
+        return WeaponAnimations.TRIM_CAST;
+    }
+
+    /** The symbol that shows over the player as it goes off (v1.4.0). */
+    default TrimSymbol symbol() {
+        return TrimSymbol.STAR;
     }
 
     /** Why {@code player} may not use it at all (a combination only some can use), or null. */

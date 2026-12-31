@@ -1,5 +1,6 @@
 package com.betterpvp.client;
 
+import com.betterpvp.client.animation.GrappleRenderer;
 import com.betterpvp.client.finisher.FinisherClient;
 import com.betterpvp.network.FinisherPayload;
 import com.betterpvp.network.GrapplePayload;
@@ -23,11 +24,14 @@ public final class ClientNetwork {
     @SubscribeEvent
     static void register(RegisterClientPayloadHandlersEvent event) {
         event.register(PlayAnimationPayload.TYPE, ClientNetwork::handlePlayAnimation);
+        com.betterpvp.combat.Gestures.local = AttackAnimations::playGesture;
         event.register(GrapplePayload.TYPE, ClientNetwork::handleGrapple);
         event.register(FinisherPayload.TYPE, (payload, context) -> FinisherClient.handle(payload));
         event.register(com.betterpvp.network.ParryHitPayload.TYPE, (payload, context) -> ParryClient.handle());
         event.register(com.betterpvp.network.ParticleBurstPayload.TYPE,
                 (payload, context) -> com.betterpvp.client.particle.ParticleBurstClient.handle(payload));
+        event.register(com.betterpvp.network.AltarCeremonyPayload.TYPE,
+                (payload, context) -> com.betterpvp.client.render.AltarRenderer.start(payload));
         event.register(com.betterpvp.network.HorseRacePayload.TYPE, (payload, context) -> HorseRaceClient.handle(payload));
     }
 
@@ -35,8 +39,22 @@ public final class ClientNetwork {
         Entity entity = context.player().level().getEntity(payload.entityId());
         if (entity instanceof Player player) {
             payload.animation().ifPresentOrElse(
-                    animation -> ModAnimations.play(player, animation, REMOTE_FADE_TICKS),
-                    () -> ModAnimations.stop(player));
+                    animation -> {
+                        if (com.betterpvp.combat.WeaponAnimations.isPerk(animation)) {
+                            AttackAnimations.playPerk(player, animation);
+                        } else if (com.betterpvp.combat.WeaponAnimations.isGesture(animation)) {
+                            CombatBagClient.showThrown(player, animation);
+                            AttackAnimations.playGesture(player, animation);
+                        } else if (animation.equals(com.betterpvp.combat.WeaponAnimations.GRAPPLE_FLY)) {
+                            GrappleRenderer.startRemote(player);
+                        } else {
+                            ModAnimations.play(player, animation, REMOTE_FADE_TICKS);
+                        }
+                    },
+                    () -> {
+                        GrappleRenderer.stopRemote(player);
+                        ModAnimations.stop(player);
+                    });
         }
     }
 

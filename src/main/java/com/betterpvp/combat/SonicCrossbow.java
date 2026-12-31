@@ -9,7 +9,11 @@ import com.betterpvp.combo.Combos;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
 import com.betterpvp.item.SonicCrossbowItem;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.PlaneParticleOptions;
 import com.betterpvp.registry.ModAttachments;
+import com.betterpvp.registry.ModParticles;
+import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -140,9 +144,11 @@ public final class SonicCrossbow {
         Vec3 direction = dir.normalize();
         Vec3 start = shooter.getEyePosition().add(0.0, -0.1, 0.0);
         Vec3 end = start.add(direction.scale(range));
-        com.betterpvp.util.ParticleBurst beam = com.betterpvp.util.ParticleBurst.of(ParticleTypes.SONIC_BOOM, 1, 0.0, 0.0, 0.0, 0.0);
-        for (double d = 1.0; d <= range; d += 1.0) {
-            beam.at(start.x + direction.x * d, start.y + direction.y * d, start.z + direction.z * d);
+        // Rings across the path, wider the farther, opening one after the other; the first is past the shooter's face.
+        ParticleBurst beam = ParticleBurst.of(PlaneParticleOptions.across(ModParticles.SONIC_RING.get(), direction, WAVE_RADIUS + 0.7),
+                0, 0.0, 0.0, 0.0, 1.0);
+        for (double d = 1.6; d <= range; d += 1.3) {
+            beam.at(start.x + direction.x * d, start.y + direction.y * d, start.z + direction.z * d, d * 0.35, 0.45 + 0.55 * d / range, 0.0);
         }
         beam.send(level);
         level.playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2.0F, 1.2F);
@@ -163,6 +169,10 @@ public final class SonicCrossbow {
         for (LivingEntity target : hit) {
             if (damage > 0.0F && target.hurtServer(level, source, damage)) {
                 first = first == null ? target : first;
+                // It rings through whoever it hits.
+                LegendaryEffects.plane(level, PlaneParticleOptions.across(ModParticles.SONIC_RING.get(), direction, 1.5),
+                        target.getBoundingBox().getCenter(), target.distanceTo(shooter) * 0.35, 1.0, 0.0);
+                level.sendParticles(ParticleTypes.SCULK_CHARGE_POP, target.getX(), target.getY(0.5), target.getZ(), 8, 0.3, 0.4, 0.3, 0.06);
                 TrainingDummy.annotate(target, Component.translatable("betterpvp.sonic_crossbow.wave").withStyle(ChatFormatting.DARK_AQUA));
             }
             double resist = 1.0 - target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);

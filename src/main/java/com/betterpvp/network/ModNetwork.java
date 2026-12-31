@@ -12,7 +12,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 @EventBusSubscriber(modid = BetterPvP.MODID)
 public final class ModNetwork {
     /** Bump when a payload's format changes, so mismatched client/server versions refuse to connect. */
-    private static final String PROTOCOL_VERSION = "13";
+    private static final String PROTOCOL_VERSION = "14";
 
     @SubscribeEvent
     static void register(RegisterPayloadHandlersEvent event) {
@@ -28,6 +28,7 @@ public final class ModNetwork {
         registrar.playToClient(ParryHitPayload.TYPE, ParryHitPayload.STREAM_CODEC);
         registrar.playToClient(ParticleBurstPayload.TYPE, ParticleBurstPayload.STREAM_CODEC);
         registrar.playToClient(HorseRacePayload.TYPE, HorseRacePayload.STREAM_CODEC);
+        registrar.playToClient(AltarCeremonyPayload.TYPE, AltarCeremonyPayload.STREAM_CODEC);
     }
 
     private ModNetwork() {}

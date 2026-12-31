@@ -10,14 +10,16 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -51,9 +53,16 @@ public final class SpireAbility implements TrimAbility {
     /** Bullet (entity UUID) → the enemy it chases. Server only, a few at a time. */
     private static final Map<UUID, UUID> TARGETS = new HashMap<>();
 
+    private static final int PURPUR = 0xD59BE6;
+
     @Override
     public int tier() {
         return 4;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_STORM;
     }
 
     @Override
@@ -79,11 +88,14 @@ public final class SpireAbility implements TrimAbility {
             bullet.snapTo(player.getX() + Math.cos(angle) * 0.8, player.getY() + 2.2, player.getZ() + Math.sin(angle) * 0.8,
                     bullet.getYRot(), bullet.getXRot());
             bullet.addTag(TAG);
+            TrimVisuals.motes(level, bullet.position(), 4, 0.15, 0.15, PURPUR, 0.11);
             TARGETS.put(bullet.getUUID(), target.getUUID());
             if (!level.addFreshEntity(bullet)) {
                 TARGETS.remove(bullet.getUUID());
             }
         }
+        TrimVisuals.circle(level, player.position().add(0.0, 2.2, 0.0), 1.1, PURPUR);
+        LegendaryEffects.shockRing(level, player.position(), 2.6, PURPUR, 0);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHULKER_SHOOT, SoundSource.PLAYERS, 1.5F, 0.9F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHULKER_OPEN, SoundSource.PLAYERS, 1.0F, 1.0F);
         return true;
@@ -123,7 +135,8 @@ public final class SpireAbility implements TrimAbility {
     }
 
     private static void pop(ServerLevel level, ShulkerBullet bullet) {
-        ParticleBurst.of(ParticleTypes.EXPLOSION, 2, 0.2, 0.2, 0.2, 0.0).at(bullet.getX(), bullet.getY(), bullet.getZ()).send(level);
+        TrimVisuals.burst(level, bullet, 16, PURPUR, 0.12, 0.2);
+        LegendaryEffects.shockRing(level, bullet.position(), 1.2, PURPUR, 0);
         level.playSound(null, bullet.getX(), bullet.getY(), bullet.getZ(), SoundEvents.SHULKER_BULLET_HIT, SoundSource.PLAYERS, 1.0F, 1.0F);
         TARGETS.remove(bullet.getUUID());
         bullet.discard();

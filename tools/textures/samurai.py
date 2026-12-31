@@ -4,7 +4,7 @@
                            its middle a pixel toward the edge), a diamond-wrapped hilt, an oval guard and a brass collar; the wooden
                            one is a bokken
   <tier>_katana_sheathed   the same in its black lacquer scabbard (tier mouth and end cap), shown on the
-                           waist (the back slot draws items in the "fixed" context; see items/<tier>_katana.json)
+                           waist (the back slot draws items without a display context; see items/<tier>_katana.json)
   <tier>_staff             a bamboo bo staff: tier ferrules on both ends, nodes, a leather grip in the middle
   <tier>_staff_in_hand     the same at 32x32 with the tip at the top-left, as the vanilla spears' in-hand
                            textures (models/item/<tier>_staff_in_hand = minecraft:item/spear_in_hand)
@@ -314,7 +314,7 @@ def katana_item(name):
     write_json(os.path.join(ITEMS, name + ".json"), {"model": {
         "type": "minecraft:select",
         "property": "minecraft:display_context",
-        "cases": [{"when": "fixed", "model": {"type": "minecraft:model", "model": "betterpvp:item/" + name + "_sheathed"}}],
+        "cases": [{"when": ["fixed", "none"], "model": {"type": "minecraft:model", "model": "betterpvp:item/" + name + "_sheathed"}}],
         "fallback": {"type": "minecraft:model", "model": "betterpvp:item/" + name},
     }})
 

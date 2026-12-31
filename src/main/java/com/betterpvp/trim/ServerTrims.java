@@ -2,15 +2,15 @@ package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
 import com.betterpvp.combat.ServerCombat;
-import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.finisher.FinisherManager;
 import com.betterpvp.movement.MovementRules;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.PlaneParticleOptions;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModAttachments;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -99,9 +99,9 @@ public final class ServerTrims {
             state.running = "";
             return false;
         }
-        castVisual(player);
+        castVisual(player, ability);
         // to the player too: its client only asked, it can't know the ability went off
-        ServerCombat.broadcastAnimation(player, WeaponAnimations.TRIM_CAST, true);
+        ServerCombat.broadcastAnimation(player, ability.castAnimation(), true);
         int duration = ability.durationTicks();
         if (duration > 0) {
             state.active = id;
@@ -229,44 +229,17 @@ public final class ServerTrims {
     }
 
     /**
-     * The magic circle on the ground in the color of the chestplate trim's material, sparks rising
-     * above the head, and the cast sound.
+     * The magic circle on the ground and the ability's symbol over the head, in the color of the
+     * chestplate trim's material (v1.4.0), and the cast sound. The ability draws the rest.
      */
-    private static void castVisual(ServerPlayer player) {
+    private static void castVisual(ServerPlayer player, TrimAbility ability) {
         ServerLevel level = player.level();
         int color = TrimSets.color(player);
-        DustParticleOptions dust = new DustParticleOptions(color, 1.1F);
-        double x = player.getX();
-        double y = player.getY() + 0.05;
-        double z = player.getZ();
-        ParticleBurst circle = ParticleBurst.of(dust, 1, 0.0, 0.0, 0.0, 0.0);
-        ring(circle, x, y, z, 1.4, 40);
-        ring(circle, x, y, z, 0.8, 24);
-        // a six-pointed star between the two rings
-        for (int i = 0; i < 6; i++) {
-            double a = Math.PI / 3.0 * i;
-            double b = a + Math.PI * 2.0 / 3.0;
-            line(circle, x + Math.cos(a) * 1.4, y, z + Math.sin(a) * 1.4, x + Math.cos(b) * 1.4, y, z + Math.sin(b) * 1.4, 8);
-        }
-        circle.send(level);
-        // the symbol above the head
-        ParticleBurst.of(ParticleTypes.ENCHANT, 14, 0.3, 0.2, 0.3, 0.6).at(x, player.getY() + player.getBbHeight() + 0.6, z).send(level);
-        ParticleBurst.of(dust, 8, 0.25, 0.25, 0.25, 0.0).at(x, player.getY() + player.getBbHeight() + 0.5, z).send(level);
-        level.playSound(null, x, player.getY(), z, SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.7F, 1.4F);
-    }
-
-    private static void ring(ParticleBurst burst, double x, double y, double z, double radius, int points) {
-        for (int i = 0; i < points; i++) {
-            double angle = Math.PI * 2.0 * i / points;
-            burst.at(x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius);
-        }
-    }
-
-    private static void line(ParticleBurst burst, double x0, double y0, double z0, double x1, double y1, double z1, int points) {
-        for (int i = 1; i < points; i++) {
-            double t = (double) i / points;
-            burst.at(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z0 + (z1 - z0) * t);
-        }
+        TrimVisuals.circle(level, player.position(), 1.7, color);
+        TrimVisuals.symbol(level, player, ability.symbol(), TrimVisuals.paler(color, 0.25), 0.4);
+        LegendaryEffects.circle(level, new PlaneParticleOptions(ModParticles.TRIM_MOTE.get(), 0.0F, 0.0F, 0.0F, 0.1F, color), player.position().add(0.0, 0.1, 0.0),
+                1.3, 18, -0.02, 0.09);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 0.7F, 1.4F);
     }
 
     private ServerTrims() {}

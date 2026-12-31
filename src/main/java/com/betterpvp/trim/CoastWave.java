@@ -7,7 +7,10 @@ import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModEntities;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
@@ -151,26 +154,29 @@ public class CoastWave extends Entity {
                 Component.translatable("enchantment.level." + slownessLevel)).withStyle(ChatFormatting.AQUA));
     }
 
-    /** The wall of water: splashes over the whole face, foam on the crest. */
+    /** The wall of water rolling on, with drops off its crest and foam at its foot. */
     private void particles(ServerLevel level) {
-        Vec3 side = new Vec3(-direction.z, 0.0, direction.x);
-        ParticleBurst water = ParticleBurst.of(ParticleTypes.SPLASH, 2, 0.15, 0.1, 0.15, 0.1);
-        ParticleBurst foam = ParticleBurst.of(ParticleTypes.BUBBLE_POP, 1, 0.1, 0.05, 0.1, 0.02);
-        for (double s = -WIDTH / 2.0; s <= WIDTH / 2.0 + 1.0E-3; s += 0.5) {
-            // a little lower at the edges, like a real wave
-            double top = HEIGHT * (1.0 - 0.25 * Math.pow(Math.abs(s) / (WIDTH / 2.0), 2.0));
-            for (double h = 0.0; h <= top; h += 0.5) {
-                double lean = h / top * 0.6; // the crest leans forward
-                water.at(getX() + side.x * s + direction.x * lean, getY() + h, getZ() + side.z * s + direction.z * lean);
-            }
-            foam.at(getX() + side.x * s + direction.x * 0.7, getY() + top, getZ() + side.z * s + direction.z * 0.7);
+        if (tickCount % 4 == 0) { // each front rolls on by itself for that long
+            TrimVisuals.wave(level, position(), direction, WIDTH + 0.6, speed);
         }
-        water.send(level);
+        Vec3 side = new Vec3(-direction.z, 0.0, direction.x);
+        ParticleBurst drops = ParticleBurst.of(ModParticles.TRIM_WATER.get(), 0, 0.0, 0.0, 0.0, 1.0);
+        ParticleBurst foam = ParticleBurst.of(ParticleTypes.SPLASH, 1, 0.1, 0.05, 0.1, 0.05);
+        for (int i = 0; i < 9; i++) {
+            double s = (random.nextDouble() - 0.5) * WIDTH;
+            double top = HEIGHT * (1.0 - 0.25 * Math.pow(Math.abs(s) / (WIDTH / 2.0), 2.0));
+            drops.at(getX() + side.x * s + direction.x * 0.5, getY() + top, getZ() + side.z * s + direction.z * 0.5,
+                    direction.x * (0.2 + random.nextDouble() * 0.3), 0.08 + random.nextDouble() * 0.15, direction.z * (0.2 + random.nextDouble() * 0.3));
+            foam.at(getX() + side.x * s, getY() + 0.1, getZ() + side.z * s);
+        }
+        drops.send(level);
         foam.send(level);
     }
 
     /** The wave breaks: one big splash, and it's gone. */
     private void crash(ServerLevel level) {
+        LegendaryEffects.shockRing(level, position(), WIDTH * 0.7, 0x6CC7F2, 0);
+        ParticleBurst.of(ModParticles.TRIM_WATER.get(), 45, WIDTH / 4.0, 0.4, WIDTH / 4.0, 0.2).at(getX(), getY() + 0.8, getZ()).send(level);
         ParticleBurst.of(ParticleTypes.SPLASH, 40, WIDTH / 3.0, HEIGHT / 3.0, WIDTH / 3.0, 0.2).at(getX(), getY() + 1.0, getZ()).send(level);
         level.playSound(null, getX(), getY(), getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.0F, 0.8F);
         discard();

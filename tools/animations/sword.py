@@ -33,70 +33,66 @@ def legs(right, left, body_y=0.0, body_z=0.0, z=0.0, spread=2):
 
 # ------------------------------------------------------------------ parry (0.45 s)
 # Snaps the blade up across the body, takes the hit with a small recoil, then settles back.
-PARRY_GUARD = {
-    "right_arm": {"rot": (-74, -34, 0), "pos": (0, 0, -0.6)},
-    "blade": 72,
-    "left_arm": {"rot": (-36, 18, -8), "pos": (0, 0, -0.6)},
-    "torso": {"rot": (-3, 14, 0)},
-    "head": {"rot": (4, 0, 0)},
-    **legs(12, -14, -0.0, 0.6),
+PARRY_GUARD = {  # sword arm across, blade upright in front of the face, weight on the back foot
+    "aim": {"hand": (8.5, -3.5, -1), "pitch": 66, "yaw": -62},
+    "hands": {"left": (5.5, -4.5, -5.5)},
+    "spine": {"lean": 2, "twist": 16, "curl": 6},
+    "body": {"pos": (0, 0, 0.8)},
+    "feet": {"right": (-5, 2.8, 30), "left": (4, -2.4, 8)},
 }
 PARRY = [
     (0.0, None, IDLE),
     (0.05, "easeOutExpo", PARRY_GUARD),
-    (0.12, "easeOutQuad", {**PARRY_GUARD,  # the hit pushes us back a hair
-                           "right_arm": {"rot": (-80, -30, 2), "pos": (0, 0, 0.6)},
-                           "blade": 78, "torso": {"rot": (-7, 16, 0)},
-                           **legs(16, -16, -0.1, 1.4)}),
-    (0.22, "easeOutSine", {**PARRY_GUARD, **legs(14, -14, 0.0, 1.0)}),
+    (0.12, "easeOutQuad", {**PARRY_GUARD,  # the hit pushes us back and folds the arms
+                           "aim": {"hand": (6, -2.8, -0.5), "pitch": 74, "yaw": -70},
+                           "hands": {"left": (4, -4, -5.5)},
+                           "spine": {"lean": -6, "twist": 22, "curl": 2},
+                           "body": {"pos": (0, -0.6, 2.2)}}),
+    (0.24, "easeOutSine", {**PARRY_GUARD, "body": {"pos": (0, -0.3, 1.4)}}),
     (0.45, "easeInOutSine", IDLE),
 ]
 
 # ------------------------------------------------------------------ heavy attack
 # Charge: raises the weapon over the shoulder, coils the torso and sinks into a wide stance.
 HEAVY_COILED = {
-    "right_arm": {"rot": (-158, 8, 14), "pos": (0, 0, 1.0)},
-    "blade": 205,  # back over the shoulder, tip a little down
-    "left_arm": {"rot": (-58, 16, -8), "pos": (0, 0, -1.2)},
-    "torso": {"rot": (-6, 24, 0)},
-    "head": {"rot": (4, -8, 0)},
-    **legs(16, -22, -0.1, 0.4, spread=4),
+    "aim": {"hand": (-3, 7.5, 6), "pitch": 160, "yaw": 14},  # back over the shoulder, tip level behind
+    "hands": {"left": (8.5, -1.5, -2.5)},
+    "spine": {"lean": -7, "twist": 34, "curl": -4},
+    "body": {"pos": (0, -1.6, 1.2)},
+    "feet": {"right": (-6.5, 3.2, 38), "left": (5, -2.6, 8)},
 }
 HEAVY_CHARGE = [
     (0.0, None, IDLE),
     (0.15, "easeOutCubic", {
-        "right_arm": {"rot": (-118, 4, 10), "pos": (0, 0, 0.6)},
-        "blade": 120,
-        "left_arm": {"rot": (-40, 12, -6), "pos": (0, 0, -0.6)},
-        "torso": {"rot": (-3, 14, 0)},
-        "head": {"rot": (2, -4, 0)},
-        **legs(8, -12, 0.0, 0.2, spread=3),
+        "aim": {"hand": (1.5, 3, 7.5), "pitch": 95, "yaw": 20},
+        "hands": {"left": (6.5, -4.5, -4)},
+        "spine": {"lean": -2, "twist": 18, "curl": 0},
+        "body": {"pos": (0, -0.4, 0.4)},
+        "feet": {"right": (-4, 2.8, 26), "left": (3, -2.4, 6)},
     }),
     (0.6, "easeOutBack", HEAVY_COILED),
 ]
 
 # Swing: everything uncoils into one chop down in front, stepping in; heavy follow-through.
 HEAVY_IMPACT = {
-    "right_arm": {"rot": (-38, -10, 0), "pos": (0, 0, -2.0)},
-    "blade": -48,
-    "left_arm": {"rot": (24, -4, -22), "pos": (0, 0, 1.2)},
-    "torso": {"rot": (20, -16, 0)},
-    "head": {"rot": (10, 0, 0)},
-    **legs(30, -38, -0.6, -1.0, z=2.2, spread=4),
+    "aim": {"hand": (9.5, -11.5, -1), "pitch": -46, "yaw": -14},
+    "hands": {"left": (-6, -6, -9)},
+    "spine": {"lean": 28, "twist": -30, "curl": 16},
+    "body": {"pos": (0, -0.8, -1.8)},
+    "feet": {"right": (8, 2.6, 4), "left": (-6.5, -2.6, 32)},
 }
 HEAVY_SWING = [
     (0.0, None, HEAVY_COILED),
-    (0.05, "easeInQuad", {  # mid swing, blade overhead, already stepping in
-        "right_arm": {"rot": (-128, -4, 6), "pos": (0, 0, -0.8)},
-        "blade": 70,
-        "left_arm": {"rot": (-20, 4, -14), "pos": (0, 0, 0)},
-        "torso": {"rot": (8, 0, 0)},
-        "head": {"rot": (4, 0, 0)},
-        **legs(20, -30, -0.3, -0.4, z=1.0, spread=4),
+    (0.055, "easeInQuad", {  # mid swing, the arm coming over, already stepping in
+        "aim": {"hand": (11, 3, 3.5), "pitch": 46, "yaw": 2},
+        "hands": {"left": (3, -6, -7)},
+        "spine": {"lean": 8, "twist": -2, "curl": 6},
+        "body": {"pos": (0, 0, -0.8)},
+        "feet": {"right": (4, 2.8, 12, 1.5), "left": (-3, -2.6, 20)},
     }),
     (0.1, "easeOutExpo", HEAVY_IMPACT),
-    (0.2, "easeOutSine", {**HEAVY_IMPACT, "right_arm": {"rot": (-32, -10, 0), "pos": (0, 0, -1.8)},
-                          "blade": -56, **legs(30, -38, -0.7, -1.0, z=2.2, spread=4)}),
+    (0.22, "easeOutSine", {**HEAVY_IMPACT, "aim": {"hand": (9, -12, -1.5), "pitch": -52, "yaw": -16},
+                           "spine": {"lean": 30, "twist": -32, "curl": 18}}),
     (0.45, "easeInOutSine", IDLE),
 ]
 

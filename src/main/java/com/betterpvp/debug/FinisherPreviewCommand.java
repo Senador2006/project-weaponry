@@ -17,16 +17,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
- * {@code /betterpvp finisher <type> [distance]}: spawns a weakened husk in front of the player
- * and plays that finisher on it right away (no combo needed). For iterating on the cutscenes.
+ * {@code /betterpvp finisher <type> [distance] [player]}: spawns a weakened husk in front of the
+ * player and plays that finisher on it right away (no combo needed). With {@code player} the victim
+ * is a mannequin, which has a player's body and so shows the hit reactions. For iterating on the
+ * cutscenes.
  */
 @EventBusSubscriber(modid = BetterPvP.MODID)
 public final class FinisherPreviewCommand {
@@ -35,9 +39,12 @@ public final class FinisherPreviewCommand {
         LiteralArgumentBuilder<CommandSourceStack> finisher = Commands.literal("finisher");
         for (FinisherType type : FinisherType.values()) {
             finisher.then(Commands.literal(type.name().toLowerCase(Locale.ROOT))
-                    .executes(ctx -> run(ctx, type, defaultDistance(type)))
+                    .executes(ctx -> run(ctx, type, defaultDistance(type), EntityTypes.HUSK))
+                    .then(Commands.literal("player").executes(ctx -> run(ctx, type, defaultDistance(type), EntityTypes.MANNEQUIN)))
                     .then(Commands.argument("distance", DoubleArgumentType.doubleArg(2.0, 48.0))
-                            .executes(ctx -> run(ctx, type, DoubleArgumentType.getDouble(ctx, "distance")))));
+                            .executes(ctx -> run(ctx, type, DoubleArgumentType.getDouble(ctx, "distance"), EntityTypes.HUSK))
+                            .then(Commands.literal("player").executes(ctx ->
+                                    run(ctx, type, DoubleArgumentType.getDouble(ctx, "distance"), EntityTypes.MANNEQUIN)))));
         }
         event.getDispatcher().register(Commands.literal("betterpvp")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -48,27 +55,30 @@ public final class FinisherPreviewCommand {
         return type.ranged ? 12.0 : 3.0;
     }
 
-    private static int run(CommandContext<CommandSourceStack> ctx, FinisherType type, double distance) throws CommandSyntaxException {
+    private static int run(CommandContext<CommandSourceStack> ctx, FinisherType type, double distance,
+            EntityType<? extends LivingEntity> victimType) throws CommandSyntaxException {
         ServerPlayer player = ctx.getSource().getPlayerOrException();
         ServerLevel level = player.level();
         float yaw = player.getYRot();
         Vec3 forward = FinisherTimeline.forward(yaw);
         Vec3 spot = player.position().add(forward.scale(distance));
-        Husk husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-        if (husk == null) {
+        LivingEntity victim = victimType.create(level, EntitySpawnReason.COMMAND);
+        if (victim == null) {
             return 0;
         }
-        husk.snapTo(spot.x, spot.y, spot.z, yaw + 180.0F, 0.0F);
-        husk.setYHeadRot(yaw + 180.0F);
-        husk.setYBodyRot(yaw + 180.0F);
-        husk.setPersistenceRequired();
-        level.addFreshEntity(husk);
-        husk.setHealth(1.0F);
+        victim.snapTo(spot.x, spot.y, spot.z, yaw + 180.0F, 0.0F);
+        victim.setYHeadRot(yaw + 180.0F);
+        victim.setYBodyRot(yaw + 180.0F);
+        if (victim instanceof Mob mob) {
+            mob.setPersistenceRequired();
+        }
+        level.addFreshEntity(victim);
+        victim.setHealth(1.0F);
         // The CartPvP preview uses the "shot a TNT minecart" opening, with the cart beside the husk.
         Vec3 propOrigin = type == FinisherType.CART
                 ? spot.add(new Vec3(-forward.z, 0.0, forward.x).scale(3.0)) : null;
-        if (!FinisherManager.preview(player, husk, type, propOrigin)) {
-            husk.discard();
+        if (!FinisherManager.preview(player, victim, type, propOrigin)) {
+            victim.discard();
             ctx.getSource().sendFailure(Component.literal("A finisher is already playing."));
             return 0;
         }

@@ -52,7 +52,7 @@ public final class ComboHud {
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || !Combos.enabled()) {
+        if (player == null || !Combos.enabled() || minecraft.gui.hud.isHidden()) {
             return;
         }
         int centerX = graphics.guiWidth() / 2;

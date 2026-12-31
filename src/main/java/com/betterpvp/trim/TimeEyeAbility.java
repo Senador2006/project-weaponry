@@ -2,15 +2,17 @@ package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
 import com.betterpvp.combat.ParryMechanics;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModEffects;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -48,6 +50,16 @@ public final class TimeEyeAbility implements TrimAbility {
     }
 
     @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_TIME;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.HOURGLASS;
+    }
+
+    @Override
     public ServerConfig.TrimToggle config() {
         return ServerConfig.TIME_EYE;
     }
@@ -66,7 +78,8 @@ public final class TimeEyeAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 0.5F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
-        ParticleBurst.of(ParticleTypes.HAPPY_VILLAGER, 30, 0.6, 1.0, 0.6, 0.0).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        TrimVisuals.gather(level, TrimVisuals.middle(player), 3.0, 30, COLOR, 0.13);
+        LegendaryEffects.shockRing(level, player.position(), radius(), COLOR, 0);
         ring(level, player, radius());
         slowAround(player);
         return true;
@@ -77,7 +90,7 @@ public final class TimeEyeAbility implements TrimAbility {
         if (age % AURA_INTERVAL == 0) {
             slowAround(player);
         }
-        if (age % 10 == 0) {
+        if (age % 8 == 0) {
             ring(player.level(), player, radius());
         }
     }
@@ -103,8 +116,8 @@ public final class TimeEyeAbility implements TrimAbility {
             boolean fresh = !SlowMotionEffect.has(target);
             target.addEffect(new MobEffectInstance(ModEffects.SLOW_MOTION, AURA_TICKS, 0, false, true, true), player);
             if (fresh) {
-                ParticleBurst.of(new DustParticleOptions(COLOR, 1.0F), 10, 0.3, 0.6, 0.3, 0.0)
-                        .at(target.getX(), target.getY(0.6), target.getZ()).send(level);
+                TrimVisuals.symbol(level, target, TrimSymbol.HOURGLASS, COLOR, 0.28);
+                TrimVisuals.gather(level, TrimVisuals.middle(target), 1.4, 12, COLOR, 0.1);
                 TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.time_eye.slowed").withStyle(ChatFormatting.GREEN));
             }
         }
@@ -118,15 +131,10 @@ public final class TimeEyeAbility implements TrimAbility {
         return entity instanceof Player || entity instanceof Enemy || entity instanceof TrainingDummy;
     }
 
-    /** An emerald ring as wide as the slow motion, at the player's feet. */
+    /** A clock at the player's feet, and the edge of the slow motion around it. */
     private static void ring(ServerLevel level, ServerPlayer player, double radius) {
-        int points = (int) Math.min(120, radius * 6);
-        ParticleBurst ring = ParticleBurst.of(new DustParticleOptions(COLOR, 1.2F), 1, 0.0, 0.0, 0.0, 0.0);
-        for (int i = 0; i < points; i++) {
-            double angle = Math.PI * 2.0 * i / points;
-            ring.at(player.getX() + Math.cos(angle) * radius, player.getY() + 0.2, player.getZ() + Math.sin(angle) * radius);
-        }
-        ring.send(level);
+        TrimVisuals.mark(level, ModParticles.TRIM_CLOCK.get(), player.position(), Math.min(5.0, radius * 0.45), COLOR);
+        TrimVisuals.perimeter(level, player.position(), radius, COLOR);
     }
 
     /** Whether {@code entity} is a player running the Olho do Tempo now. */

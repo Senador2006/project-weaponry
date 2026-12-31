@@ -214,11 +214,11 @@ public final class DaggerFinisherTimeline implements FinisherTimeline {
             return Cinema.handheld(shot, t, 0.4F);
         }
         if (t < GRAB) {
-            // 2: right behind the player's head (crouched), over the dagger shoulder, closing in.
+            // 2: over the player's dagger shoulder (crouched), far enough back to see both, closing in.
             Vec3 player = attacker(t).pos();
-            Vec3 pos = player.subtract(forward.scale(0.75)).add(right.scale(0.32)).add(0.0, 1.32, 0.0);
+            Vec3 pos = player.subtract(forward.scale(1.55)).add(right.scale(0.85)).add(0.0, 1.75, 0.0);
             Vec3 aim = targetPos.add(0.0, targetEye * 0.7, 0.0);
-            CameraShot shot = Cinema.frame(pos, aim, 62.0F, 2, -0.05F, -0.05F);
+            CameraShot shot = Cinema.frame(pos, aim, 58.0F, 2, 0.12F, 0.05F);
             return Cinema.handheld(shot, t, 0.5F);
         }
         if (t < ABOVE) {

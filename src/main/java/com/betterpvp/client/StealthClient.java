@@ -139,7 +139,7 @@ public final class StealthClient {
     private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null) {
+        if (player == null || minecraft.gui.hud.isHidden()) {
             return;
         }
         StealthData data = data(player);

@@ -41,8 +41,14 @@ public class FlintDartItem extends Item implements BagGadget {
         } else {
             startCooldown(player, stack);
         }
+        com.betterpvp.combat.Gestures.thrown(player, hand, throwGesture());
         stack.consume(1, player);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public net.minecraft.resources.Identifier throwGesture() {
+        return com.betterpvp.combat.WeaponAnimations.THROW_OVER;
     }
 
     @Override

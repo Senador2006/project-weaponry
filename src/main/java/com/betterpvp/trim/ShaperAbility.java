@@ -1,11 +1,13 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -20,6 +22,16 @@ public final class ShaperAbility implements TrimAbility {
     @Override
     public int tier() {
         return 2;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_SLAM;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.TOWER;
     }
 
     @Override

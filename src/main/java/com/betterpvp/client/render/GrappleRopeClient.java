@@ -3,6 +3,7 @@ package com.betterpvp.client.render;
 import java.util.ArrayList;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.client.animation.GrappleRenderer;
 import com.betterpvp.combat.EnchantmentEffects;
 import com.betterpvp.movement.MovementState;
 import com.betterpvp.registry.ModAttachments;
@@ -50,7 +51,8 @@ public final class GrappleRopeClient {
         }
         float partial = state.partialTick;
         Vec3 bolt = arrow.getPosition(partial);
-        Vec3 hand = owner.getRopeHoldPosition(partial);
+        Vec3 raised = GrappleRenderer.raisedHand(owner, partial);
+        Vec3 hand = raised != null ? raised : owner.getRopeHoldPosition(partial);
         if (bolt.distanceToSqr(hand) < MIN_LENGTH * MIN_LENGTH || !showRope(arrow, owner)) {
             return;
         }

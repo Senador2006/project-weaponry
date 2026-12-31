@@ -9,12 +9,14 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -74,6 +76,16 @@ public final class CopycatAbility implements TrimAbility {
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_VEIL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.MASK;
     }
 
     @Override
@@ -240,8 +252,7 @@ public final class CopycatAbility implements TrimAbility {
         ServerLevel level = player.level();
         player.sendOverlayMessage(Component.translatable("betterpvp.trim.copycat.copying", copy.name()).withStyle(ChatFormatting.GRAY));
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ILLUSIONER_MIRROR_MOVE, SoundSource.PLAYERS, 1.0F, 1.2F);
-        ParticleBurst.of(new net.minecraft.core.particles.DustParticleOptions(COLOR, 1.2F), 30, 0.4, 0.9, 0.4, 0.0)
-                .at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
-        ParticleBurst.of(ParticleTypes.WITCH, 12, 0.3, 0.5, 0.3, 0.05).at(player.getX(), player.getY() + 1.8, player.getZ()).send(level);
+        TrimVisuals.gather(level, TrimVisuals.middle(player), 2.2, 26, COLOR, 0.12);
+        LegendaryEffects.shockRing(level, player.position(), 2.4, COLOR, 0);
     }
 }

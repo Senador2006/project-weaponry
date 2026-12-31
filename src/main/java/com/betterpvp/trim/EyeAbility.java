@@ -2,14 +2,16 @@ package com.betterpvp.trim;
 
 import org.jspecify.annotations.Nullable;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -43,6 +45,16 @@ public final class EyeAbility implements TrimAbility {
     }
 
     @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_POINT;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.EYE;
+    }
+
+    @Override
     public ServerConfig.TrimToggle config() {
         return ServerConfig.EYE;
     }
@@ -66,7 +78,7 @@ public final class EyeAbility implements TrimAbility {
         ServerLevel level = player.level();
         Beam beam = trace(player);
         if (age % 2 == 0) {
-            draw(level, player.getEyePosition().add(0.0, -0.15, 0.0), beam.end());
+            draw(level, hand(player), beam.end());
         }
         if (age % HIT_EVERY == 0 && beam.target() != null) {
             hit(player, beam.target());
@@ -134,20 +146,21 @@ public final class EyeAbility implements TrimAbility {
             level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0F, 0.8F);
             TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.eye.hit", wear).withStyle(ChatFormatting.LIGHT_PURPLE));
         }
-        ParticleBurst.of(ParticleTypes.ELECTRIC_SPARK, 8, 0.2, 0.3, 0.2, 0.15).at(target.getX(), target.getY(0.6), target.getZ()).send(level);
+        TrimVisuals.burst(level, target, 12, BEAM_COLOR, 0.1, 0.18);
     }
 
-    /** The purple beam, a dot every 0.3 block, and a swirl of portal where it ends. */
+    /** Where the beam leaves from: the hand raised in front, out of the way of the player's own aim. */
+    private static Vec3 hand(ServerPlayer player) {
+        Vec3 look = player.getLookAngle();
+        Vec3 right = Vec3.directionFromRotation(0.0F, player.getYRot() + 90.0F);
+        return player.getEyePosition().add(look.scale(0.7)).add(right.scale(0.32)).add(0.0, -0.36, 0.0);
+    }
+
+    /** The purple beam, thick and thin in turns, and a swirl of portal where it ends. */
     private static void draw(ServerLevel level, Vec3 from, Vec3 to) {
-        ParticleBurst beam = ParticleBurst.of(new DustParticleOptions(BEAM_COLOR, 0.8F), 1, 0.0, 0.0, 0.0, 0.0);
-        Vec3 step = to.subtract(from);
-        int points = Math.max(1, (int) (step.length() / 0.3));
-        for (int i = 2; i <= points; i++) { // not right in front of the eyes
-            Vec3 at = from.add(step.scale((double) i / points));
-            beam.at(at.x, at.y, at.z);
-        }
-        beam.send(level);
-        ParticleBurst.of(ParticleTypes.REVERSE_PORTAL, 4, 0.1, 0.1, 0.1, 0.05).at(to.x, to.y, to.z).send(level);
+        TrimVisuals.ray(level, from, to, BEAM_COLOR, level.getGameTime() % 4 < 2 ? 0.2 : 0.14, 4);
+        TrimVisuals.motes(level, to, 3, 0.15, 0.15, TrimVisuals.paler(BEAM_COLOR, 0.4), 0.09);
+        ParticleBurst.of(ParticleTypes.REVERSE_PORTAL, 2, 0.1, 0.1, 0.1, 0.05).at(to.x, to.y, to.z).send(level);
     }
 
     private static int slownessLevel() {

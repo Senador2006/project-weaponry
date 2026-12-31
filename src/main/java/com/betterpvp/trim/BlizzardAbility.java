@@ -1,14 +1,18 @@
 package com.betterpvp.trim;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -30,10 +34,21 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 public final class BlizzardAbility implements TrimAbility {
     public static final String NAME = "blizzard";
     public static final String ID = BetterPvP.MODID + ":" + NAME;
+    private static final int ICE = 0xBDE9FF;
 
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_WHIRL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.SNOWFLAKE;
     }
 
     @Override
@@ -51,7 +66,9 @@ public final class BlizzardAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.POWDER_SNOW_BREAK, SoundSource.PLAYERS, 1.2F, 0.6F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_HURT_FREEZE, SoundSource.PLAYERS, 1.0F, 0.7F);
-        ParticleBurst.of(ParticleTypes.SNOWFLAKE, 60, 1.2, 1.0, 1.2, 0.08).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        ParticleBurst.of(ModParticles.TRIM_SNOW.get(), 60, 1.2, 1.0, 1.2, 0.12).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        LegendaryEffects.shockRing(level, player.position(), radius(), ICE, 0);
+        LegendaryEffects.shockRing(level, player.position(), radius() * 0.6, 0xFFFFFF, 4);
         freezeAround(player);
         return true;
     }
@@ -62,6 +79,13 @@ public final class BlizzardAbility implements TrimAbility {
         freezeWater(player);
         if (age % 2 == 0) {
             snow(player.level(), player, radius());
+        }
+        if (age % 6 == 0) {
+            TrimVisuals.wind(player.level(), player.position().add(0.0, 0.25, 0.0), radius(), ICE, 0.16, 0);
+            TrimVisuals.wind(player.level(), player.position().add(0.0, 2.6 + player.getRandom().nextDouble(), 0.0), radius() * 0.85, 0xFFFFFF, 0.2, 3);
+        }
+        if (age % 8 == 0) {
+            TrimVisuals.perimeter(player.level(), player.position(), radius(), ICE);
         }
         if (age % 30 == 0) {
             player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.POWDER_SNOW_STEP, SoundSource.PLAYERS, 0.8F, 0.5F);
@@ -84,7 +108,9 @@ public final class BlizzardAbility implements TrimAbility {
             // full in `seconds`, on top of the 2 a tick vanilla takes back; a little over, so it stays frozen
             target.setTicksFrozen(Math.min(full + 20, frozen + 2 + Mth.ceil(full / (seconds * 20.0))));
             if (!was && target.isFullyFrozen()) {
-                ParticleBurst.of(ParticleTypes.SNOWFLAKE, 16, 0.3, 0.6, 0.3, 0.02).at(target.getX(), target.getY(0.6), target.getZ()).send(level);
+                ParticleBurst.of(ModParticles.TRIM_SNOW.get(), 20, 0.3, 0.6, 0.3, 0.06).at(target.getX(), target.getY(0.6), target.getZ()).send(level);
+                LegendaryEffects.shockRing(level, target.position(), 1.4, ICE, 0);
+                TrimVisuals.symbol(level, target, TrimSymbol.SNOWFLAKE, ICE, 0.24);
                 level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.GLASS_BREAK, SoundSource.PLAYERS, 0.5F, 1.6F);
                 TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.blizzard.frozen").withStyle(ChatFormatting.AQUA));
             }
@@ -116,7 +142,7 @@ public final class BlizzardAbility implements TrimAbility {
 
     /** Snowflakes falling over the whole circle, from a little above the ground. */
     private static void snow(ServerLevel level, ServerPlayer player, double radius) {
-        ParticleBurst flakes = ParticleBurst.of(ParticleTypes.SNOWFLAKE, 1, 0.0, 0.0, 0.0, 0.0);
+        ParticleBurst flakes = ParticleBurst.of(ModParticles.TRIM_SNOW.get(), 1, 0.0, 0.0, 0.0, 0.03);
         int count = (int) Math.min(40, radius * radius * 0.5);
         for (int i = 0; i < count; i++) {
             double angle = player.getRandom().nextDouble() * Math.PI * 2.0;

@@ -1,0 +1,95 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "stab": {
+      "loop": false,
+      "animation_length": 0.35,
+      "bones": {
+        "main_hand": {
+          "rotation": {
+            "0": {
+              "vector": [
+                -104.0,
+                8.0,
+                -40.0
+              ]
+            },
+            "0.045": {
+              "vector": [
+                -104.0,
+                8.0,
+                -40.0
+              ],
+              "easing": "easeOutSine"
+            },
+            "0.09": {
+              "vector": [
+                -96.0,
+                10.0,
+                -62.0
+              ],
+              "easing": "easeOutQuad"
+            },
+            "0.18": {
+              "vector": [
+                -96.0,
+                10.0,
+                -62.0
+              ],
+              "easing": "easeOutSine"
+            },
+            "0.35": {
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          },
+          "position": {
+            "0": {
+              "vector": [
+                0.0,
+                1.0,
+                3.0
+              ]
+            },
+            "0.045": {
+              "vector": [
+                0.0,
+                1.0,
+                3.0
+              ],
+              "easing": "easeOutSine"
+            },
+            "0.09": {
+              "vector": [
+                -6.0,
+                4.5,
+                -9.0
+              ],
+              "easing": "easeOutQuad"
+            },
+            "0.18": {
+              "vector": [
+                -6.0,
+                4.1,
+                -8.0
+              ],
+              "easing": "easeOutSine"
+            },
+            "0.35": {
+              "vector": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "easing": "easeInOutSine"
+            }
+          }
+        }
+      }
+    }
+  }
+}

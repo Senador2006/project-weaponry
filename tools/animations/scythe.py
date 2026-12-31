@@ -31,31 +31,34 @@ IDLE = {  # vanilla "holding an item" pose: the animation ends here so nothing p
     "left_leg": {"rot": (0, 0, 0), "pos": (0, 0, 0)},
 }
 
-LOW = {  # wind-up: blade dropped low behind, shoulders turned, knees bent
-    "right_arm": {"rot": (28, 12, 10), "pos": (0, 0, 1.2)},
-    "blade": 205,
-    "left_arm": {"rot": (-30, 14, -6), "pos": (0, 0, -0.8)},
-    "torso": {"rot": (6, 22, 0)},
-    "body": {"pos": (0, 0.2, 0.4)},
-    "right_leg": {"rot": (-14, 0, 3), "pos": (0, 0, 0.6)},
-    "left_leg": {"rot": (16, 0, -3), "pos": (0, 0, 0.6)},
+LOW = {  # wind-up: blade dropped low behind, shoulders turned, sunk on the back leg
+    "aim": {"hand": (-1.5, -11.5, 8.5), "pitch": -28, "yaw": 150},
+    "hands": {"left": (7, -7, -2)},
+    "spine": {"lean": 14, "twist": 36, "curl": 10},
+    "body": {"pos": (0, -2.2, 0.8)},
+    "feet": {"right": (-5.5, 3, 34), "left": (4.5, -2.6, 8)},
 }
 
-HIGH = {  # the hook: arm swung up in front, blade pointing up, rising onto the toes
-    "right_arm": {"rot": (-152, -8, -4), "pos": (0, 0, -1.0)},
-    "blade": 100,
-    "left_arm": {"rot": (20, -6, -12), "pos": (0, 0, 0.8)},
-    "torso": {"rot": (-8, -16, 0)},
-    "body": {"pos": (0, 0.6, -0.4)},
-    "right_leg": {"rot": (-6, 0, 2), "pos": (0, 0, 0)},
-    "left_leg": {"rot": (10, 0, -2), "pos": (0, 0, 0)},
+HIGH = {  # the hook: arm swung up in front, blade pointing up, driving off the back foot
+    "aim": {"hand": (7, 7.5, 2), "pitch": 100, "yaw": -10},
+    "hands": {"left": (-4, -9, -8)},
+    "spine": {"lean": -10, "twist": -26, "curl": -10},
+    "body": {"pos": (0, 0, -1)},
+    "feet": {"right": (4.5, 2.4, 6), "left": (-5, -2.4, 26)},
 }
 
 UPPERCUT = [
     (0.0, None, IDLE),
     (0.09, "easeOutQuad", LOW),
-    (0.2, "easeOutExpo", HIGH),
-    (0.27, "easeOutSine", {**HIGH, "right_arm": {"rot": (-158, -8, -4), "pos": (0, 0, -1.0)}, "blade": 106}),
+    (0.145, "easeInQuad", {  # through the target at chest height
+        "aim": {"hand": (10.5, -6.5, 4), "pitch": 0, "yaw": 4},
+        "hands": {"left": (1, -9, -6)},
+        "spine": {"lean": 10, "twist": 0, "curl": 6},
+        "body": {"pos": (0, -0.8, -0.4)},
+        "feet": {"right": (1, 2.8, 16, 1.2), "left": (-1, -2.6, 16)},
+    }),
+    (0.2, "easeOutCubic", HIGH),
+    (0.27, "easeOutSine", {**HIGH, "aim": {"hand": (6.5, 8, 2), "pitch": 108, "yaw": -10}}),
     (0.45, "easeInOutSine", IDLE),
 ]
 

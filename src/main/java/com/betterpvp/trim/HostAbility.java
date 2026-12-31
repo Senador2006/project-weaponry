@@ -1,9 +1,12 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -17,9 +20,21 @@ import net.minecraft.world.effect.MobEffects;
  * Wither cuts it).
  */
 public final class HostAbility implements TrimAbility {
+    private static final int GOLD = 0xFFC94D;
+
     @Override
     public int tier() {
         return 2;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_FEAST;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.HEART;
     }
 
     @Override
@@ -38,15 +53,17 @@ public final class HostAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_EAT, SoundSource.PLAYERS, 1.0F, 1.0F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BURP, SoundSource.PLAYERS, 0.8F, 1.0F);
-        ParticleBurst.of(ParticleTypes.HEART, 8, 0.6, 0.5, 0.6, 0.0).at(player.getX(), player.getY() + 1.2, player.getZ()).send(level);
+        LegendaryEffects.circle(level, ModParticles.TRIM_HEART.get(), player.position().add(0.0, 0.5, 0.0), 0.7, 9, 0.02, 0.05);
+        TrimVisuals.motes(level, TrimVisuals.middle(player), 22, 0.6, 0.8, GOLD, 0.1);
+        LegendaryEffects.shockRing(level, player.position(), 2.4, GOLD, 0);
         return true;
     }
 
     @Override
     public void tick(ServerPlayer player, TrimState state, int age) {
         if (age % 12 == 6) {
-            ParticleBurst.of(ParticleTypes.HEART, 1, 0.4, 0.3, 0.4, 0.0).at(player.getX(), player.getY() + 1.6, player.getZ())
-                    .send(player.level());
+            TrimVisuals.cloud(player.level(), ModParticles.TRIM_HEART.get(), player.position().add(0.0, 1.0, 0.0), 1, 0.5, 0.3, 0.03);
+            TrimVisuals.motes(player.level(), player.position().add(0.0, 0.6, 0.0), 3, 0.5, 0.5, GOLD, 0.08);
         }
     }
 

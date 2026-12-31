@@ -24,6 +24,11 @@ public final class CoastAbility implements TrimAbility {
     }
 
     @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.WAVE;
+    }
+
+    @Override
     public ServerConfig.TrimToggle config() {
         return ServerConfig.COAST;
     }

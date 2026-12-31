@@ -161,11 +161,11 @@ public final class GloveFinisherTimeline implements FinisherTimeline {
             return Cinema.handheld(shot, t, 0.3F);
         }
         if (t < WIDE) {
-            // 2: close on the player, from the front-side: loading the last punch; slow push in.
+            // 2: close on the player, from the side, past the reeling enemy: loading the last punch; slow push in.
             float s = Cinema.ease(Cinema.progress(t, LOAD, WIDE));
             Vec3 face = stance().add(0.0, 1.5, 0.0);
-            Vec3 pos = face.add(forward.scale(Mth.lerp(s, 1.5, 1.1))).add(right.scale(0.55)).add(0.0, -0.1, 0.0);
-            return Cinema.handheld(Cinema.frame(pos, face, 44.0F, 2, -0.1F, 0.0F), t, 0.4F);
+            Vec3 pos = face.add(forward.scale(Mth.lerp(s, 0.75, 0.6))).add(right.scale(Mth.lerp(s, 1.75, 1.45))).add(0.0, -0.2, 0.0);
+            return Cinema.handheld(Cinema.frame(pos, face.add(0.0, -0.15, 0.0), 50.0F, 2, -0.12F, 0.0F), t, 0.4F);
         }
         // 3: wide, from the side: the punch and the flight.
         float s = Cinema.ease(Cinema.progress(t, WIDE, END));

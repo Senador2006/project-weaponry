@@ -5,19 +5,20 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -40,6 +41,16 @@ public final class BoltAbility implements TrimAbility {
     }
 
     @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_POINT;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.BOLT;
+    }
+
+    @Override
     public ServerConfig.TrimToggle config() {
         return ServerConfig.BOLT;
     }
@@ -58,13 +69,15 @@ public final class BoltAbility implements TrimAbility {
         for (int i = 0; i < chain.size(); i++) {
             LivingEntity target = chain.get(i);
             Vec3 to = target.getBoundingBox().getCenter();
-            arc(level, from, to);
+            TrimVisuals.bolt(level, from, to, SPARK_COLOR);
             boolean soaked = target.isInWaterOrRain();
             float amount = soaked ? (float) (damage * wet) : damage;
             if (amount > 0.0F) {
                 target.hurtServer(level, player.damageSources().indirectMagic(player, player), amount);
             }
-            ParticleBurst.of(ParticleTypes.ELECTRIC_SPARK, 14, 0.3, 0.5, 0.3, 0.2).at(to.x, to.y, to.z).send(level);
+            LegendaryEffects.scatter(level, ModParticles.THUNDER_ARC.get(), target, soaked ? 12 : 7, 0.1);
+            TrimVisuals.burst(level, target, soaked ? 18 : 10, SPARK_COLOR, 0.1, 0.2);
+            LegendaryEffects.shockRing(level, target.position(), soaked ? 2.2 : 1.3, SPARK_COLOR, 0);
             level.playSound(null, to.x, to.y, to.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8F, 1.4F + i * 0.15F);
             TrainingDummy.annotate(target, Component.translatable(soaked ? "betterpvp.trim.bolt.hit_wet" : "betterpvp.trim.bolt.hit",
                     String.format(java.util.Locale.ROOT, "%.1f", amount)).withStyle(ChatFormatting.AQUA));
@@ -130,26 +143,5 @@ public final class BoltAbility implements TrimAbility {
             }
         }
         return best;
-    }
-
-    /** A jagged line of sparks from {@code from} to {@code to}. */
-    private static void arc(ServerLevel level, Vec3 from, Vec3 to) {
-        RandomSource random = level.getRandom();
-        ParticleBurst line = ParticleBurst.of(new DustParticleOptions(SPARK_COLOR, 0.8F), 1, 0.0, 0.0, 0.0, 0.0);
-        ParticleBurst sparks = ParticleBurst.of(ParticleTypes.ELECTRIC_SPARK, 1, 0.05, 0.05, 0.05, 0.0);
-        Vec3 step = to.subtract(from);
-        int points = Math.max(2, (int) (step.length() / 0.25));
-        for (int i = 0; i <= points; i++) {
-            double t = (double) i / points;
-            double jitter = i == 0 || i == points ? 0.0 : 0.25;
-            Vec3 at = from.add(step.scale(t)).add((random.nextDouble() - 0.5) * jitter, (random.nextDouble() - 0.5) * jitter,
-                    (random.nextDouble() - 0.5) * jitter);
-            line.at(at.x, at.y, at.z);
-            if (i % 3 == 0) {
-                sparks.at(at.x, at.y, at.z);
-            }
-        }
-        line.send(level);
-        sparks.send(level);
     }
 }

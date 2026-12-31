@@ -1,6 +1,7 @@
 package com.betterpvp.combat;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
@@ -16,12 +17,13 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * <li>{@code betterpvp:hearts_gained} (beneficial, on the attacker): +1 heart of max health per level.</li>
  * </ul>
  * Milk doesn't take them away ({@link BloodTrident}): they only end with their time.
+ * Both drip blood instead of the usual swirls.
  */
 public final class StolenHeartsEffect extends MobEffect {
     public static final double HEALTH_PER_LEVEL = 2.0;
 
     private StolenHeartsEffect(MobEffectCategory category, int color, String modifier, double sign) {
-        super(category, color);
+        super(category, color, instance -> ModParticles.BLOOD.get());
         addAttributeModifier(Attributes.MAX_HEALTH, Identifier.fromNamespaceAndPath(BetterPvP.MODID, modifier),
                 AttributeModifier.Operation.ADD_VALUE, amplifier -> sign * HEALTH_PER_LEVEL * (amplifier + 1));
     }

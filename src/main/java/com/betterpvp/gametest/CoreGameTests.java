@@ -65,6 +65,31 @@ final class CoreGameTests {
             helper.succeed();
         });
 
+        // Every animation the code names must have its file: a missing one just doesn't play, with no error.
+        test("animations_exist", 20, helper -> {
+            java.util.List<net.minecraft.resources.Identifier> ids = new java.util.ArrayList<>();
+            for (java.lang.reflect.Field field : com.betterpvp.combat.WeaponAnimations.class.getDeclaredFields()) {
+                if (field.getType() == net.minecraft.resources.Identifier.class) {
+                    field.setAccessible(true);
+                    try {
+                        ids.add((net.minecraft.resources.Identifier) field.get(null));
+                    } catch (IllegalAccessException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
+            }
+            for (ComboType type : ComboType.values()) {
+                net.minecraft.resources.Identifier perk = com.betterpvp.combat.WeaponAnimations.perk(type);
+                if (perk != null) {
+                    ids.add(perk);
+                }
+            }
+            for (net.minecraft.resources.Identifier id : ids) {
+                String file = "/assets/" + id.getNamespace() + "/player_animations/" + id.getPath() + ".json";
+                helper.assertTrue(CoreGameTests.class.getResource(file) != null, "missing " + file);
+            }
+            helper.succeed();
+        });
         test("combo_interruptible_resets_on_damage", 20, helper -> {
             ServerPlayer player = mockPlayer(helper);
             Husk husk = husk(helper);
@@ -273,6 +298,9 @@ final class CoreGameTests {
                 if (item == com.betterpvp.registry.ModItems.ALTAR_COMPASS.get()) {
                     continue; // only in structure chests, never crafted (altar_compass_not_craftable)
                 }
+                if (item == com.betterpvp.registry.ModItems.ORBITAL_ROD.get()) {
+                    continue; // lent by the Canhão Orbital, never made (v1.4.0)
+                }
                 if (com.betterpvp.altar.AltarRituals.all().values().stream().anyMatch(r -> r.result().value() == item)) {
                     checked++;
                     continue; // made at the Altar de Sangue (v0.4.0)
@@ -336,6 +364,21 @@ final class CoreGameTests {
                         : dummy.getLastDamageSource().getMsgId()) + ")");
                 helper.assertTrue(dummy.position().distanceTo(dummy.anchor()) < 0.1, "back on its spot");
             });
+        });
+
+        // The oriented particles carry their plane with them: over the network and in commands.
+        test("plane_particles_round_trip", 20, helper -> {
+            var access = helper.getLevel().registryAccess();
+            var sent = com.betterpvp.particle.PlaneParticleOptions.along(com.betterpvp.registry.ModParticles.REAPER_SLASH.get(),
+                    new net.minecraft.world.phys.Vec3(1.0, 0.5, -2.0), 38.0, -20.0, -1.5);
+            var buf = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), access,
+                    net.neoforged.neoforge.network.connection.ConnectionType.NEOFORGE);
+            net.minecraft.core.particles.ParticleTypes.STREAM_CODEC.encode(buf, sent);
+            helper.assertTrue(net.minecraft.core.particles.ParticleTypes.STREAM_CODEC.decode(buf).equals(sent), "the same plane arrives");
+            var ops = access.createSerializationContext(com.mojang.serialization.JsonOps.INSTANCE);
+            var json = net.minecraft.core.particles.ParticleTypes.CODEC.encodeStart(ops, sent).getOrThrow();
+            helper.assertTrue(net.minecraft.core.particles.ParticleTypes.CODEC.parse(ops, json).getOrThrow().equals(sent), "and from its JSON: " + json);
+            helper.succeed();
         });
 
         // One packet for a whole particle shape: it must come back from the wire exactly as sent.

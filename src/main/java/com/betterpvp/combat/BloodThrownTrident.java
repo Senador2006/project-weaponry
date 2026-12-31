@@ -2,6 +2,7 @@ package com.betterpvp.combat;
 
 import com.betterpvp.registry.ModEntities;
 import com.betterpvp.registry.ModItems;
+import com.betterpvp.registry.ModParticles;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -9,6 +10,7 @@ import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The thrown Tridente de Sangue (v0.4.0). A vanilla {@link ThrownTrident} in every way (Loyalty,
@@ -46,6 +48,20 @@ public class BloodThrownTrident extends ThrownTrident {
 
     public boolean landedHit() {
         return landedHit;
+    }
+
+    /** It drips while it flies. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide() && !this.isInGround() && this.getDeltaMovement().lengthSqr() > 0.05) {
+            Vec3 way = this.getDeltaMovement();
+            for (int i = 0; i < 2; i++) {
+                double back = this.random.nextDouble();
+                this.level().addParticle(ModParticles.BLOOD.get(), this.getX() - way.x * back, this.getY() - way.y * back,
+                        this.getZ() - way.z * back, way.x * 0.08, way.y * 0.08, way.z * 0.08);
+            }
+        }
     }
 
     @Override

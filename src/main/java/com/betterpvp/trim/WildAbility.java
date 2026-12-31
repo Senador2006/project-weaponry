@@ -1,10 +1,14 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -22,9 +26,21 @@ import net.minecraft.world.entity.player.Player;
  * a wall.
  */
 public final class WildAbility implements TrimAbility {
+    private static final int GREEN = 0x7CCB52;
+
     @Override
     public int tier() {
         return 1;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_ROAR;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.PAW;
     }
 
     @Override
@@ -51,6 +67,10 @@ public final class WildAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SPIDER_AMBIENT, SoundSource.PLAYERS, 0.8F, 1.3F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.OCELOT_AMBIENT, SoundSource.PLAYERS, 1.0F, 0.8F);
+        LegendaryEffects.circle(level, ModParticles.TRIM_LEAF.get(), player.position().add(0.0, 0.3, 0.0), 0.5, 26, 0.14, 0.2);
+        LegendaryEffects.shockRing(level, player.position(), 2.6, GREEN, 0);
+        TrimVisuals.wind(level, player.position().add(0.0, 0.3, 0.0), 1.8, GREEN, 0.4, 0);
+        TrimVisuals.wind(level, player.position().add(0.0, 1.0, 0.0), 1.4, GREEN, 0.45, 3);
         return true;
     }
 
@@ -60,8 +80,7 @@ public final class WildAbility implements TrimAbility {
             player.resetFallDistance(); // sliding down a wall doesn't hurt; dropping off one still does
         }
         if (age % 6 == 0) {
-            ParticleBurst.of(ParticleTypes.HAPPY_VILLAGER, 2, 0.3, 0.4, 0.3, 0.0).at(player.getX(), player.getY() + 0.6, player.getZ())
-                    .send(player.level());
+            ParticleBurst.of(ModParticles.TRIM_LEAF.get(), 2, 0.35, 0.35, 0.35, 0.02).at(player.getX(), player.getY() + 0.7, player.getZ()).send(player.level());
         }
     }
 

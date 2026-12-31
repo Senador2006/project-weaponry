@@ -202,7 +202,7 @@ Cada item especial é feito num **ritual** no **seu altar**: segurando o catalis
 | **Martelo do Trovão** | Trovão (Colinas Ventosas), **só na tempestade** | Mace | 8, 0,6/s, 2200; golpe de queda do mace; botão direito = **Raio** (24 blocos, 8 de dano através da armadura, sem nenhum debuff, recarga 4 s) | **Tempestade** (5, não interrompível) → **Ira do Trovão**: o próximo Raio carrega 1 s e solta 8 raios que seguem o alvo (5 cada, através da armadura e dos i-frames, e em quem estiver a 2 blocos) |
 | **Besta Sônica** | Eco (Cavernas de Gotejamento, subsolo) | Besta | 1200; a cada 20 s o disparo é uma **onda sônica** (20 blocos, atravessa blocos, 8 de dano verdadeiro, empurra) | **Eco** (5, interrompível) → **Leque Sônico**: o próximo disparo solta 3 ondas em leque |
 | **Alabarda do Dragão** | Dragão (Terras Altas do End), **leva o Ovo do Dragão** | Lança de netherite | 10, 1/s, 3000; firmar = **Carga do Dragão** (+100% de velocidade, Dash e Slide mais fortes, rastro de fogo, até 10 s, água apaga, recarga 5 s); o portador brilha; no chão nunca some e volta do vazio | **Revoada** (5 ataques, não interrompível) → **Asas do Dragão** 40 s: elytra por cima da armadura, voo que não perde velocidade, Dash voando dispara para frente; RT 60 s |
-| **Coroa** | Real (Badlands) | Capacete de ouro | Na cabeça: 20 corações no total e Velocidade I permanente; tirar e pôr logo não cura | — |
+| **Coroa** | Real (Badlands) | Capacete de ouro | Na cabeça: 20 corações no total e Velocidade I permanente; tirar e pôr logo não cura. Desde a v1.4.0, protege como um capacete de netherite (3 de armadura, 3 de resistência, 0,1 contra recuo, 407 de durabilidade, conserta com netherite) e aceita os encantamentos de capacete; os do capacete de ouro continuam | — |
 
 **Regras comuns:** nenhuma arma especial tem **finisher** nem entra em **trocas**; os itens especiais **sempre caem ao morrer**, mesmo com `keepInventory`; o servidor é **avisado** quando alguém faz um no altar e quando alguém mata quem carrega um ("Fulano tomou a Ceifadora de Ciclano"). Não são únicos no mundo, exceto na prática a Alabarda do Dragão (só existe 1 Ovo do Dragão por mundo).
 
@@ -289,7 +289,7 @@ Um padrão **e** um material certos em **cada** peça dão uma habilidade própr
 | **Tempestade** | Fluxo · lápis | Maré · lápis | Duna · lápis | Explorador · lápis | 120 s | 15 s de chuva num raio de 10 blocos que anda junto: 1 de dano/s nos inimigos, Correnteza fora d'água, um raio (+5) em cada inimigo acertado dentro |
 | **Custos Legis** | Silêncio · ametista | Olho · ametista | Costela · ametista | Costela · ametista | 120 s | Só tag `CustosLegis` ou operador: jogadores a até 24 blocos recebem Fraqueza por 30 s, 1 nível a cada 10 de karma |
 | **Nevasca** *(1.3.2)* | Ala · diamante | Costa · diamante | Ala · diamante | Costa · diamante | 150 s | 10 s: inimigos a até 8 blocos congelam como na neve fina (mais lentos, depois 1 de dano a cada 2 s); a água sob o jogador vira gelo |
-| **Canhão Orbital** *(1.3.2)* | Torre · ametista | Moldador · ametista | Elevador · ametista | Sentinela · ametista | 300 s | Marca o bloco olhado (até 40 blocos); 2 s depois caem 64 TNT em anéis concêntricos num raio de 12 blocos, explodindo do centro para fora (quebram blocos, opção na config) |
+| **Canhão Orbital** *(1.3.2)* | Torre · ametista | Moldador · ametista | Elevador · ametista | Sentinela · ametista | 300 s | Dá a Vara Orbital por 20 s *(1.4.0)*: o ataque cai onde o anzol for puxado (até 40 blocos); 2 s depois caem 64 TNT em anéis concêntricos num raio de 12 blocos, explodindo do centro para fora (quebram blocos, opção na config) |
 | **Deus do Sangue** *(1.3.2)* | Focinho · ouro | Costela · redstone | Costela · redstone | Focinho · ouro | 120 s | 20 s de Força II; tudo que for carregado na besta vira um fogo de artifício de 7 explosões (19 de dano em área) |
 | **Guarda Perfeita** *(1.3.2, Swight)* | Ala · ferro | Sentinela · ferro | Ala · ferro | Sentinela · ferro | 120 s | 10 s: o escudo bloqueia de todos os lados, sem atraso, e machado não o desativa; cada bloqueio empurra o atacante e dá absorção (até 4 corações) |
 | **Um Contra Cem** *(1.3.2, Flowtives)* | Fluxo · ametista | Fluxo · ametista | Fluxo · ametista | Fluxo · ametista | 120 s | 12 s: um nível de Resistência e de Força a cada inimigo a até 8 blocos, até III *(1.3.3; era a cada 2)* |
@@ -608,29 +608,23 @@ Arquivo de **config do cliente**:
 
 ### 10.1 Biblioteca de animação
 
-**Definido:** o mod usa o **[Player Animation Core](https://www.curseforge.com/minecraft/mc-mods/player-animation-core)** (PAC), da Stalking Dragons, e por isso o alvo é o **Minecraft 26.2** (o PAC só tem versões para 26.1.2 e 26.2).
+**Definido (v1.4.0):** o mod usa a **[Player Animation Library](https://modrinth.com/mod/player-animation-library)** (PAL, de ZigyTheBird, licença MIT) com o **[Bendable Cuboids](https://modrinth.com/mod/bendable-cuboids)**, que desenha as dobras. Até a 1.3.3 era o Player Animation Core (PAC), um fork da PAL que aceita `bend` no JSON mas não o desenha.
 
 | Item | Valor |
 |---|---|
-| Versão usada | `1.1.0` (`player_animation_core-26.2-neoforge-26.2.0.57-1.1.0.jar`) |
-| Como entra no build | CurseMaven: `curse.maven:player-animation-core-1602505:8689981` |
-| Licença | A página do CurseForge diz MIT, mas o `neoforge.mods.toml` do jar diz "All Rights Reserved". Confirmar com o autor antes de redistribuir o jar junto com o mod (ex.: em modpack) |
-| Dependência do mod | Obrigatória no cliente (`modId` `player_animation_core`, `side="CLIENT"`); servidor dedicado não precisa |
-| Pacote da API | `com.skd.playeranimationcore.api` |
+| Versões usadas | PAL `1.2.10`, Bendable Cuboids `2.0.4` |
+| Como entram no build | Maven do Modrinth (`pal_version_id` e `bendable_cuboids_version_id` no `gradle.properties`) |
+| Dependência do mod | Obrigatórias no cliente; servidor dedicado não precisa |
 
-**O que ele oferece:**
-- Animações em **camadas com prioridade**: vários mods animam o jogador sem conflitar, cada osso é controlado pela camada mais alta.
-- Keyframes no estilo GeckoLib (com easing) e **Molang**.
-- **Primeira pessoa:** quatro modos (`THIRD_PERSON_MODEL`, `HANDS_ONLY`, `HANDS_ONLY_ARM`, `VANILLA`), configuráveis por animação — útil para estocada e heavy attack.
-- `MirrorIfLeftHandModifier` espelha a animação para canhotos / mão secundária (útil no Dual Wielding).
-- API: registrar a camada com `PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(...)` e tocar animações via `PlayerAnimationAccess.getPlayerAnimationLayer(...)`.
+**O que ela oferece:**
+- Animações em **camadas com prioridade**, keyframes no estilo GeckoLib (com easing) e **Molang**.
+- `bend` por osso: cotovelos, joelhos e cintura.
+- Modificadores (velocidade, fade, espelho); a trava de impacto das finalizações é um deles.
 
-**Riscos:**
-- O repositório público no GitHub está **vazio** (só um espelho), então a referência da API é o próprio jar e o arquivo `docs/DEVELOPER.md` citado pelo autor.
-- Projeto pequeno (~1,5 mil downloads). Se for abandonado, a alternativa é a **Player Animation Library** (ZigyTheBird), que tem API parecida (mesma origem) e versões até 26.3.
+O desenho completo da versão está em [v1.4.0_New_Animations.md](atualizacoes/v1.4.0_New_Animations.md).
 
 **Limitação importante — mobs vanilla:** nenhuma das bibliotecas anima mobs vanilla (zumbi, esqueleto…) sem substituir o modelo deles, o que quebra compatibilidade com outros mods. *Proposta* para a reação do alvo no finisher:
-- **Alvo jogador:** usa o Player Animation Core também nele.
+- **Alvo jogador:** usa a Player Animation Library também nele.
 - **Alvo mob:** o servidor congela a IA do mob durante o finisher, e o cliente aplica transformações simples no modelo (inclinar, girar, afundar) num evento de renderização, mais partículas, som e tremida de câmera. Isso dá uma reação convincente sem trocar o modelo do mob.
 
 **Quem faz as animações (definido):** eu (Claude) escrevo **animações placeholder** simples direto em JSON para testar o código; você refina ou refaz no Blockbench depois, mantendo os mesmos nomes de arquivo.
@@ -642,7 +636,7 @@ Arquivo de **config do cliente**:
 - **Cliente prevê, servidor valida.** O movimento do jogador no Minecraft é calculado no cliente, então o Dash, o Double Jump e o Slide movem o jogador na hora (sem esperar o ping) e mandam um pacote `movement_action` ao servidor.
 - O servidor confere o cooldown (com 2 ticks de tolerância) e aplica o que é dele: zera a distância de queda no Double Jump, gasta a fome do Dash, encolhe a hitbox no Slide e toca partículas e sons para todos.
 - O Slide usa o `setForcedPose(SWIMMING)` do NeoForge (sem mixin) só para a hitbox de 0,6 bloco. Os outros jogadores sabem do slide por um attachment sincronizado (`betterpvp:sliding`).
-- **Visual do Slide (estilo carrinho, pés na frente):** a renderização de nadar/rastejar é desligada durante o slide; o corpo inteiro inclina 60° para trás em volta do quadril e desce 0,32 bloco (`SlideRenderer`), e o Player Animation Core posa cabeça, braços e pernas (`assets/betterpvp/player_animations/slide.json`, placeholder para refinar no Blockbench).
+- **Visual do Slide (estilo carrinho, pés na frente):** a renderização de nadar/rastejar é desligada durante o slide; o corpo inteiro inclina 60° para trás em volta do quadril e desce 0,32 bloco (`SlideRenderer`), e a Player Animation Library posa cabeça, braços e pernas (`assets/betterpvp/player_animations/slide.json`, placeholder para refinar no Blockbench).
 - **Double Jump:** conta cada aperto da tecla de pulo (não só o estado "segurando"), para não perder um segundo toque rápido entre dois ticks.
 - **Limitação conhecida:** um cliente modificado ainda pode se mover como quiser (vale para qualquer mod de movimento); o servidor só impede os efeitos colaterais fora do cooldown.
 - Valores na seção `movement` do arquivo `run/saves/<mundo>/serverconfig/betterpvp-server.toml` (um por mundo), ou pela tela **Mods → Project Weaponry → Config**.
@@ -687,7 +681,7 @@ Arquivo de **config do cliente**:
 
 - **Como funciona:** o servidor manda `finisher` para quem está perto. Todos os clientes posicionam os dois personagens pelo mesmo roteiro (`SwordFinisherTimeline`), e o servidor faz o mesmo com mobs (IA pausada, sem gravidade). Os clientes do atacante e da vítima trocam a câmera por uma entidade invisível (Marker) movida cena a cena, com cortes secos. O HUD some, entram faixas de cinema e a tela fica preta no fim.
 - **Regras:** os dois ficam invulneráveis durante a cena. O golpe final é dano enorme de ataque do jogador (armadura não salva, Totem salva). O perk da espada acaba no golpe. Chefes não podem ser finalizados. Enquanto a câmera não é o jogador, o próprio Minecraft ignora o teclado.
-- **Limitação:** mobs não têm animação de braços personalizada (só o balanço normal do ataque). Jogadores-vítima usam animações do PAC (`finisher_leap`).
+- **Limitação:** mobs não têm animação de braços personalizada (só o balanço normal do ataque). Jogadores-vítima usam animações da PAL (`finisher_leap`, `hit_*`).
 
 ### 10.7 Finisher de duas espadas (cutscene)
 
@@ -977,6 +971,11 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Altares:** `altar/AltarBlock` (8 tipos, cada um com cor e partícula), rituais em JSON carregados por `AltarRituals` (campo `"altar"`: o ritual só funciona no seu altar). Worldgen em `data/betterpvp/worldgen/` (estrutura jigsaw de uma peça, `structure_set` com `random_spread`, tag de biomas `has_structure/<altar>`); os NBTs em `data/betterpvp/structure/`. Texturas dos altares em `tools/textures/altars.py`.
   - *Otimização (30/11):* `"max_distance_from_center": 16` (era 80). O altar tem 11×11 e nenhum bloco jigsaw, mas o jigsaw monta um volume desse raio para procurar peças filhas a cada altar gerado: agora são 33×33 blocos em vez de 161×161. **Não use `"size": 0`**: na 26.2 isso não coloca nem a peça inicial (o `addPiece` fica dentro do `if (maxDepth > 0)`), e os GameTests `altar_structure_generates_*` falham.
   - Ao salvar um NBT novo com o bloco de estrutura, rode `python tools/structures/clean_structures.py`. O bloco de estrutura em modo SAVE ia junto no arquivo, o jigsaw o ignora, e sobrava um bloco solto do terreno num canto do altar. Um GameTest falha se algum NBT ainda tiver um.
+- **Partículas dos trims** *(v1.4.0)*: formas em `particle/TrimVisuals` (círculo, borda da área, vento, feixe, raio, placas, símbolo...), desenho em `client/particle/TrimParticles`, sprites em `tools/textures/trim_particles.py`. `ServerTrims.castVisual` desenha o círculo e o `TrimAbility.symbol()` de toda habilidade; cada uma desenha o resto. As formas inteiras (`overrideLimiter`) vão a até 96 blocos (`ParticleBurst.FAR_RANGE`), e o que vira para a câmera nunca passa de uma fração da distância até ela (`share`).
+- **Partículas dos lendários** *(v1.4.0)*: tipos em `registry/ModParticles` (o que o vetor significa está em cada um), formas em `particle/LegendaryEffects`, desenho em `client/particle/LegendaryParticles` e `PlaneParticle` (deitadas em um plano, `particle/PlaneParticleOptions`), sprites em `tools/textures/particles.py`. Regra: nada pode tapar a visão de quem ataca; uma forma, um pacote (`ParticleBurst`).
+- **Gestos** *(v1.4.0)*: `Gestures.thrown` (chamado pelo `use` do item) e `BackSlot.swapWithHand` mandam `throw_*`, `draw_*` e `stow_*`; no cliente, `AttackAnimations.playGesture`.
+- **Arma nas costas** *(v1.4.0)*: a tabela `Carry` em `client/render/BackSlotLayer` (face do corpo, eixo do modelo, ângulo, comprimento e posição). Uma arma nova precisa de uma linha lá.
+- **Cerimônia do altar** *(v1.4.0)*: `altar/AltarCeremony` paga tudo no início e deixa o resultado como `ItemEntity` do dono sobre o altar; `client/render/AltarRenderer` desenha. Com `altarCeremonyTicks` = 0, `AltarRituals.perform` faz tudo na hora.
 - **Modelos:** as 4 armas e a Coroa são geradas por scripts em `tools/textures/` (`grim_reaper.py`, `abyss_blade.py`, `blood_trident.py`, `earthbreaker.py`, `crown.py`; base comum em `forge.py`, o JSON abre no Blockbench), no mesmo espaço dos modelos antigos para não mexer nos `display`. Preview de qualquer modelo: `python tools/textures/model_preview.py <nome> -o preview.png`. O olho da Ceifadora: `client/ReaperEye` (propriedade de modelo `betterpvp:reaper_eye`, `range_dispatch` em `items/grim_reaper.json`), texturas pintadas por `grim_reaper.py`.
 - **Partículas próprias** (`client/particle/ModParticleProviders`, sprites de `tools/textures/particles.py`): `blood` (gotas que caem e espirram), `reaper_soul` (alma violeta, Corte Ceifador), `abyss_sweep` (corte preto e carmesim da Lâmina do Abismo), `amber_ember` (brasas âmbar do Terremoto).
 - **Bússola do Altar** *(1.1.0)*: o item `item/AltarCompassItem` guarda o tipo de altar no componente `betterpvp:altar_compass` e o alvo no `lodestone_tracker` vanilla (`tracked: false`), então a agulha é a da bússola vanilla. A borda colorida é uma camada a mais pintada pelo tint `betterpvp:altar_compass` (`client/AltarCompassTint`, cor em `AltarBlock.Kind.rgb`). Modelos e textura saem de `tools/textures/altar_compass.py`.
@@ -1018,8 +1017,8 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Entidades só de partículas, nunca salvas:** `CoastWave`, `FlowTornado`, `WardDome` (desenhadas por um renderer vazio) e `ClayTower`, que tem colisão e é desenhada no cliente com blocos de terracota (`ClayTowerRenderer`). Vexes e balas de shulker são vanilla, marcados por tag; os salvos no disco somem ao carregar.
 - **Eventos usados:** `LivingIncomingDamageEvent` (+20% da Sentinela, metade do dano no Focinho, armadura ignorada do Silêncio por `addReductionModifier(Reduction.ARMOR)`), `MobEffectEvent.Applicable` (Wither da Costela), `ProjectileImpactEvent` (balas do Pináculo), `EntityJoinLevelEvent` (vexes e balas órfãos).
 - **Clima:** no 26.2 ele é um só para o servidor (`MinecraftServer.setWeatherParameters`), então a chuva da Maré vale em todas as dimensões com clima.
-- **Animação:** `trim_cast` (`tools/animations/trim.py`), mandada pelo servidor a todos, inclusive a quem ativou (o cliente só pede, não sabe se saiu). Só braços, itens e tronco: as pernas ficam com o vanilla.
-- **Cliente:** `client/TrimClient` desenha o ícone (o próprio molde vanilla, sem textura nova) e a dica da armadura (`ItemTooltipEvent`). Sons e partículas são todos vanilla.
+- **Animação:** a de `TrimAbility.castAnimation()` (`trim_*` em `tools/animations/trim.py`; uma por tipo de habilidade desde a v1.4.0, antes só `trim_cast`), mandada pelo servidor a todos, inclusive a quem ativou (o cliente só pede, não sabe se saiu). Só braços, itens e tronco: as pernas ficam com o vanilla.
+- **Cliente:** `client/TrimClient` desenha o ícone (o próprio molde vanilla, sem textura nova) e a dica da armadura (`ItemTooltipEvent`). Os sons são todos vanilla; as partículas, até a v1.3.3.
 - **Rede:** `PROTOCOL_VERSION` 11.
 
 ### 10.26 Combinações de trims (1.3.1)
@@ -1047,7 +1046,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 - **Câmera Lenta** (`trim/SlowMotionEffect`, efeito `betterpvp:slow_motion`): não existe tick rate por entidade no vanilla, então o efeito multiplica atributos pela escala `s` (`timeScale`, 0,4): velocidade de movimento e de voo, velocidade de ataque, força do pulo e velocidade de quebra por `s`, e a **gravidade por `s²`**, para o pulo ter a mesma altura e levar `1/s` do tempo. O uso de itens fica mais lento no `LivingEntityUseItemEvent.Tick` (a duração ganha 1 tick nos ticks que o tempo "pula").
 - **Aura:** a cada 2 ticks, os inimigos (`TrimTargets.isEnemy`) que são jogadores, `Enemy` ou manequins dentro do raio recebem 6 ticks de Câmera Lenta; sair do raio ou o fim da habilidade deixa o efeito acabar sozinho. Chefes (`resistsControl`) não são afetados.
 - **Nevasca** (`trim/BlizzardAbility`): usa o congelamento vanilla. A cada tick, `setTicksFrozen` sobe o bastante para vencer os 2 que o vanilla tira fora da neve fina e chegar a `getTicksRequiredToFreeze` em `freezeSeconds`; a lentidão, a tela e o dano (1 a cada 40 ticks, mais para os mobs de `FREEZE_HURTS_EXTRA_TYPES`) são do vanilla, e `canFreeze` (couro) é respeitado. A água vira `FROSTED_ICE` como o `ReplaceDisk` do Passos Gelados, só com o jogador no chão.
-- **Canhão Orbital** (`trim/OrbitalCannonAbility`): `player.pick` até `range`; errando, o chão (`Heightmap.MOTION_BLOCKING`) no fim da mira. O alvo fica num mapa por jogador até o `end`; depois de `delayTicks`, `PrimedTnt` com o jogador de dono caem de 24 blocos acima, retos (velocidade −1,6), em anéis: uma no centro e `round(radius / ringSpacing)` anéis igualmente espaçados, cada um com `max(6, 2πr / ringSpacing)` TNT, os anéis ímpares girados meio passo. O pavio é 22 + anel × `ringDelayTicks`, então a explosão se espalha do centro para fora (12 e 3: 1 + 6 + 13 + 19 + 25 = 64). A tag `betterpvp.orbital_tnt` faz o `ExplosionEvent.Detonate` limpar os blocos quando `breakBlocks` é falso.
+- **Canhão Orbital** (`trim/OrbitalCannonAbility`): dá a `item/OrbitalRodItem` (o item da mão vai para um espaço livre e volta no fim) por `rodTicks` *(v1.4.0)*. O anzol é um `trim/OrbitalHook`, o `FishingHook` vanilla mais rápido e com linha de `range` + 8 blocos (o vanilla rompe a 32; `shouldStopFishing` aberto no access transformer). Puxar (`reel`) guarda o alvo, o chão embaixo do anzol, e recomeça o tempo da habilidade; sem puxar, `state.refund` devolve a recarga. A vara só existe enquanto `keepsRod`: fora disso o próprio item se apaga. O alvo fica num mapa por jogador até o `end`; depois de `delayTicks`, `PrimedTnt` com o jogador de dono caem de 24 blocos acima, retos (velocidade −1,6), em anéis: uma no centro e `round(radius / ringSpacing)` anéis igualmente espaçados, cada um com `max(6, 2πr / ringSpacing)` TNT, os anéis ímpares girados meio passo. O pavio é 22 + anel × `ringDelayTicks`, então a explosão se espalha do centro para fora (12 e 3: 1 + 6 + 13 + 19 + 25 = 64). A tag `betterpvp.orbital_tnt` faz o `ExplosionEvent.Detonate` limpar os blocos quando `breakBlocks` é falso.
 - **Deus do Sangue** (`trim/BloodGodAbility`): a cada tick, as bestas nas duas mãos com `CHARGED_PROJECTILES` que ainda não são o fogo de sangue trocam cada projétil por um `FIREWORK_ROCKET` com `Fireworks(1, fireworkExplosions)` (o vanilla dá 5 + 2 por explosão de dano, num raio de 5).
 - **Guarda Perfeita** (`trim/PerfectGuardAbility`): com um item de `BLOCKS_ATTACKS` em uso, o `LivingIncomingDamageEvent` (HIGH) cancela o dano antes do `applyItemBlocking` vanilla, então não há ângulo, nem atraso de levantar, nem `blockUsingItem` (o desarme do machado). Respeita o `bypassedBy` do escudo, gasta a durabilidade e toca o som dele. A absorção sobe um `MAX_ABSORPTION` temporário; o `tick` também tira a recarga do escudo, se houver.
 - **Um Contra Cem** (`trim/OneVsHundredAbility`): a cada 10 ticks conta os inimigos (`isEnemy` e jogador, `Enemy` ou manequim) e dá Resistência e Força de 20 ticks no nível `min(maxLevel, inimigos / enemiesPerLevel)`.
@@ -1065,7 +1064,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 
 ### 10.14 Ordem sugerida de implementação
 
-1. ✅ Projeto base NeoForge 26.2 + config + dependência do Player Animation Core. (rede entra junto com a primeira feature)
+1. ✅ Projeto base NeoForge 26.2 + config + dependência da biblioteca de animação. (rede entra junto com a primeira feature)
 2. ✅ Movimentação (Dash, Double Jump, Slide) — testada.
 3. Armas: ✅ Stab → ✅ Dual Wielding → ✅ Heavy Attack (testados) → ✅ Mace com corrente (testado).
 4. ✅ Encantamentos: os 14 testados.
@@ -1099,7 +1098,7 @@ Todos têm legenda (subtítulos) em inglês e português.
 | 13 | Finisher no PvP | Mata direto (Totem ainda salva) |
 | 14 | Vida para finalizar | Abaixo de 20% (configurável) |
 | 15 | Animações | Claude faz placeholders em JSON; refinadas depois no Blockbench |
-| 16 | Versão e biblioteca | Minecraft 26.2 + Player Animation Core |
+| 16 | Versão e biblioteca | Minecraft 26.2 + Player Animation Library e Bendable Cuboids (desde a 1.4.0) |
 
 ### Ainda em aberto
 

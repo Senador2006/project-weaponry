@@ -159,6 +159,9 @@ public final class HorseRaceClient {
                 phase = -1;
                 return;
             }
+            if (minecraft.gui.hud.isHidden()) { // after the time check above, which has to go on
+                return;
+            }
             String seconds = String.valueOf(Math.max(0L, (deadline - now + 19) / 20));
             Component line = waitingForPick()
                     ? Component.translatable("betterpvp.trim.horse_gambler.ui.reopen", ModKeyMappings.TRIM_ABILITY.getTranslatedKeyMessage(), seconds)
@@ -173,6 +176,9 @@ public final class HorseRaceClient {
         long total = Math.max(1L, deadline - runStart);
         if (now >= deadline + RESULT_TICKS) {
             phase = -1;
+            return;
+        }
+        if (minecraft.gui.hud.isHidden()) {
             return;
         }
         float t = Math.min(1.0F, (now - runStart + partial) / total);

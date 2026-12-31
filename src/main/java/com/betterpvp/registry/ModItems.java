@@ -113,6 +113,10 @@ public final class ModItems {
     public static final DeferredItem<com.betterpvp.item.CrownItem> CROWN = ITEMS.registerItem("crown",
             com.betterpvp.item.CrownItem::new, com.betterpvp.item.CrownItem::properties);
 
+    /** Vara Orbital (v1.4.0): lent by the Canhão Orbital, never crafted nor in the creative tab. */
+    public static final DeferredItem<com.betterpvp.item.OrbitalRodItem> ORBITAL_ROD = ITEMS.registerItem("orbital_rod",
+            com.betterpvp.item.OrbitalRodItem::new, properties -> properties.stacksTo(1).fireResistant().rarity(net.minecraft.world.item.Rarity.EPIC));
+
     /** Altar de Sangue (v0.4.0): only from its structure or creative. */
     /** Dardo de Sílex (Battle Gadgets, v1.1.0): thrown by hand, bleeding from behind. */
     public static final DeferredItem<com.betterpvp.gadget.FlintDartItem> FLINT_DART = ITEMS.registerItem("flint_dart",

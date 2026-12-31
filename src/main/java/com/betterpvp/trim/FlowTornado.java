@@ -8,12 +8,15 @@ import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModEntities;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +27,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -39,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
 public class FlowTornado extends Entity {
     public static final double HEIGHT = 5.0;
     private static final int DAMAGE_EVERY = 10;
+    private static final int WIND = 0xCFE8EE;
+    private static final int PALE = 0xFFFFFF;
     /** How high (over its base) it lifts whoever is inside. */
     private static final double LIFT_TO = 1.5;
 
@@ -60,6 +64,7 @@ public class FlowTornado extends Entity {
         tornado.lifetime = lifetime;
         tornado.setPos(at);
         level.addFreshEntity(tornado);
+        LegendaryEffects.shockRing(level, at, radius * 1.4, WIND, 0);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.7F);
         return tornado;
     }
@@ -145,28 +150,24 @@ public class FlowTornado extends Entity {
             projectile.hurtMarked = true;
             level.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(), SoundEvents.BREEZE_DEFLECT, SoundSource.PLAYERS,
                     1.0F, 1.0F);
-            ParticleBurst.of(ParticleTypes.SMALL_GUST, 1, 0.0, 0.0, 0.0, 0.0).at(projectile.getX(), projectile.getY(), projectile.getZ())
-                    .send(level);
+            TrimVisuals.hoop(level, projectile.position(), out, 0.8, WIND, 0);
         }
     }
 
-    /** A funnel of wind: narrow at the base, as wide as the radius at the top, spinning. */
+    /** A funnel of wind: narrow at the base, as wide as the radius at the top, spinning faster below. */
     private void particles(ServerLevel level) {
-        ParticleBurst cloud = ParticleBurst.of(ParticleTypes.CLOUD, 1, 0.05, 0.05, 0.05, 0.0);
-        ParticleBurst gust = ParticleBurst.of(ParticleTypes.SMALL_GUST, 1, 0.1, 0.1, 0.1, 0.0);
-        double spin = tickCount * 0.35;
         for (int layer = 0; layer < 8; layer++) {
-            double height = HEIGHT * layer / 7.0;
-            double r = radius * (0.3 + 0.7 * layer / 7.0);
-            int points = 4 + layer;
-            for (int i = 0; i < points; i++) {
-                double angle = spin + layer * 0.6 + Math.PI * 2.0 * i / points;
-                cloud.at(getX() + Math.cos(angle) * r, getY() + height, getZ() + Math.sin(angle) * r);
+            if ((tickCount / 2 + layer) % 2 != 0) {
+                continue; // half of the layers each time
             }
+            double share = layer / 7.0;
+            Vec3 at = position().add(Math.sin(tickCount * 0.12 + share * 2.5) * 0.25 * share, 0.15 + HEIGHT * share, Math.cos(tickCount * 0.12 + share * 2.5) * 0.25 * share);
+            TrimVisuals.wind(level, at, radius * (0.32 + 0.75 * share), layer % 3 == 1 ? PALE : WIND, 0.75 - 0.3 * share, 0);
         }
-        gust.at(getX(), getY() + 0.3, getZ());
-        cloud.send(level);
-        gust.send(level);
+        if (tickCount % 8 == 0) {
+            TrimVisuals.perimeter(level, position(), radius, WIND);
+        }
+        ParticleBurst.of(ParticleTypes.CLOUD, 2, 0.4, 0.05, 0.4, 0.03).at(getX(), getY() + 0.1, getZ()).send(level);
     }
 
     @Override

@@ -45,11 +45,10 @@ PLUNGE_HELD = {
     "right_arm": {"rot": (-58, -8, 0), "pos": (0, 0, -0.8)},
     "blade": 12,
     "left_arm": {"rot": (-82, 16, 0), "pos": (0, 0, 1.2)},
-    "torso": {"rot": (12, -12, 0)},
+    "spine": {"lean": 12, "twist": -14, "tilt": 0, "curl": 14},
     "head": {"rot": (6, 0, 0)},
-    "body": {"pos": (0, -0.6, -0.2)},
-    "right_leg": {"rot": (-26, 0, 3), "pos": (0, 0, 1.4)},
-    "left_leg": {"rot": (18, 0, -3), "pos": (0, 0, 1.4)},
+    "body": {"pos": (0, -2.6, -0.6)},
+    "feet": {"right": (7, 2.4, 4), "left": (-7, -2.4, 24)},  # lunged in
 }
 PLUNGE = [
     (0.0, None, {
@@ -65,21 +64,19 @@ PLUNGE = [
         "right_arm": {"rot": (16, 10, 8), "pos": (0, 0, 1.5)},
         "blade": 6,
         "left_arm": {"rot": (-70, 14, -2), "pos": (0, 0, -1.2)},
-        "torso": {"rot": (2, 16, 0)},
+        "spine": {"lean": 0, "twist": 26, "tilt": 0, "curl": -4},
         "head": {"rot": (-2, 0, 0)},
-        "body": {"pos": (0, -0.3, 0)},
-        "right_leg": {"rot": (-20, 0, 2), "pos": (0, 0, 0)},
-        "left_leg": {"rot": (16, 0, -2), "pos": (0, 0, 0)},
+        "body": {"pos": (0, -0.9, 1.0)},
+        "feet": {"right": (3, 2.4, 8), "left": (-4, -2.4, 20)},
     }),
     (0.2, "easeOutExpo", {  # drives it in
         "right_arm": {"rot": (-60, -8, 0), "pos": (0, 0, -0.6)},
         "blade": 12,
         "left_arm": {"rot": (-84, 16, 0), "pos": (0, 0, 1.2)},
-        "torso": {"rot": (10, -14, 0)},
+        "spine": {"lean": 9, "twist": -20, "tilt": 0, "curl": 10},
         "head": {"rot": (6, 0, 0)},
-        "body": {"pos": (0, -0.5, -0.2)},
-        "right_leg": {"rot": (-26, 0, 3), "pos": (0, 0, 1.2)},
-        "left_leg": {"rot": (18, 0, -3), "pos": (0, 0, 1.2)},
+        "body": {"pos": (0, -2.0, -0.6)},
+        "feet": {"right": (7, 2.4, 4), "left": (-7, -2.4, 24)},
     }),
     (0.4, "easeInOutSine", PLUNGE_HELD),  # pushes it a little deeper
 ]
@@ -92,9 +89,10 @@ PULL = [
         "right_arm": {"rot": (-40, -2, 6), "pos": (0, 0, 1.5)},
         "blade": 0,
         "left_arm": {"rot": (-50, 10, -6), "pos": (0, 0, -1)},
-        "torso": {"rot": (2, 14, 0)},
+        "spine": {"lean": -3, "twist": 20, "tilt": 0, "curl": -8},
         "head": {"rot": (0, 0, 0)},
-        "body": {"pos": (0, -0.6, 0)},
+        "body": {"pos": (0, -1.6, 1.2)},
+        "feet": {"right": (5, 2.4, 8), "left": (-5, -2.4, 22)},
     }),
     (0.28, "easeInOutQuad", {  # flicks the blood off, blade down at the side
         "right_arm": {"rot": (6, 0, 24), "pos": (0, 0, 0)},
@@ -103,6 +101,8 @@ PULL = [
         "torso": {"rot": (3, -6, 0)},
         "head": {"rot": (-4, 0, 0)},
         "body": {"pos": (0, -0.4, 0)},
+        "right_leg": {"rot": (-4, 0, 0), "pos": (0, 0, 0)},
+        "left_leg": {"rot": (6, 0, 0), "pos": (0, 0, 0)},
     }),
     (0.4, "easeInOutSine", {
         "right_leg": {"rot": (22, 0, 0), "pos": (0, 0, 0)},

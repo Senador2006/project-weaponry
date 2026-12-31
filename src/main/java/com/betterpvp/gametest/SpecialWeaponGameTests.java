@@ -622,7 +622,7 @@ final class SpecialWeaponGameTests {
             helper.succeed();
         });
 
-        test("altar_ritual_thunder_hammer_needs_storm", 40, helper -> {
+        test("altar_ritual_thunder_hammer_needs_storm", 120, helper -> {
             ServerPlayer player = holding(helper, Items.MACE, Items.AIR);
             ItemStack mace = player.getMainHandItem();
             mace.enchant(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.DENSITY), 4);
@@ -630,6 +630,7 @@ final class SpecialWeaponGameTests {
             helper.getLevel().setBlockAndUpdate(altar, com.betterpvp.registry.ModBlocks.THUNDER_ALTAR.get().defaultBlockState());
             var ritual = com.betterpvp.altar.AltarRituals.all().get(id("thunder_hammer"));
             helper.assertTrue(ritual != null && ritual.thunderOnly(), "the Martelo's ritual is loaded and needs a thunderstorm");
+            player.snapTo(altar.getX() + 0.5, altar.getY(), altar.getZ() - 1.5, 0.0F, 0.0F); // near enough to be handed the result
             dropOfferings(helper, altar, ritual);
             net.minecraft.server.level.ServerLevel level = helper.getLevel();
             float rain = level.getRainLevel(1.0F);
@@ -648,11 +649,24 @@ final class SpecialWeaponGameTests {
                 level.setRainLevel(rain);
                 level.setThunderLevel(thunder);
             }
-            ItemStack result = player.getMainHandItem();
-            helper.assertTrue(com.betterpvp.combat.ThunderHammer.isThunderHammer(result), "the mace became the Martelo do Trovão");
-            helper.assertTrue(result.getEnchantments().getLevel(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.DENSITY)) == 4,
-                    "Density stays");
-            helper.succeed();
+            // The ceremony (v1.4.0): paid already, the hammer floats over the altar until it ends.
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "the mace left the hand");
+            helper.assertTrue(com.betterpvp.altar.AltarRituals.offeringsOn(level, altar).isEmpty(), "the offerings are used up, the result isn't one");
+            var floating = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    new net.minecraft.world.phys.AABB(altar).inflate(2.0), com.betterpvp.altar.AltarCeremony::isResult);
+            helper.assertTrue(floating.size() == 1 && com.betterpvp.combat.ThunderHammer.isThunderHammer(floating.get(0).getItem()),
+                    "the hammer already exists, over the altar");
+            helper.assertTrue(player.getUUID().equals(floating.get(0).getTarget()) && floating.get(0).hasPickUpDelay(), "kept for its maker");
+            helper.assertTrue(com.betterpvp.altar.AltarRituals.tryRitual(level, altar, player, InteractionHand.MAIN_HAND, new ItemStack(Items.MACE))
+                    == com.betterpvp.altar.AltarRituals.Result.FAILED, "one ritual at a time");
+            helper.runAfterDelay(ServerConfig.ALTAR_CEREMONY_TICKS.getAsInt() + 3, () -> {
+                ItemStack result = player.getMainHandItem();
+                helper.assertTrue(com.betterpvp.combat.ThunderHammer.isThunderHammer(result), "the mace became the Martelo do Trovão");
+                helper.assertTrue(result.getEnchantments().getLevel(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.DENSITY)) == 4,
+                        "Density stays");
+                helper.assertTrue(floating.get(0).isRemoved() && !com.betterpvp.altar.AltarCeremony.isRunning(level, altar), "nothing left at the altar");
+                helper.succeed();
+            });
         });
 
         // ------------------------------------------------------------ Besta Sônica (v0.4.0)
@@ -1162,6 +1176,51 @@ final class SpecialWeaponGameTests {
             });
         });
 
+        test("crown_protects_like_netherite", 20, helper -> {
+            ServerPlayer player = holding(helper, Items.AIR, Items.AIR);
+            var attributes = java.util.List.of(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR,
+                    net.minecraft.world.entity.ai.attributes.Attributes.ARMOR_TOUGHNESS,
+                    net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE);
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+            player.doTick();
+            java.util.List<Double> netherite = attributes.stream().map(player::getAttributeValue).toList();
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(com.betterpvp.registry.ModItems.CROWN.get()));
+            player.doTick();
+            java.util.List<Double> crown = attributes.stream().map(player::getAttributeValue).toList();
+            helper.assertTrue(netherite.equals(crown) && netherite.get(0) > 0.0, "armor, toughness and knockback resistance: "
+                    + netherite + " with the netherite helmet, " + crown + " with the crown");
+            helper.assertTrue(new ItemStack(com.betterpvp.registry.ModItems.CROWN.get()).getMaxDamage()
+                    == new ItemStack(Items.NETHERITE_HELMET).getMaxDamage(), "and the same durability");
+            helper.runAfterDelay(3, () -> {
+                // Every hit wears it down, which vanilla sees as new equipment: the hearts must not flicker nor refill.
+                player.setHealth(33.0F);
+                player.getItemBySlot(EquipmentSlot.HEAD).setDamageValue(10);
+                player.doTick();
+                helper.runAfterDelay(3, () -> {
+                    helper.assertTrue(player.getMaxHealth() == 40.0F && player.getHealth() == 33.0F,
+                            "a worn crown keeps the hearts as they were (" + player.getHealth() + "/" + player.getMaxHealth() + ")");
+                    helper.succeed();
+                });
+            });
+        });
+
+        test("crown_enchants_like_a_helmet", 20, helper -> {
+            ItemStack crown = new ItemStack(com.betterpvp.registry.ModItems.CROWN.get());
+            ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
+            var enchantments = helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+            enchantments.listElements().forEach(enchantment -> helper.assertTrue(
+                    crown.supportsEnchantment(enchantment) == helmet.supportsEnchantment(enchantment)
+                            && crown.isPrimaryItemFor(enchantment) == helmet.isPrimaryItemFor(enchantment),
+                    "the same enchantments as a netherite helmet: " + enchantment.getRegisteredName()));
+            helper.assertTrue(crown.supportsEnchantment(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)),
+                    "Protection goes on it");
+            helper.assertTrue(crown.isEnchantable() && crown.get(net.minecraft.core.component.DataComponents.ENCHANTABLE)
+                    .equals(helmet.get(net.minecraft.core.component.DataComponents.ENCHANTABLE)), "and so does the enchanting table");
+            helper.assertTrue(crown.isValidRepairItem(new ItemStack(Items.NETHERITE_INGOT)), "netherite repairs it");
+            helper.assertTrue(!crown.is(net.minecraft.tags.ItemTags.TRIMMABLE_ARMOR), "but it takes no trims");
+            helper.succeed();
+        });
+
         test("crown_speed", 20, helper -> {
             ServerPlayer player = holding(helper, Items.AIR, Items.AIR);
             double base = player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
@@ -1204,7 +1263,8 @@ final class SpecialWeaponGameTests {
             com.betterpvp.altar.AltarRituals.perform(helper.getLevel(), altar, player, InteractionHand.MAIN_HAND, helmet, ritual, plan);
             ItemStack result = player.getMainHandItem();
             helper.assertTrue(com.betterpvp.item.CrownItem.isCrown(result), "the golden helmet became the Coroa");
-            helper.assertTrue(result.getEnchantments().isEmpty(), "no enchantments carry over (the Coroa takes none)");
+            helper.assertTrue(result.getEnchantments().getLevel(enchantment(helper, net.minecraft.world.item.enchantment.Enchantments.PROTECTION)) == 4,
+                    "the helmet's enchantments carry over");
             helper.assertTrue(result.getDamageValue() == 0, "no leftover damage");
             helper.succeed();
         });
@@ -1259,6 +1319,30 @@ final class SpecialWeaponGameTests {
                             + player.getHealth() + ")");
                     helper.succeed();
                 });
+            });
+        });
+
+        test("altar_ceremony_waits_for_its_maker", 120, helper -> {
+            ServerPlayer player = holding(helper, Items.TRIDENT, Items.AIR);
+            net.minecraft.core.BlockPos altar = helper.absolutePos(new net.minecraft.core.BlockPos(2, 1, 2));
+            net.minecraft.server.level.ServerLevel level = helper.getLevel();
+            level.setBlockAndUpdate(altar, com.betterpvp.registry.ModBlocks.BLOOD_ALTAR.get().defaultBlockState());
+            var ritual = com.betterpvp.altar.AltarRituals.all().get(id("blood_trident"));
+            player.snapTo(altar.getX() + 0.5, altar.getY(), altar.getZ() - 1.5, 0.0F, 0.0F);
+            dropOfferings(helper, altar, ritual);
+            var plan = com.betterpvp.altar.AltarRituals.plan(ritual, com.betterpvp.altar.AltarRituals.offeringsOn(level, altar));
+            com.betterpvp.altar.AltarCeremony.start(level, altar, player, InteractionHand.MAIN_HAND, player.getMainHandItem(), ritual, plan, 20);
+            for (int slot = 0; slot < 36; slot++) {
+                player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64)); // no room for it
+            }
+            helper.runAfterDelay(24, () -> {
+                var floating = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        new net.minecraft.world.phys.AABB(altar).inflate(2.0), com.betterpvp.altar.AltarCeremony::isResult);
+                helper.assertTrue(floating.size() == 1 && com.betterpvp.combat.BloodTrident.isBloodTrident(floating.get(0).getItem()),
+                        "with a full inventory it stays over the altar");
+                helper.assertFalse(floating.get(0).hasPickUpDelay(), "and can be picked up");
+                floating.get(0).discard();
+                helper.succeed();
             });
         });
 

@@ -4,15 +4,20 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 import com.betterpvp.registry.ModAttachments;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -60,6 +65,8 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 public final class StormAbility implements TrimAbility {
     public static final String NAME = "storm";
     public static final String ID = BetterPvP.MODID + ":" + NAME;
+    private static final int RAIN = 0x5FA8E8;
+    private static final int CLOUD = 0x59636F;
     /** How often the same enemy can take a bolt: about its hurt time, so one hit is one bolt. */
     private static final int BOLT_EVERY = 10;
     /** How high above the player the clouds are. */
@@ -73,6 +80,16 @@ public final class StormAbility implements TrimAbility {
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_STORM;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.BOLT;
     }
 
     @Override
@@ -90,7 +107,9 @@ public final class StormAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7F, 1.3F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CONDUIT_ACTIVATE, SoundSource.PLAYERS, 1.0F, 0.8F);
-        clouds(level, player, 60);
+        clouds(level, player, 40);
+        LegendaryEffects.shockRing(level, player.position(), radius(), RAIN, 0);
+        TrimVisuals.beam(level, player.position().add(0.0, 2.2, 0.0), CLOUD_HEIGHT - 2.0, 0xA8E4FF, 0.3, 10);
         return true;
     }
 
@@ -102,7 +121,13 @@ public final class StormAbility implements TrimAbility {
             rain(level, player, radius);
         }
         if (age % 6 == 0) {
-            clouds(level, player, 10);
+            clouds(level, player, 5);
+            Vec3 above = player.position().add(0.0, CLOUD_HEIGHT, 0.0);
+            TrimVisuals.wind(level, above, radius, CLOUD, 0.1, 0);
+            TrimVisuals.wind(level, above.add(0.0, 0.5, 0.0), radius * 0.8, 0x8D99A6, 0.14, 3);
+        }
+        if (age % 8 == 0) {
+            TrimVisuals.perimeter(level, player.position(), radius, RAIN);
         }
         if (age % 30 == 0) {
             level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WEATHER_RAIN, SoundSource.WEATHER, 0.5F, 1.0F);
@@ -144,7 +169,7 @@ public final class StormAbility implements TrimAbility {
     /** Drops falling from the clouds to the ground, and splashes where they land. */
     private static void rain(ServerLevel level, ServerPlayer player, double radius) {
         RandomSource random = level.getRandom();
-        ParticleBurst drops = ParticleBurst.of(ParticleTypes.FALLING_WATER, 1, 0.0, 0.0, 0.0, 0.0);
+        ParticleBurst drops = ParticleBurst.of(ModParticles.TRIM_WATER.get(), 0, 0.0, 0.0, 0.0, 1.0);
         ParticleBurst splashes = ParticleBurst.of(ParticleTypes.RAIN, 2, 0.1, 0.0, 0.1, 0.0);
         int points = (int) Math.ceil(radius * radius * 0.35);
         for (int i = 0; i < points; i++) {
@@ -157,7 +182,7 @@ public final class StormAbility implements TrimAbility {
             if (ground > top) {
                 continue; // under a roof higher than the clouds
             }
-            drops.at(x, Mth.lerp(random.nextDouble(), Math.max(ground, player.getY() - 2.0), top), z);
+            drops.at(x, Mth.lerp(random.nextDouble(), Math.max(ground, player.getY() - 2.0), top), z, 0.0, -0.55, 0.0);
             if (i % 3 == 0 && ground >= player.getY() - radius) {
                 splashes.at(x, ground + 0.05, z);
             }
@@ -191,7 +216,7 @@ public final class StormAbility implements TrimAbility {
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(player.position(), player.position())
                     .inflate(radius), e -> TrimTargets.isEnemy(player, e) && inside(player, e))) {
                 if (target.hurtServer(level, player.damageSources().indirectMagic(player, player), damage)) {
-                    ParticleBurst.of(ParticleTypes.SPLASH, 6, 0.3, 0.4, 0.3, 0.1).at(target.getX(), target.getY(1.0), target.getZ()).send(level);
+                    LegendaryEffects.scatter(level, ModParticles.TRIM_WATER.get(), target, 10, 0.16);
                     TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.storm.rain").withStyle(ChatFormatting.BLUE));
                 }
             }
@@ -223,6 +248,9 @@ public final class StormAbility implements TrimAbility {
             bolt.setVisualOnly(true); // only the look and the thunder: the damage is the one above
             level.addFreshEntity(bolt);
         }
+        TrimVisuals.bolt(level, target.position().add(0.0, CLOUD_HEIGHT, 0.0), TrimVisuals.middle(target), 0x9BE6FF);
+        LegendaryEffects.scatter(level, ModParticles.THUNDER_ARC.get(), target, 10, 0.12);
+        LegendaryEffects.shockRing(level, target.position(), 2.4, 0x9BE6FF, 0);
         TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.storm.bolt", String.format(java.util.Locale.ROOT, "%.1f", extra))
                 .withStyle(ChatFormatting.AQUA));
     }

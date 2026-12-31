@@ -7,13 +7,15 @@ import java.util.UUID;
 import com.betterpvp.BetterPvP;
 import com.betterpvp.combat.Stealth;
 import com.betterpvp.combat.StealthData;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -43,9 +45,21 @@ public final class SentryAbility implements TrimAbility {
 
     private record Mark(UUID caster, long until) {}
 
+    private static final int LIGHT = 0xFFDC7A;
+
     @Override
     public int tier() {
         return 1;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_GAZE;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.EYE;
     }
 
     @Override
@@ -72,7 +86,6 @@ public final class SentryAbility implements TrimAbility {
         Vec3 eyes = player.getEyePosition();
         MARKS.values().removeIf(mark -> mark.until() <= level.getGameTime());
         int count = 0;
-        ParticleBurst sparks = ParticleBurst.of(ParticleTypes.GLOW, 6, 0.3, 0.5, 0.3, 0.05);
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(eyes, eyes).inflate(radius),
                 e -> TrimTargets.isEnemy(player, e) && e.distanceToSqr(eyes) <= radius * radius)) {
             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, ticks, 0, false, true, true));
@@ -85,20 +98,15 @@ public final class SentryAbility implements TrimAbility {
             }
             MARKS.put(target.getUUID(), new Mark(player.getUUID(), until));
             TrainingDummy.annotate(target, Component.translatable("betterpvp.trim.sentry.hit").withStyle(ChatFormatting.GOLD));
-            sparks.at(target.getX(), target.getY(0.5), target.getZ());
+            TrimVisuals.symbol(level, target, TrimSymbol.EYE, LIGHT, 0.34);
+            TrimVisuals.burst(level, target, 10, LIGHT, 0.09, 0.12);
             count++;
         }
-        sparks.send(level);
-        // the watchtower: a column of light over the player and a ring running out
-        ParticleBurst tower = ParticleBurst.of(ParticleTypes.END_ROD, 0, 0.0, 0.0, 0.0, 1.0);
-        for (int i = 0; i < 24; i++) {
-            double angle = Math.PI * 2.0 * i / 24.0;
-            tower.at(player.getX(), player.getY() + 0.2, player.getZ(), Math.cos(angle) * 0.5, 0.0, Math.sin(angle) * 0.5);
-        }
-        for (int i = 0; i < 10; i++) {
-            tower.at(player.getX(), player.getY() + 2.0 + i * 0.3, player.getZ(), 0.0, 0.05, 0.0);
-        }
-        tower.send(level);
+        // the watchtower: a column of light over the player and the alarm running out
+        TrimVisuals.beam(level, player.position().add(0.0, 2.2, 0.0), 26.0, LIGHT, 0.45, 24);
+        LegendaryEffects.shockRing(level, player.position(), Math.min(radius, 12.0), LIGHT, 0);
+        LegendaryEffects.shockRing(level, player.position(), Math.min(radius, 8.0), 0xFFF6D6, 4);
+        TrimVisuals.perimeter(level, player.position(), radius, LIGHT);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.2F, 1.2F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.0F);
         return count;

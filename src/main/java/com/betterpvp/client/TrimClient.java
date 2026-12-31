@@ -116,7 +116,7 @@ public final class TrimClient {
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.isSpectator() || minecraft.level == null) {
+        if (player == null || player.isSpectator() || minecraft.level == null || minecraft.gui.hud.isHidden()) { // F1 hides it too
             return;
         }
         TrimLoadout loadout = TrimLoadout.of(player);

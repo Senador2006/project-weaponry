@@ -943,6 +943,11 @@ public final class ServerConfig {
                     "bigger radius takes longer but never freezes the server.")
             .defineInRange("altarCompassRadius", 12, 1, 64);
 
+    public static final ModConfigSpec.IntValue ALTAR_CEREMONY_TICKS = BUILDER
+            .comment("How long an altar ritual's ceremony takes, in ticks (v1.4.0): the offerings are drawn into the weapon,",
+                    "the lightning strikes and the result goes to the player. 0 = the weapon changes in the hand at once.")
+            .defineInRange("altarCeremonyTicks", 60, 0, 200);
+
     // ---------------------------------------------------------------- rare drops (v1.3.3)
     static {
         BUILDER.pop();
@@ -1695,15 +1700,19 @@ public final class ServerConfig {
 
     static {
         BUILDER.pop();
-        BUILDER.comment("Canhão Orbital (v1.3.2: Spire, Shaper, Raiser, Sentry, all Amethyst): marks the block the player looks at;",
-                "after a moment TNT falls on it in rings around the mark, and the blast spreads out from the middle").push("orbitalCannon");
+        BUILDER.comment("Canhão Orbital (v1.3.2: Spire, Shaper, Raiser, Sentry, all Amethyst): a rod whose hook, once reeled in, marks the ground",
+                "under it; after a moment TNT falls on it in rings around the mark, and the blast spreads out from the middle").push("orbitalCannon");
     }
 
     public static final TrimToggle ORBITAL_CANNON = new TrimToggle(BUILDER, 6000);
 
     public static final ModConfigSpec.DoubleValue ORBITAL_CANNON_RANGE = BUILDER
-            .comment("How far the player can mark (blocks); looking at the sky marks the ground at this distance")
-            .defineInRange("range", 40.0, 8.0, 128.0);
+            .comment("How far the rod's hook can go (blocks)")
+            .defineInRange("range", 40.0, 8.0, 64.0);
+
+    public static final ModConfigSpec.IntValue ORBITAL_CANNON_ROD_TICKS = BUILDER
+            .comment("Ticks the player has to cast the rod and reel it in (400 = 20 s); not using it costs no recharge")
+            .defineInRange("rodTicks", 400, 100, 2400);
 
     public static final ModConfigSpec.IntValue ORBITAL_CANNON_DELAY = BUILDER
             .comment("Ticks between the mark and the TNT being dropped (the warning)")

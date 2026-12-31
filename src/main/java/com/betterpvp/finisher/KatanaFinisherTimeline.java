@@ -141,7 +141,8 @@ public final class KatanaFinisherTimeline implements FinisherTimeline {
         if (t < SHEATHE) {
             return 0.0F;
         }
-        return 25.0F * Cinema.easeIn(Cinema.progress(t, SHEATHE, SHEATHE + 6)); // folds over the cut
+        // Folds over the cut, stands there for a breath, then goes down on its face.
+        return 18.0F * Cinema.easeOut(Cinema.progress(t, SHEATHE, SHEATHE + 3)) + 70.0F * Cinema.easeIn(Cinema.progress(t, WIDE, WIDE + 11));
     }
 
     // ------------------------------------------------------------------ the player

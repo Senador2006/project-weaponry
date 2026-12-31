@@ -1,9 +1,13 @@
 package com.betterpvp.trim;
 
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.particle.TrimVisuals;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.util.ParticleBurst;
 
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -18,9 +22,21 @@ import net.minecraft.world.effect.MobEffects;
  * its own; if it already rained or thundered, the weather is left alone. The buffs don't need it.
  */
 public final class TideAbility implements TrimAbility {
+    private static final int SEA = 0x4FB4F0;
+
     @Override
     public int tier() {
         return 3;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_STORM;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.DROP;
     }
 
     @Override
@@ -42,7 +58,10 @@ public final class TideAbility implements TrimAbility {
         swapBuffs(player, durationTicks());
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.6F, 1.4F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CONDUIT_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.0F);
-        ParticleBurst.of(ParticleTypes.SPLASH, 40, 1.0, 0.6, 1.0, 0.2).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        LegendaryEffects.scatter(level, ModParticles.TRIM_WATER.get(), player, 50, 0.32);
+        LegendaryEffects.shockRing(level, player.position(), 4.5, SEA, 0);
+        LegendaryEffects.shockRing(level, player.position(), 3.0, 0xC9F1FF, 4);
+        TrimVisuals.wind(level, player.position().add(0.0, 0.3, 0.0), 2.6, SEA, 0.4, 0);
         return true;
     }
 
@@ -51,8 +70,10 @@ public final class TideAbility implements TrimAbility {
         long left = state.activeEnd - player.level().getGameTime();
         swapBuffs(player, (int) Math.max(1L, left));
         if (age % 4 == 0) {
-            ParticleBurst.of(ParticleTypes.DRIPPING_WATER, 2, 0.3, 0.4, 0.3, 0.0).at(player.getX(), player.getY() + 1.2, player.getZ())
-                    .send(player.level());
+            ParticleBurst.of(ModParticles.TRIM_WATER.get(), 1, 0.3, 0.3, 0.3, 0.02).at(player.getX(), player.getY() + 0.9, player.getZ()).send(player.level());
+        }
+        if (age % 10 == 0) { // the current that carries it
+            TrimVisuals.wind(player.level(), player.position().add(0.0, 0.15, 0.0), 1.2, SEA, 0.38, 0);
         }
     }
 

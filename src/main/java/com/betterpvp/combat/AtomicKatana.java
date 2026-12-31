@@ -10,12 +10,13 @@ import com.betterpvp.combo.Combos;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.dummy.TrainingDummy;
 import com.betterpvp.item.AtomicKatanaItem;
+import com.betterpvp.particle.LegendaryEffects;
 import com.betterpvp.registry.ModAttachments;
+import com.betterpvp.registry.ModParticles;
 import com.betterpvp.registry.ModSounds;
 import com.betterpvp.util.ServerScheduler;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -215,8 +216,9 @@ public final class AtomicKatana {
         EnchantmentHelper.doPostAttackEffects(level, target, source);
         player.setLastHurtMob(target);
         katana.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY(0.6), target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY(0.6), target.getZ(), 6, 0.3, 0.3, 0.3, 0.05);
+        // One line per cut: the second crosses the first.
+        cutLine(level, target, back ? -0.55 : 0.55, 0);
+        LegendaryEffects.scatter(level, ModParticles.ATOMIC_SPARK.get(), target, 9, 0.16);
         TrainingDummy.annotate(target, Component.translatable(back ? "betterpvp.atomic.return" : "betterpvp.atomic.slash")
                 .withStyle(ChatFormatting.AQUA));
         return true;
@@ -248,14 +250,17 @@ public final class AtomicKatana {
         }
         level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 1.2F, 0.7F);
         level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), ModSounds.IAI.get(), SoundSource.PLAYERS, 1.0F, 0.7F);
-        ring(level, owner.getData(ModAttachments.ATOMIC_ZONE), 48);
+        ring(level, owner.getData(ModAttachments.ATOMIC_ZONE));
+        LegendaryEffects.shockRing(level, owner.position(), radius, LegendaryEffects.ATOMIC, 0);
         TrainingDummy.annotate(owner, Component.translatable("betterpvp.atomic.zone").withStyle(ChatFormatting.AQUA));
     }
 
     public static void endZone(ServerPlayer owner) {
-        if (zone(owner).end() == 0L) {
+        AtomicZone zone = zone(owner);
+        if (zone.end() == 0L) {
             return;
         }
+        LegendaryEffects.shockRing(owner.level(), zone.center(), zone.radius(), LegendaryEffects.ATOMIC, 0);
         owner.setData(ModAttachments.ATOMIC_ZONE, AtomicZone.NONE);
         ZONE_HITS.remove(owner.getUUID());
         TRAPPED.remove(owner.getUUID());
@@ -294,8 +299,8 @@ public final class AtomicKatana {
             pullBack(owner, zone);
         }
         holdInside(owner, zone, now);
-        if (now % 4 == 0) {
-            ring(level, zone, 24);
+        if (now > zone.start() && (now - zone.start()) % CIRCLE_TICKS == 0 && zone.end() - now >= CIRCLE_TICKS) {
+            ring(level, zone);
         }
         int windup = ServerConfig.SPEC.isLoaded() ? ServerConfig.ATOMIC_ZONE_WINDUP.getAsInt() : 10;
         int interval = Math.max(1, ServerConfig.SPEC.isLoaded() ? ServerConfig.ATOMIC_ZONE_HIT_INTERVAL.getAsInt() : 5);
@@ -327,8 +332,10 @@ public final class AtomicKatana {
             if (target.hurtServer(level, source, damage)) {
                 hits.put(target.getUUID(), taken + 1);
                 any = true;
-                level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY(0.5 + 0.1 * (taken % 4)), target.getZ(),
-                        1, 0.2, 0.2, 0.2, 0.0);
+                // Cuts from everywhere: each round turns a bit more than a right angle, so no two lines overlap.
+                cutLine(level, target, taken * 1.9, 0);
+                cutLine(level, target, taken * 1.9 + 0.9, 2);
+                LegendaryEffects.scatter(level, ModParticles.ATOMIC_SPARK.get(), target, 4, 0.14);
                 TrainingDummy.annotate(target, Component.translatable("betterpvp.atomic.cut", taken + 1, maxHits)
                         .withStyle(ChatFormatting.AQUA));
             }
@@ -391,15 +398,18 @@ public final class AtomicKatana {
         entity.hurtMarked = true;
     }
 
-    /** The ring on the ground, for everyone. */
-    private static void ring(ServerLevel level, AtomicZone zone, int points) {
-        double offset = (level.getGameTime() % 360) * 0.05;
-        for (int i = 0; i < points; i++) {
-            double angle = offset + Math.PI * 2.0 * i / points;
-            double x = zone.x() + Math.cos(angle) * zone.radius();
-            double z = zone.z() + Math.sin(angle) * zone.radius();
-            level.sendParticles(ParticleTypes.END_ROD, x, zone.y() + 0.1, z, 1, 0.0, 0.0, 0.0, 0.0);
-        }
+    /** Ticks between two pictures of the circle: half the particle's life, so they fade into each other. */
+    private static final int CIRCLE_TICKS = 8;
+
+    /** The circle on the ground, for everyone, with sparks coming off its edge. */
+    private static void ring(ServerLevel level, AtomicZone zone) {
+        LegendaryEffects.onGround(level, ModParticles.ATOMIC_CIRCLE.get(), zone.center(), zone.radius());
+        LegendaryEffects.circle(level, ModParticles.ATOMIC_SPARK.get(), zone.center().add(0.0, 0.1, 0.0), zone.radius(), 14, 0.0, 0.07);
+    }
+
+    /** The line of a cut across {@code target}, at {@code angle} radians on the screen of whoever looks. */
+    private static void cutLine(ServerLevel level, LivingEntity target, double angle, int delay) {
+        level.sendParticles(ModParticles.ATOMIC_CUT.get(), target.getX(), target.getY(0.6), target.getZ(), 0, angle, delay, 0.0, 1.0);
     }
 
     // ------------------------------------------------------------------ pushes (a push out ends it)

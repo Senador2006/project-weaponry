@@ -9,6 +9,7 @@ import com.betterpvp.combat.StealthData;
 import com.betterpvp.config.ServerConfig;
 import com.betterpvp.registry.ModAttachments;
 import com.betterpvp.trim.AbsoluteSilenceAbility;
+import com.betterpvp.trim.CopycatAbility;
 import com.betterpvp.trim.CustosLegisAbility;
 import com.betterpvp.trim.InfernoAbility;
 import com.betterpvp.trim.Karma;
@@ -17,6 +18,7 @@ import com.betterpvp.trim.BloodGodAbility;
 import com.betterpvp.trim.ClownDecoy;
 import com.betterpvp.trim.OneVsHundredAbility;
 import com.betterpvp.trim.OrbitalCannonAbility;
+import com.betterpvp.trim.OrbitalHook;
 import com.betterpvp.trim.RightHandAbility;
 import com.betterpvp.trim.SlowMotionEffect;
 import com.betterpvp.trim.StormAbility;
@@ -51,8 +53,6 @@ import net.minecraft.world.item.equipment.trim.TrimMaterials;
 import net.minecraft.world.item.equipment.trim.TrimPattern;
 import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.damagesource.DamageContainer;
@@ -345,21 +345,78 @@ final class TrimComboGameTests {
             helper.succeed();
         });
 
-        // Canhão Orbital: the mark is where the player looks; nothing falls before the delay; the TNT
-        // are the player's and carry the tag that lets the config keep the blocks.
-        test("trim_combo_orbital_cannon", 20, helper -> {
-            ServerPlayer player = readyCombo(helper, new Object[][] {{TrimPatterns.SPIRE, TrimMaterials.AMETHYST},
-                    {TrimPatterns.SHAPER, TrimMaterials.AMETHYST}, {TrimPatterns.RAISER, TrimMaterials.AMETHYST}, {TrimPatterns.SENTRY, TrimMaterials.AMETHYST}});
-            Vec3 spot = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
-            player.snapTo(spot.x, spot.y, spot.z, 0.0F, 90.0F); // looking straight down
-            Vec3 aim = OrbitalCannonAbility.aim(player);
-            HitResult hit = player.pick(ServerConfig.ORBITAL_CANNON_RANGE.get(), 1.0F, false);
-            helper.assertTrue(hit instanceof BlockHitResult block && aim.equals(Vec3.atBottomCenterOf(block.getBlockPos().above()))
-                    && Math.abs(aim.x - spot.x) < 0.6 && Math.abs(aim.z - spot.z) < 0.6, "it marks on top of the block it looks at (" + aim + ")");
+        // Canhão Orbital: the rod takes the place of what the player holds and gives it back; a rod that
+        // isn't reeled in costs nothing; a full inventory has no room for it.
+        test("trim_combo_orbital_rod", 20, helper -> {
+            ServerPlayer player = readyCombo(helper, orbital());
+            ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+            sword.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.literal("mine"));
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(), sword.copy());
             helper.assertTrue(ServerTrims.activate(player), "Canhão Orbital");
+            helper.assertTrue(OrbitalCannonAbility.isRod(player.getMainHandItem()), "the rod is in the hand");
+            helper.assertTrue(player.getInventory().contains(stack -> ItemStack.isSameItemSameComponents(stack, sword)), "what was there is kept");
+            ServerTrims.tick(player);
+            helper.assertTrue(ServerTrims.isActive(player, OrbitalCannonAbility.ID), "it waits for the player");
+            ServerTrims.end(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(player.getMainHandItem(), sword), "and comes back to the hand");
+            helper.assertTrue(player.getInventory().countItem(Items.DIAMOND_SWORD) == 1 && !player.getInventory().contains(OrbitalCannonAbility::isRod), "once, and no rod left");
+            helper.assertTrue(ServerTrims.state(player).readyAt(OrbitalCannonAbility.ID) <= helper.getLevel().getGameTime(), "nothing spent");
+
+            // the rod gone (thrown away, put in a chest): the ability gives up
+            helper.assertTrue(ServerTrims.activate(player), "again at once");
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+            ServerTrims.tick(player);
+            ServerTrims.tick(player);
+            helper.assertFalse(ServerTrims.isActive(player, OrbitalCannonAbility.ID), "no rod, no ability");
+
+            for (int slot = 0; slot < 36; slot++) {
+                player.getInventory().setItem(slot, new ItemStack(Items.STICK, 64));
+            }
+            helper.assertFalse(ServerTrims.activate(player), "no room for the rod");
+            helper.assertTrue(player.getInventory().countItem(Items.STICK) == 36 * 64, "nothing lost");
+            helper.succeed();
+        });
+
+        // A copied Canhão Orbital gives its rod too, as the Copycat's.
+        test("trim_combo_orbital_copied", 20, helper -> {
+            ServerPlayer player = readyCombo(helper, new Object[][] {{TrimPatterns.RAISER, TrimMaterials.IRON}, {TrimPatterns.SILENCE, TrimMaterials.DIAMOND},
+                    {TrimPatterns.SENTRY, TrimMaterials.REDSTONE}, {TrimPatterns.COAST, TrimMaterials.GOLD}});
+            CopycatAbility.remember(player, new CopycatAbility.AbilityCopy(OrbitalCannonAbility.ID, net.minecraft.network.chat.Component.literal("a player")));
+            helper.assertTrue(ServerTrims.activate(player), "Copycat");
+            helper.assertTrue(OrbitalCannonAbility.isRod(player.getMainHandItem()) && OrbitalCannonAbility.isWaiting(player), "it has the rod");
+            player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            ServerTrims.tick(player);
+            player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(ServerTrims.isActive(player, OrbitalCannonAbility.ID) && !OrbitalCannonAbility.isWaiting(player), "and the strike");
+            ServerTrims.end(player);
+            helper.assertFalse(player.getInventory().contains(OrbitalCannonAbility::isRod), "no rod left");
+            helper.assertTrue(ServerTrims.state(player).readyAt(CopycatAbility.ID) > helper.getLevel().getGameTime(), "the Copycat's recharge");
+            CopycatAbility.remember(player, null);
+            helper.succeed();
+        });
+
+        // The strike falls where the hook is reeled in, not where the player looks; nothing falls before
+        // the delay; the TNT are the player's and carry the tag that lets the config keep the blocks.
+        test("trim_combo_orbital_cannon", 20, helper -> {
+            ServerPlayer player = readyCombo(helper, orbital());
+            Vec3 spot = helper.absoluteVec(new Vec3(1.5, 1.0, 1.5));
+            player.snapTo(spot.x, spot.y, spot.z, 0.0F, -20.0F);
+            helper.assertTrue(ServerTrims.activate(player), "Canhão Orbital");
+            ItemStack rod = player.getMainHandItem();
+            rod.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.fishing instanceof OrbitalHook, "the hook is out");
+            player.fishing.snapTo(spot.x + 1.0, spot.y + 0.6, spot.z + 1.0);
+            Vec3 aim = OrbitalCannonAbility.under(player.fishing);
+            helper.assertTrue(Math.abs(aim.x - spot.x - 1.0) < 1.0E-6 && Math.abs(aim.z - spot.z - 1.0) < 1.0E-6 && aim.y <= spot.y + 0.01, "the ground under the hook (" + aim + ")");
+            rod.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+            helper.assertTrue(player.fishing == null, "reeled in");
+            helper.assertTrue(ServerTrims.isActive(player, OrbitalCannonAbility.ID) && !OrbitalCannonAbility.isWaiting(player), "the strike is on its way");
             ServerTrims.tick(player);
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(PrimedTnt.class, player.getBoundingBox().inflate(40.0)).isEmpty(),
                     "nothing falls before the warning is over");
+            ServerTrims.state(player).activeStart -= 10; // the yank is over
+            ServerTrims.tick(player);
+            helper.assertTrue(ServerTrims.isActive(player, OrbitalCannonAbility.ID) && !player.getInventory().contains(OrbitalCannonAbility::isRod), "the rod is gone, the strike isn't");
             ServerTrims.end(player);
             helper.assertTrue(ServerTrims.state(player).readyAt(OrbitalCannonAbility.ID) - helper.getLevel().getGameTime() >= ServerConfig.ORBITAL_CANNON.cooldownTicks.getAsInt() - 1,
                     "a long recharge");
@@ -574,6 +631,11 @@ final class TrimComboGameTests {
     /** Whether {@code source} hitting {@code player} gets cancelled (parried) by the mod. */
     private static boolean parried(ServerPlayer player, DamageSource source) {
         return NeoForge.EVENT_BUS.post(new LivingIncomingDamageEvent(player, new DamageContainer(source, 4.0F))).isCanceled();
+    }
+
+    private static Object[][] orbital() {
+        return new Object[][] {{TrimPatterns.SPIRE, TrimMaterials.AMETHYST}, {TrimPatterns.SHAPER, TrimMaterials.AMETHYST},
+                {TrimPatterns.RAISER, TrimMaterials.AMETHYST}, {TrimPatterns.SENTRY, TrimMaterials.AMETHYST}};
     }
 
     private static Object[][] storm() {

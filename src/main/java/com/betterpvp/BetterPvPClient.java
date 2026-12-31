@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 /**
  * Client-only entry point. Never loaded on a dedicated server, so client classes
- * (keybinds, HUD, Player Animation Core calls) are safe to reference from here.
+ * (keybinds, HUD, Player Animation Library calls) are safe to reference from here.
  */
 @Mod(value = BetterPvP.MODID, dist = Dist.CLIENT)
 @EventBusSubscriber(modid = BetterPvP.MODID, value = Dist.CLIENT)
@@ -29,6 +29,8 @@ public class BetterPvPClient {
     static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ModAnimations.registerLayer());
         event.enqueueWork(com.betterpvp.client.AbyssBladeClient::registerLayer);
+        event.enqueueWork(com.betterpvp.client.AttackAnimations::registerLayer);
+        event.enqueueWork(com.betterpvp.client.animation.GrappleRenderer::registerLayer);
         BetterPvP.LOGGER.info("Project Weaponry client setup");
     }
 

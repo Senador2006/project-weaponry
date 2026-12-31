@@ -3,11 +3,13 @@ package com.betterpvp.trim;
 import org.jspecify.annotations.Nullable;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.combat.WeaponAnimations;
 import com.betterpvp.config.ServerConfig;
-import com.betterpvp.util.ParticleBurst;
+import com.betterpvp.particle.LegendaryEffects;
+import com.betterpvp.registry.ModParticles;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -27,6 +29,16 @@ public final class HorseGamblerAbility implements TrimAbility {
     @Override
     public int tier() {
         return 5;
+    }
+
+    @Override
+    public Identifier castAnimation() {
+        return WeaponAnimations.TRIM_CALL;
+    }
+
+    @Override
+    public TrimSymbol symbol() {
+        return TrimSymbol.HORSESHOE;
     }
 
     @Override
@@ -60,7 +72,8 @@ public final class HorseGamblerAbility implements TrimAbility {
         ServerLevel level = player.level();
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.HORSE_AMBIENT, SoundSource.PLAYERS, 1.2F, 1.0F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 1.0F, 0.8F);
-        ParticleBurst.of(ParticleTypes.HAPPY_VILLAGER, 20, 0.8, 0.6, 0.8, 0.0).at(player.getX(), player.getY() + 1.0, player.getZ()).send(level);
+        LegendaryEffects.scatter(level, ModParticles.TRIM_CONFETTI.get(), player, 40, 0.28);
+        LegendaryEffects.shockRing(level, player.position(), 3.0, LegendaryEffects.GOLD, 0);
         return true;
     }
 

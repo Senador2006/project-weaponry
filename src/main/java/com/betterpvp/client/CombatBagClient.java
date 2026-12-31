@@ -1,6 +1,7 @@
 package com.betterpvp.client;
 
 import com.betterpvp.BetterPvP;
+import com.betterpvp.client.animation.FirstPersonMoves;
 import com.betterpvp.client.finisher.FinisherClient;
 import com.betterpvp.gadget.CombatBag;
 import com.betterpvp.gadget.CombatBagItem;
@@ -11,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.neoforged.api.distmarker.Dist;
@@ -35,11 +37,16 @@ public final class CombatBagClient {
     private static final int COLOR_SELECTED = 0xFFE0A030;
     private static final int COLOR_OTHER = 0x60FFFFFF;
 
+    /** What the last press of the key asked to throw. */
+    private static ItemStack thrown = ItemStack.EMPTY;
+
     @SubscribeEvent
     static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         while (ModKeyMappings.GADGET_THROW.consumeClick()) {
             if (canUseKeys(minecraft)) {
+                ItemStackTemplate selected = CombatBagItem.contents(CombatBagItem.find(minecraft.player)).selectedItem();
+                thrown = selected == null ? ItemStack.EMPTY : selected.create();
                 ClientPacketDistributor.sendToServer(new CombatActionPayload(CombatActionPayload.Action.BAG_THROW));
             }
         }
@@ -47,6 +54,13 @@ public final class CombatBagClient {
             if (canUseKeys(minecraft)) {
                 ClientPacketDistributor.sendToServer(new CombatActionPayload(CombatActionPayload.Action.BAG_CYCLE));
             }
+        }
+    }
+
+    /** First person: the gadget is seen in the free hand until it leaves it. The server hasn't spent the last one of a stack yet, or just did. */
+    static void showThrown(Player player, Identifier animation) {
+        if (player == Minecraft.getInstance().player && animation.getPath().endsWith("_left")) {
+            FirstPersonMoves.showInOffHand(thrown);
         }
     }
 
@@ -63,7 +77,7 @@ public final class CombatBagClient {
     private static void render(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
-        if (player == null || player.isSpectator()) {
+        if (player == null || player.isSpectator() || minecraft.gui.hud.isHidden()) {
             return;
         }
         CombatBag contents = CombatBagItem.contents(CombatBagItem.find(player));
